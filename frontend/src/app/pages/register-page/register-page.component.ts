@@ -19,6 +19,11 @@ import { AuthService } from '../../services/auth.service';
           <input formControlName="email" type="email" />
           <label>Mot de passe</label>
           <input formControlName="password" type="password" />
+          <label>Type de compte</label>
+          <select formControlName="role">
+            <option value="USER">Client / Couple</option>
+            <option value="PROVIDER">Prestataire (traiteur, salle, couture...)</option>
+          </select>
           <button type="submit" [disabled]="form.invalid || loading">{{ loading ? 'Création...' : 'S’inscrire' }}</button>
         </form>
         <p>Déjà inscrit ? <a routerLink="/login">Se connecter</a></p>
@@ -32,7 +37,7 @@ import { AuthService } from '../../services/auth.service';
       .auth-card { width: min(450px, calc(100vw - 2rem)); background: white; border-radius: 20px; padding: 2rem; box-shadow: 0 18px 42px rgba(0,0,0,.08); }
       h1 { margin-top: 0; }
       form { display: grid; gap: 0.8rem; }
-      input { padding: 0.9rem 1rem; border-radius: 10px; border: 1px solid #d1d5db; }
+      input, select { padding: 0.9rem 1rem; border-radius: 10px; border: 1px solid #d1d5db; }
       button { margin-top: 0.5rem; padding: 0.9rem; border: none; background: #4f46e5; color: white; border-radius: 10px; font-weight: 700; cursor: pointer; }
       a { color: #4f46e5; text-decoration: none; }
     `
@@ -43,7 +48,8 @@ export class RegisterPageComponent {
   form = this.fb.nonNullable.group({
     full_name: ['', Validators.required],
     email: ['', [Validators.required, Validators.email]],
-    password: ['', [Validators.required, Validators.minLength(6)]]
+    password: ['', [Validators.required, Validators.minLength(6)]],
+    role: ['USER']
   });
 
   constructor(private fb: FormBuilder, private auth: AuthService, private router: Router) {}

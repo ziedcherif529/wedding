@@ -26,7 +26,7 @@ export class AuthService {
     );
   }
 
-  register(payload: { full_name: string; email: string; password: string }): Observable<UserProfile> {
+  register(payload: { full_name: string; email: string; password: string; role?: string }): Observable<UserProfile> {
     return this.http.post<UserProfile>(`${this.apiUrl}/auth/register`, payload);
   }
 

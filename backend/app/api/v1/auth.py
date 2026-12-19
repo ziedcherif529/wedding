@@ -23,7 +23,7 @@ def register(payload: RegisterRequest, db: Session = Depends(get_db)):
         full_name=payload.full_name,
         email=payload.email.lower(),
         password_hash=hash_password(payload.password),
-        role='USER',
+        role='PROVIDER' if payload.role.upper() == 'PROVIDER' else 'USER',
         is_verified=True,
     )
     db.add(user)

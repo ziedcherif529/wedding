@@ -11,8 +11,9 @@ import { RouterLink } from '@angular/router';
       <header class="topbar">
         <div class="brand">SmartLife</div>
         <nav>
-          <a routerLink="/">Accueil</a>
-          <a routerLink="/pricing">Tarifs</a>
+<a routerLink="/">Accueil</a>
+        <a routerLink="/providers">Prestataires</a>
+        <a routerLink="/pricing">Tarifs</a>
           <a routerLink="/login">Connexion</a>
           <a routerLink="/register" class="cta">Créer un compte</a>
         </nav>

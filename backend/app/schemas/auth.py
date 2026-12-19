@@ -5,6 +5,7 @@ class RegisterRequest(BaseModel):
     full_name: str
     email: EmailStr
     password: str
+    role: str = 'USER'
 
     @field_validator('password')
     @classmethod

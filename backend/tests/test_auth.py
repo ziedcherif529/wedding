@@ -1,8 +1,11 @@
+﻿from datetime import date
+
 from fastapi.testclient import TestClient
 
 from app.main import app
 
 client = TestClient(app)
+today = date.today().isoformat()
 
 
 def test_register_and_login():
@@ -38,10 +41,10 @@ def test_create_wedding_and_finance_data():
     shopping = client.post('/api/v1/wedding/shopping-items', json={'name': 'Flowers', 'estimated_unit_price': 200}, headers={'Authorization': f'Bearer {token}'})
     assert shopping.status_code == 200
     assert client.get('/api/v1/wedding/shopping-items', headers={'Authorization': f'Bearer {token}'}).json()[0]['name'] == 'Flowers'
-    income = client.post('/api/v1/finance/income', json={'description': 'Salary', 'source': 'Employer', 'expected_amount': 3000, 'received_amount': 3000, 'transaction_date': '2026-11-15'}, headers={'Authorization': f'Bearer {token}'})
+    income = client.post('/api/v1/finance/income', json={'description': 'Salary', 'source': 'Employer', 'expected_amount': 3000, 'received_amount': 3000, 'transaction_date': today}, headers={'Authorization': f'Bearer {token}'})
     assert income.status_code == 200
     assert client.get('/api/v1/finance/income', headers={'Authorization': f'Bearer {token}'}).json()[0]['received_amount'] == 3000
-    expense = client.post('/api/v1/finance/expenses', json={'description': 'Groceries', 'amount': 230, 'transaction_date': '2026-11-15'}, headers={'Authorization': f'Bearer {token}'})
+    expense = client.post('/api/v1/finance/expenses', json={'description': 'Groceries', 'amount': 230, 'transaction_date': today}, headers={'Authorization': f'Bearer {token}'})
     assert expense.status_code == 200
     expenses = client.get('/api/v1/finance/expenses', headers={'Authorization': f'Bearer {token}'})
     assert expenses.status_code == 200
@@ -73,7 +76,7 @@ def test_wedding_onboarding_financials_and_guest_capacity():
         'partner_two_monthly_savings': '200.000',
         'gifts_mode': 'excluded',
         'events': [{'name': 'Henna', 'event_type': 'henna', 'event_date': '2027-06-10'}],
-        'custom_categories': ['Cérémonie'],
+        'custom_categories': ['CÃ©rÃ©monie'],
     })
     assert onboarding.status_code == 201, onboarding.text
     wedding_id = onboarding.json()['id']
@@ -107,7 +110,7 @@ def test_wedding_onboarding_financials_and_guest_capacity():
     assert task.status_code == 201, task.text
 
     provider = client.post('/api/v1/wedding/providers', headers=headers, json={
-        'name': 'Salle des fêtes', 'service_category': 'Venue', 'agreed_price': '1700.000'
+        'name': 'Salle des fÃªtes', 'service_category': 'Venue', 'agreed_price': '1700.000'
     })
     assert provider.status_code == 201, provider.text
     quote = client.post(f"/api/v1/wedding/providers/{provider.json()['id']}/quotes", headers=headers, json={
@@ -120,11 +123,11 @@ def test_wedding_onboarding_financials_and_guest_capacity():
     })
     assert table.status_code == 201, table.text
     guest = client.post('/api/v1/wedding/guests', headers=headers, json={
-        'name': 'Invité', 'table_id': table.json()['id'], 'accompanying_guests': 1
+        'name': 'InvitÃ©', 'table_id': table.json()['id'], 'accompanying_guests': 1
     })
     assert guest.status_code == 201, guest.text
     full_table_guest = client.post('/api/v1/wedding/guests', headers=headers, json={
-        'name': 'Autre invité', 'table_id': table.json()['id']
+        'name': 'Autre invitÃ©', 'table_id': table.json()['id']
     })
     assert full_table_guest.status_code == 409
 
@@ -171,3 +174,4 @@ def test_wedding_summary_category_filter_scopes_payment_totals():
     assert summary.json()['financial']['total_planned_budget'] == '100.000'
     assert summary.json()['financial']['total_amount_paid'] == '25.000'
     assert summary.json()['financial']['total_remaining_payments'] == '75.000'
+

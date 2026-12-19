@@ -23,6 +23,8 @@ import {
           <a routerLink="/dashboard" class="active">Tableau de bord</a>
           <a routerLink="/wedding">Mariage</a>
           <a routerLink="/finance">Finances</a>
+          <a routerLink="/providers">Prestataires</a>
+          <a routerLink="/provider-space">Espace prestataire</a>
           <a routerLink="/settings">Paramètres</a>
         </nav>
       </aside>

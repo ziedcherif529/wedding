@@ -97,6 +97,11 @@ export interface WeddingContributionRecord {
   notes: string | null;
 }
 
+
+export interface ProviderProfilePublic { id: string; owner_id: string; business_name: string; category: string; description: string | null; city: string | null; address: string | null; phone: string | null; email: string | null; website: string | null; instagram: string | null; price_from: number | null; service_area: string | null; is_active: boolean; }
+export interface ProviderProfilePayload { business_name: string; category: string; description?: string | null; city?: string | null; address?: string | null; phone?: string | null; email?: string | null; website?: string | null; instagram?: string | null; price_from?: number | null; service_area?: string | null; }
+export interface ProviderListingPublic { id: string; profile_id: string; name: string; description: string | null; price: number | null; price_unit: string; image_url: string | null; is_available: boolean; details: string | null; }
+export interface ProviderListingPayload { name: string; description?: string | null; price?: number | null; price_unit?: string; image_url?: string | null; is_available?: boolean; details?: string | null; }
 export interface WeddingEvent {
   id: string;
   name: string;
@@ -571,4 +576,29 @@ export class SmartLifeApiService {
       responseType: 'blob'
     });
   }
+
+  getMarketplaceCategories(): Observable<string[]> { return this.http.get<string[]>(`${this.apiUrl}/marketplace/categories`); }
+  getMarketplaceProviders(filters: { category?: string; city?: string; search?: string } = {}): Observable<ProviderProfilePublic[]> {
+    const params = new URLSearchParams();
+    if (filters.category) params.set('category', filters.category);
+    if (filters.city) params.set('city', filters.city);
+    if (filters.search) params.set('search', filters.search);
+    const suffix = params.toString() ? `?${params.toString()}` : '';
+    return this.http.get<ProviderProfilePublic[]>(`${this.apiUrl}/marketplace/providers${suffix}`);
+  }
+  getMyProviderProfile(): Observable<ProviderProfilePublic> { return this.http.get<ProviderProfilePublic>(`${this.apiUrl}/marketplace/providers/me`, this.options()); }
+  createProviderProfile(payload: ProviderProfilePayload): Observable<ProviderProfilePublic> { return this.http.post<ProviderProfilePublic>(`${this.apiUrl}/marketplace/providers`, payload, this.options()); }
+  updateProviderProfile(payload: Partial<ProviderProfilePayload> & { is_active?: boolean }): Observable<ProviderProfilePublic> { return this.http.patch<ProviderProfilePublic>(`${this.apiUrl}/marketplace/providers/me`, payload, this.options()); }
+  getMarketplaceListings(filters: { category?: string; city?: string; search?: string } = {}): Observable<ProviderListingPublic[]> {
+    const params = new URLSearchParams();
+    if (filters.category) params.set('category', filters.category);
+    if (filters.city) params.set('city', filters.city);
+    if (filters.search) params.set('search', filters.search);
+    const suffix = params.toString() ? `?${params.toString()}` : '';
+    return this.http.get<ProviderListingPublic[]>(`${this.apiUrl}/marketplace/listings${suffix}`);
+  }
+  getMyProviderListings(): Observable<ProviderListingPublic[]> { return this.http.get<ProviderListingPublic[]>(`${this.apiUrl}/marketplace/listings/me`, this.options()); }
+  createProviderListing(payload: ProviderListingPayload): Observable<ProviderListingPublic> { return this.http.post<ProviderListingPublic>(`${this.apiUrl}/marketplace/listings`, payload, this.options()); }
+  updateProviderListing(id: string, payload: Partial<ProviderListingPayload> & { is_available?: boolean }): Observable<ProviderListingPublic> { return this.http.patch<ProviderListingPublic>(`${this.apiUrl}/marketplace/listings/${id}`, payload, this.options()); }
+  deleteProviderListing(id: string): Observable<void> { return this.http.delete<void>(`${this.apiUrl}/marketplace/listings/${id}`, this.options()); }
 }

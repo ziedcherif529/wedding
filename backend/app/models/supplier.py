@@ -1,0 +1,49 @@
+﻿from sqlalchemy import Boolean, Column, DateTime, ForeignKey, Integer, Numeric, String, Text, func
+from sqlalchemy.orm import relationship
+
+from app.core.database import Base
+
+MONEY = Numeric(15, 3)
+
+
+class SupplierCategory(Base):
+    __tablename__ = 'supplier_categories'
+
+    id = Column(String, primary_key=True, index=True)
+    name = Column(String, nullable=False, unique=True, index=True)
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+
+
+class SupplierProfile(Base):
+    __tablename__ = 'supplier_profiles'
+
+    id = Column(String, primary_key=True, index=True)
+    user_id = Column(String, ForeignKey('users.id'), nullable=False, unique=True, index=True)
+    company_name = Column(String, nullable=False)
+    category = Column(String, nullable=False, index=True)
+    phone = Column(String, nullable=True)
+    city = Column(String, nullable=True)
+    description = Column(Text, nullable=True)
+    is_active = Column(Boolean, default=True, nullable=False)
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    updated_at = Column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now())
+
+    user = relationship('User')
+    offers = relationship('SupplierOffer', back_populates='supplier', cascade='all, delete-orphan')
+
+
+class SupplierOffer(Base):
+    __tablename__ = 'supplier_offers'
+
+    id = Column(String, primary_key=True, index=True)
+    supplier_id = Column(String, ForeignKey('supplier_profiles.id'), nullable=False, index=True)
+    title = Column(String, nullable=False)
+    description = Column(Text, nullable=True)
+    price_per_person = Column(MONEY, nullable=False, default=0)
+    min_guests = Column(Integer, default=1, nullable=False)
+    max_guests = Column(Integer, nullable=True)
+    is_active = Column(Boolean, default=True, nullable=False)
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    updated_at = Column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now())
+
+    supplier = relationship('SupplierProfile', back_populates='offers')

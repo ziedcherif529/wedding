@@ -1,0 +1,312 @@
+﻿import uuid
+
+from fastapi import APIRouter, Depends, HTTPException, status
+from sqlalchemy.orm import Session, joinedload
+
+from app.core.database import get_db
+from app.core.security import get_current_user, hash_password
+from app.models.supplier import SupplierCategory, SupplierOffer, SupplierProfile
+from app.models.user import User
+from app.models.workspace import Workspace
+from app.schemas.supplier import (
+    SupplierAccountResponse,
+    SupplierCategoryCreate,
+    SupplierCreateRequest,
+    SupplierOfferCreate,
+    SupplierOfferResponse,
+    SupplierOfferUpdate,
+    SupplierProfileResponse,
+    SupplierPublicResponse,
+)
+
+router = APIRouter(tags=['suppliers'])
+
+DEFAULT_SUPPLIER_CATEGORIES = [
+    'Maquillage',
+    'Bijoux & or',
+    'Salle / espace',
+    'Serveurs',
+    'Hlou & salé',
+    'Photo & vidéo',
+    'Décoration',
+    'Fleuriste',
+    'Hammam & soins',
+    'Centres de remise en forme',
+    'Location de robes',
+    'Troupe musicale / DJ',
+    'Autre',
+]
+
+CATEGORY_RENAMES = {
+    'Coiffure & maquillage': 'Maquillage',
+    'Bijouteries': 'Bijoux & or',
+    'Espaces & salles de fêtes': 'Salle / espace',
+    'Pâtisserie & salé': 'Hlou & salé',
+    'Traiteur': 'Hlou & salé',
+    'Photographes & vidéastes': 'Photo & vidéo',
+}
+
+
+def require_admin(current_user: User = Depends(get_current_user)) -> User:
+    if current_user.role != 'ADMIN':
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail='Admin access required')
+    return current_user
+
+
+def require_supplier(current_user: User = Depends(get_current_user)) -> User:
+    if current_user.role != 'SUPPLIER':
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail='Supplier access required')
+    return current_user
+
+
+def get_my_profile(db: Session, user: User) -> SupplierProfile:
+    profile = db.query(SupplierProfile).filter(SupplierProfile.user_id == user.id).first()
+    if not profile:
+        raise HTTPException(status_code=404, detail='Supplier profile not found')
+    return profile
+
+
+def ensure_categories(db: Session) -> list[str]:
+    changed = False
+    for old_name, new_name in CATEGORY_RENAMES.items():
+        old_category = db.query(SupplierCategory).filter(SupplierCategory.name == old_name).first()
+        if not old_category:
+            continue
+        new_category = db.query(SupplierCategory).filter(SupplierCategory.name == new_name).first()
+        db.query(SupplierProfile).filter(SupplierProfile.category == old_name).update(
+            {SupplierProfile.category: new_name}, synchronize_session=False
+        )
+        if new_category:
+            db.delete(old_category)
+        else:
+            old_category.name = new_name
+        db.commit()
+        changed = True
+
+    existing = {c.name for c in db.query(SupplierCategory).all()}
+    for name in DEFAULT_SUPPLIER_CATEGORIES:
+        if name not in existing:
+            db.add(SupplierCategory(id=str(uuid.uuid4()), name=name))
+            changed = True
+    if changed:
+        db.commit()
+    names = [c.name for c in db.query(SupplierCategory).order_by(SupplierCategory.name.asc()).all()]
+    return names
+
+
+@router.get('/suppliers/categories')
+def list_categories(db: Session = Depends(get_db)):
+    return ensure_categories(db)
+
+
+@router.post('/admin/suppliers/categories', status_code=status.HTTP_201_CREATED)
+def admin_create_category(payload: SupplierCategoryCreate, db: Session = Depends(get_db), _: User = Depends(require_admin)):
+    name = payload.name.strip()
+    if not name:
+        raise HTTPException(status_code=400, detail='Category name is required')
+    exists = db.query(SupplierCategory).filter(SupplierCategory.name.ilike(name)).first()
+    if exists:
+        raise HTTPException(status_code=400, detail='Category already exists')
+    cat = SupplierCategory(id=str(uuid.uuid4()), name=name)
+    db.add(cat)
+    db.commit()
+    return {'id': cat.id, 'name': cat.name}
+
+
+@router.delete('/admin/suppliers/categories/{category_id}')
+def admin_delete_category(category_id: str, db: Session = Depends(get_db), _: User = Depends(require_admin)):
+    cat = db.query(SupplierCategory).filter(SupplierCategory.id == category_id).first()
+    if not cat:
+        raise HTTPException(status_code=404, detail='Category not found')
+    in_use = db.query(SupplierProfile).filter(SupplierProfile.category == cat.name).first()
+    if in_use:
+        raise HTTPException(status_code=400, detail='Category is used by a supplier')
+    db.delete(cat)
+    db.commit()
+    return {'message': 'Category deleted'}
+
+
+@router.get('/suppliers', response_model=list[SupplierPublicResponse])
+def list_suppliers(category: str | None = None, db: Session = Depends(get_db)):
+    q = db.query(SupplierProfile).options(joinedload(SupplierProfile.offers)).filter(SupplierProfile.is_active == True)  # noqa: E712
+    if category:
+        q = q.filter(SupplierProfile.category == category)
+    suppliers = q.order_by(SupplierProfile.category.asc(), SupplierProfile.company_name.asc()).all()
+    result = []
+    for s in suppliers:
+        active_offers = [o for o in s.offers if o.is_active]
+        result.append(SupplierPublicResponse(
+            id=s.id, user_id=s.user_id, company_name=s.company_name, category=s.category,
+            phone=s.phone, city=s.city, description=s.description, is_active=s.is_active,
+            offers=[SupplierOfferResponse.model_validate(o) for o in active_offers],
+        ))
+    return result
+
+
+@router.post('/suppliers/recommendations')
+def recommend_suppliers(payload: dict, db: Session = Depends(get_db)):
+    budget = float(payload.get('budget') or 0)
+    guests = int(payload.get('guests') or 1)
+    if guests < 1:
+        guests = 1
+    if budget <= 0:
+        raise HTTPException(status_code=400, detail='Budget must be greater than 0')
+
+    suppliers = db.query(SupplierProfile).options(joinedload(SupplierProfile.offers)).filter(SupplierProfile.is_active == True).all()  # noqa: E712
+    recommendations = []
+    for s in suppliers:
+        for o in s.offers:
+            if not o.is_active:
+                continue
+            min_g = o.min_guests or 1
+            max_g = o.max_guests
+            if guests < min_g:
+                continue
+            if max_g is not None and guests > max_g:
+                continue
+            total = float(o.price_per_person or 0) * guests
+            if total <= budget:
+                recommendations.append({
+                    'supplier_id': s.id,
+                    'company_name': s.company_name,
+                    'category': s.category,
+                    'city': s.city,
+                    'offer_id': o.id,
+                    'offer_title': o.title,
+                    'offer_description': o.description,
+                    'price_per_person': float(o.price_per_person or 0),
+                    'min_guests': min_g,
+                    'max_guests': max_g,
+                    'guests': guests,
+                    'estimated_total': round(total, 3),
+                    'remaining_budget': round(budget - total, 3),
+                })
+    recommendations.sort(key=lambda x: (x['category'], x['estimated_total']))
+    by_category: dict[str, list] = {}
+    for r in recommendations:
+        by_category.setdefault(r['category'], []).append(r)
+    return {
+        'budget': budget,
+        'guests': guests,
+        'total_matches': len(recommendations),
+        'by_category': by_category,
+        'matches': recommendations,
+    }
+
+
+@router.post('/admin/suppliers', response_model=SupplierAccountResponse, status_code=status.HTTP_201_CREATED)
+def admin_create_supplier(payload: SupplierCreateRequest, db: Session = Depends(get_db), _: User = Depends(require_admin)):
+    if db.query(User).filter(User.email == payload.email.lower()).first():
+        raise HTTPException(status_code=400, detail='Email already registered')
+    ensure_categories(db)
+    user = User(
+        id=str(uuid.uuid4()),
+        full_name=payload.full_name,
+        email=payload.email.lower(),
+        password_hash=hash_password(payload.password),
+        role='SUPPLIER',
+        is_verified=True,
+    )
+    db.add(user)
+    db.flush()
+    db.add(Workspace(id=str(uuid.uuid4()), name=f'{payload.company_name} workspace', slug='supplier', owner_id=user.id))
+    profile = SupplierProfile(
+        id=str(uuid.uuid4()),
+        user_id=user.id,
+        company_name=payload.company_name,
+        category=payload.category,
+        phone=payload.phone,
+        city=payload.city,
+        description=payload.description,
+        is_active=True,
+    )
+    db.add(profile)
+    db.commit()
+    db.refresh(profile)
+    return SupplierAccountResponse(
+        user_id=user.id, email=user.email, full_name=user.full_name, role=user.role,
+        supplier=SupplierProfileResponse.model_validate(profile),
+    )
+
+
+@router.get('/admin/suppliers', response_model=list[SupplierAccountResponse])
+def admin_list_suppliers(db: Session = Depends(get_db), _: User = Depends(require_admin)):
+    profiles = db.query(SupplierProfile).join(User, User.id == SupplierProfile.user_id).order_by(SupplierProfile.created_at.desc()).all()
+    result = []
+    for p in profiles:
+        u = db.query(User).filter(User.id == p.user_id).first()
+        if not u:
+            continue
+        result.append(SupplierAccountResponse(
+            user_id=u.id, email=u.email, full_name=u.full_name, role=u.role,
+            supplier=SupplierProfileResponse.model_validate(p),
+        ))
+    return result
+
+
+@router.get('/supplier/me', response_model=SupplierPublicResponse)
+def supplier_me(db: Session = Depends(get_db), current_user: User = Depends(require_supplier)):
+    profile = get_my_profile(db, current_user)
+    offers = db.query(SupplierOffer).filter(SupplierOffer.supplier_id == profile.id).order_by(SupplierOffer.created_at.desc()).all()
+    return SupplierPublicResponse(
+        id=profile.id, user_id=profile.user_id, company_name=profile.company_name, category=profile.category,
+        phone=profile.phone, city=profile.city, description=profile.description, is_active=profile.is_active,
+        offers=[SupplierOfferResponse.model_validate(o) for o in offers],
+    )
+
+
+@router.put('/supplier/me', response_model=SupplierProfileResponse)
+def supplier_update_me(payload: dict, db: Session = Depends(get_db), current_user: User = Depends(require_supplier)):
+    profile = get_my_profile(db, current_user)
+    for field in ['company_name', 'category', 'phone', 'city', 'description']:
+        if field in payload and payload[field] is not None:
+            setattr(profile, field, payload[field])
+    db.commit()
+    db.refresh(profile)
+    return SupplierProfileResponse.model_validate(profile)
+
+
+@router.get('/supplier/offers', response_model=list[SupplierOfferResponse])
+def supplier_list_offers(db: Session = Depends(get_db), current_user: User = Depends(require_supplier)):
+    profile = get_my_profile(db, current_user)
+    offers = db.query(SupplierOffer).filter(SupplierOffer.supplier_id == profile.id).order_by(SupplierOffer.created_at.desc()).all()
+    return [SupplierOfferResponse.model_validate(o) for o in offers]
+
+
+@router.post('/supplier/offers', response_model=SupplierOfferResponse, status_code=status.HTTP_201_CREATED)
+def supplier_create_offer(payload: SupplierOfferCreate, db: Session = Depends(get_db), current_user: User = Depends(require_supplier)):
+    profile = get_my_profile(db, current_user)
+    if payload.max_guests is not None and payload.max_guests < payload.min_guests:
+        raise HTTPException(status_code=400, detail='max_guests must be >= min_guests')
+    offer = SupplierOffer(id=str(uuid.uuid4()), supplier_id=profile.id, **payload.model_dump())
+    db.add(offer)
+    db.commit()
+    db.refresh(offer)
+    return SupplierOfferResponse.model_validate(offer)
+
+
+@router.put('/supplier/offers/{offer_id}', response_model=SupplierOfferResponse)
+def supplier_update_offer(offer_id: str, payload: SupplierOfferUpdate, db: Session = Depends(get_db), current_user: User = Depends(require_supplier)):
+    profile = get_my_profile(db, current_user)
+    offer = db.query(SupplierOffer).filter(SupplierOffer.id == offer_id, SupplierOffer.supplier_id == profile.id).first()
+    if not offer:
+        raise HTTPException(status_code=404, detail='Offer not found')
+    data = payload.model_dump()
+    if data.get('max_guests') is not None and data['max_guests'] < data.get('min_guests', 1):
+        raise HTTPException(status_code=400, detail='max_guests must be >= min_guests')
+    for k, v in data.items():
+        setattr(offer, k, v)
+    db.commit()
+    db.refresh(offer)
+    return SupplierOfferResponse.model_validate(offer)
+
+
+@router.delete('/supplier/offers/{offer_id}')
+def supplier_delete_offer(offer_id: str, db: Session = Depends(get_db), current_user: User = Depends(require_supplier)):
+    profile = get_my_profile(db, current_user)
+    offer = db.query(SupplierOffer).filter(SupplierOffer.id == offer_id, SupplierOffer.supplier_id == profile.id).first()
+    if not offer:
+        raise HTTPException(status_code=404, detail='Offer not found')
+    db.delete(offer)
+    db.commit()
+    return {'message': 'Offer deleted'}

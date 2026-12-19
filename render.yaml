@@ -17,9 +17,9 @@
       - key: JWT_SECRET_KEY
         generateValue: true
       - key: CORS_ORIGINS
-        value: https://ewed-7k9.pages.dev
+        value: https://e-wed.pages.dev
       - key: FRONTEND_URL
-        value: https://ewed-7k9.pages.dev
+        value: https://e-wed.pages.dev
       - key: APP_ENV
         value: production
       - key: DEBUG

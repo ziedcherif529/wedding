@@ -17,9 +17,9 @@
       - key: JWT_SECRET_KEY
         generateValue: true
       - key: CORS_ORIGINS
-        value: https://wedding-main.pages.dev
+        value: https://ewed.pages.dev
       - key: FRONTEND_URL
-        value: https://wedding-main.pages.dev
+        value: https://ewed.pages.dev
       - key: APP_ENV
         value: production
       - key: DEBUG

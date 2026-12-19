@@ -1,4 +1,4 @@
 export const environment = {
   production: true,
-  apiUrl: 'https://REPLACE_WITH_BACKEND_URL/api/v1'
+  apiUrl: 'https://wedding-api.onrender.com/api/v1'
 };

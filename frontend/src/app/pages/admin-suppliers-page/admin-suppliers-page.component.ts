@@ -3,7 +3,7 @@ import { Component, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../services/auth.service';
-import { SmartLifeApiService, SupplierAccount } from '../../services/smartlife-api.service';
+import { OfferBooking, SmartLifeApiService, SupplierAccount } from '../../services/smartlife-api.service';
 
 @Component({
   selector: 'app-admin-suppliers-page',
@@ -85,6 +85,26 @@ import { SmartLifeApiService, SupplierAccount } from '../../services/smartlife-a
             </table>
           </div>
         </section>
+
+        <section class="panel">
+          <div class="panel-head"><h2>Commandes clients</h2><span class="count">{{ orders.length }}</span><button class="ghost small" (click)="loadOrders()">Rafraîchir</button></div>
+          <p class="empty" *ngIf="!orders.length">Aucune commande reçue.</p>
+          <div class="table-wrap" *ngIf="orders.length">
+            <table>
+              <thead><tr><th>Client</th><th>Téléphone</th><th>Prestation</th><th>Prestataire</th><th>Date</th><th>Qté</th></tr></thead>
+              <tbody>
+                <tr *ngFor="let o of orders">
+                  <td><strong>{{ o.customer_name || '-' }}</strong></td>
+                  <td>{{ o.customer_phone || '-' }}</td>
+                  <td>{{ o.offer_title || '-' }}</td>
+                  <td>{{ o.supplier_name || '-' }} <span class="pill" *ngIf="o.supplier_category">{{ o.supplier_category }}</span></td>
+                  <td>{{ o.booking_date || 'Sans date' }}</td>
+                  <td>{{ o.quantity }}</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
       </main>
     </div>
   `,
@@ -108,7 +128,10 @@ import { SmartLifeApiService, SupplierAccount } from '../../services/smartlife-a
     input, select, textarea { padding:.8rem .9rem; border:1px solid #d1d5db; border-radius:10px; font:inherit; background:#fff; }
     .wide { grid-column:1/-1; }
     .actions { margin-top:1rem; }
-    .primary { padding:.8rem 1.1rem; border-radius:10px; border:0; background:#1f4d3a; color:#fff; font-weight:700; cursor:pointer; }
+    .primary, .ghost { padding:.8rem 1.1rem; border-radius:10px; font-weight:700; cursor:pointer; }
+    .primary { border:0; background:#1f4d3a; color:#fff; }
+    .ghost { border:1px solid #d1d5db; background:#fff; color:#374151; }
+    .ghost.small { padding:.4rem .65rem; font-size:.8rem; }
     .primary:disabled { opacity:.7; }
     .hint { margin-top:1rem; padding:.8rem 1rem; background:#f3f7f1; color:#1f4d3a; border-radius:10px; font-size:.9rem; }
     .cat-add { display:flex; gap:.75rem; margin-bottom:1rem; flex-wrap:wrap; }
@@ -128,6 +151,7 @@ import { SmartLifeApiService, SupplierAccount } from '../../services/smartlife-a
 export class AdminSuppliersPageComponent implements OnInit {
   categories: string[] = [];
   suppliers: SupplierAccount[] = [];
+  orders: OfferBooking[] = [];
   saving = false; savingCat = false; error = ''; success = '';
   newCategory = '';
   lastCreated: { email: string; password: string } | null = null;
@@ -135,10 +159,11 @@ export class AdminSuppliersPageComponent implements OnInit {
 
   constructor(private api: SmartLifeApiService, private auth: AuthService, private router: Router) {}
 
-  ngOnInit(): void { this.loadCategories(); this.load(); }
+  ngOnInit(): void { this.loadCategories(); this.load(); this.loadOrders(); }
 
   loadCategories(): void { this.api.getSupplierCategories().subscribe({ next: (c) => this.categories = c }); }
   load(): void { this.api.adminListSuppliers().subscribe({ next: (s) => this.suppliers = s, error: () => this.error = 'Impossible de charger les prestataires.' }); }
+  loadOrders(): void { this.api.adminOrders().subscribe({ next: (o) => this.orders = o, error: () => this.error = 'Impossible de charger les commandes.' }); }
 
   addCategory(): void {
     const name = this.newCategory.trim();

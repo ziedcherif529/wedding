@@ -1,4 +1,4 @@
-﻿from datetime import date
+﻿from datetime import date, datetime
 from pydantic import BaseModel, EmailStr, Field, field_validator
 
 
@@ -77,10 +77,10 @@ class SupplierAccountResponse(BaseModel):
 
 
 class OfferBookingCreate(BaseModel):
-    booking_date: date
+    booking_date: date | None = None
     quantity: int = Field(default=1, ge=1)
-    customer_name: str | None = Field(default=None, max_length=160)
-    customer_phone: str | None = Field(default=None, max_length=60)
+    customer_name: str = Field(min_length=1, max_length=160)
+    customer_phone: str = Field(min_length=3, max_length=60)
     note: str | None = None
 
 
@@ -88,13 +88,20 @@ class OfferBookingResponse(BaseModel):
     id: str
     offer_id: str
     supplier_id: str
-    booking_date: date
+    booking_date: date | None = None
     quantity: int
     customer_name: str | None = None
     customer_phone: str | None = None
     note: str | None = None
 
     model_config = {'from_attributes': True}
+
+
+class OfferBookingView(OfferBookingResponse):
+    offer_title: str | None = None
+    supplier_name: str | None = None
+    supplier_category: str | None = None
+    created_at: datetime | None = None
 
 
 class OfferAvailabilityDay(BaseModel):

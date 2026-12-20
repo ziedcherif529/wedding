@@ -58,7 +58,7 @@ class OfferBooking(Base):
     id = Column(String, primary_key=True, index=True)
     offer_id = Column(String, ForeignKey('supplier_offers.id'), nullable=False, index=True)
     supplier_id = Column(String, ForeignKey('supplier_profiles.id'), nullable=False, index=True)
-    booking_date = Column(Date, nullable=False, index=True)
+    booking_date = Column(Date, nullable=True, index=True)
     quantity = Column(Integer, nullable=False, default=1)
     customer_name = Column(String, nullable=True)
     customer_phone = Column(String, nullable=True)

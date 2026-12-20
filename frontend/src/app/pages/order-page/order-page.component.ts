@@ -49,8 +49,8 @@ import { SmartLifeApiService } from '../../services/smartlife-api.service';
         </div>
 
         <div class="contact">
-          <label>Nom (optionnel)<input [(ngModel)]="customerName" placeholder="Votre nom"></label>
-          <label>Téléphone (optionnel)<input [(ngModel)]="customerPhone" placeholder="Ex: 22 222 222"></label>
+          <label>Nom *<input [(ngModel)]="customerName" placeholder="Votre nom" required></label>
+          <label>Téléphone *<input [(ngModel)]="customerPhone" placeholder="Ex: 22 222 222" required></label>
         </div>
 
         <div class="summary">
@@ -143,28 +143,35 @@ export class OrderPageComponent {
   async submit(): Promise<void> {
     this.error = ''; this.submitted = '';
     const items = this.cart.items();
+    if (!items.length) return;
+    const name = this.customerName.trim();
+    const phone = this.customerPhone.trim();
+    if (!name) { this.error = 'Indiquez votre nom.'; return; }
+    if (!phone) { this.error = 'Indiquez votre numéro de téléphone.'; return; }
     const bookable = items.filter(i => i.availabilityMode && i.availabilityMode !== 'none');
     const missing = bookable.find(i => !i.bookingDate);
     if (missing) { this.error = `Choisissez une date pour "${missing.offerTitle}".`; return; }
-    if (!bookable.length) { this.submitted = 'Votre sélection est prête. (Aucune réservation de date requise pour ces offres.)'; return; }
     this.sending = true;
     let ok = 0; const errors: string[] = [];
-    for (const item of bookable) {
+    for (const item of items) {
       try {
-        await this.api.createOfferBooking(item.offerId, {
-          booking_date: item.bookingDate,
+        await firstValueFrom(this.api.createOfferBooking(item.offerId, {
+          booking_date: bookable.includes(item) ? item.bookingDate : null,
           quantity: Number(item.guests || 1),
-          customer_name: this.customerName || null,
-          customer_phone: this.customerPhone || null,
+          customer_name: name,
+          customer_phone: phone,
           note: `Commande e-wed: ${item.offerTitle}`,
-        }).toPromise();
+        }));
         ok++;
       } catch (e: any) {
-        errors.push(`${item.offerTitle}: ${e?.error?.detail || 'réservation impossible'}`);
+        errors.push(`${item.offerTitle}: ${e?.error?.detail || 'envoi impossible'}`);
       }
     }
     this.sending = false;
-    if (ok) this.submitted = `${ok} réservation(s) confirmée(s).`;
+    if (ok) {
+      this.submitted = `${ok} commande(s) envoyée(s) au(x) prestataire(s).`;
+      this.cart.clear();
+    }
     if (errors.length) this.error = errors.join(' | ');
   }
 }

@@ -43,6 +43,58 @@ try:
 except Exception:
     pass
 
+
+def _ensure_offer_booking_columns():
+    from sqlalchemy import text
+    if engine.dialect.name == 'sqlite':
+        with engine.begin() as conn:
+            info = conn.execute(text('PRAGMA table_info(offer_bookings)')).mappings().all()
+            if not info:
+                return
+            booking_date = next((row for row in info if row['name'] == 'booking_date'), None)
+            if not booking_date or not booking_date['notnull']:
+                return
+            conn.execute(text('PRAGMA foreign_keys=off'))
+            conn.execute(text('ALTER TABLE offer_bookings RENAME TO offer_bookings_old'))
+            conn.execute(text('''
+                CREATE TABLE offer_bookings (
+                    id VARCHAR NOT NULL,
+                    offer_id VARCHAR NOT NULL,
+                    supplier_id VARCHAR NOT NULL,
+                    booking_date DATE,
+                    quantity INTEGER NOT NULL,
+                    customer_name VARCHAR,
+                    customer_phone VARCHAR,
+                    note TEXT,
+                    created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+                    PRIMARY KEY (id),
+                    FOREIGN KEY(offer_id) REFERENCES supplier_offers (id),
+                    FOREIGN KEY(supplier_id) REFERENCES supplier_profiles (id)
+                )
+            '''))
+            conn.execute(text('''
+                INSERT INTO offer_bookings (id, offer_id, supplier_id, booking_date, quantity, customer_name, customer_phone, note, created_at)
+                SELECT id, offer_id, supplier_id, booking_date, quantity, customer_name, customer_phone, note, created_at FROM offer_bookings_old
+            '''))
+            conn.execute(text('DROP TABLE offer_bookings_old'))
+            conn.execute(text('CREATE INDEX IF NOT EXISTS ix_offer_bookings_id ON offer_bookings (id)'))
+            conn.execute(text('CREATE INDEX IF NOT EXISTS ix_offer_bookings_offer_id ON offer_bookings (offer_id)'))
+            conn.execute(text('CREATE INDEX IF NOT EXISTS ix_offer_bookings_supplier_id ON offer_bookings (supplier_id)'))
+            conn.execute(text('CREATE INDEX IF NOT EXISTS ix_offer_bookings_booking_date ON offer_bookings (booking_date)'))
+            conn.execute(text('PRAGMA foreign_keys=on'))
+    else:
+        with engine.begin() as conn:
+            try:
+                conn.execute(text('ALTER TABLE offer_bookings ALTER COLUMN booking_date DROP NOT NULL'))
+            except Exception:
+                pass
+
+
+try:
+    _ensure_offer_booking_columns()
+except Exception:
+    pass
+
 try:
     import uuid
     from sqlalchemy.orm import Session

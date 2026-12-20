@@ -30,7 +30,7 @@ export interface SupplierAccount { user_id: string; email: string; full_name: st
 export interface SupplierRecommendation { supplier_id: string; company_name: string; category: string; city?: string | null; offer_id: string; offer_title: string; offer_description?: string | null; price_per_person: number; min_guests: number; max_guests?: number | null; guests: number; estimated_total: number; remaining_budget: number; }
 export interface RecommendationResponse { budget: number; guests: number; total_matches: number; by_category: Record<string, SupplierRecommendation[]>; matches: SupplierRecommendation[]; }
 export interface OfferAvailabilityDay { date: string; booked_quantity: number; remaining_quantity?: number | null; is_available: boolean; }
-export interface OfferBooking { id: string; offer_id: string; supplier_id: string; booking_date: string; quantity: number; customer_name?: string | null; customer_phone?: string | null; note?: string | null; }
+export interface OfferBooking { id: string; offer_id: string; supplier_id: string; booking_date?: string | null; quantity: number; customer_name?: string | null; customer_phone?: string | null; note?: string | null; offer_title?: string | null; supplier_name?: string | null; supplier_category?: string | null; created_at?: string | null; }
 
 @Injectable({ providedIn: 'root' })
 export class SmartLifeApiService {
@@ -65,6 +65,7 @@ export class SmartLifeApiService {
   recommendSuppliers(payload: { budget: number; guests: number }): Observable<RecommendationResponse> { return this.http.post<RecommendationResponse>(`${this.apiUrl}/suppliers/recommendations`, payload); }
   adminCreateSupplier(payload: object): Observable<SupplierAccount> { return this.http.post<SupplierAccount>(`${this.apiUrl}/admin/suppliers`, payload, this.options()); }
   adminListSuppliers(): Observable<SupplierAccount[]> { return this.http.get<SupplierAccount[]>(`${this.apiUrl}/admin/suppliers`, this.options()); }
+  adminOrders(): Observable<OfferBooking[]> { return this.http.get<OfferBooking[]>(`${this.apiUrl}/admin/orders`, this.options()); }
   supplierMe(): Observable<SupplierPublic> { return this.http.get<SupplierPublic>(`${this.apiUrl}/supplier/me`, this.options()); }
   supplierUpdateMe(payload: object): Observable<any> { return this.http.put(`${this.apiUrl}/supplier/me`, payload, this.options()); }
   supplierOffers(): Observable<SupplierOffer[]> { return this.http.get<SupplierOffer[]>(`${this.apiUrl}/supplier/offers`, this.options()); }

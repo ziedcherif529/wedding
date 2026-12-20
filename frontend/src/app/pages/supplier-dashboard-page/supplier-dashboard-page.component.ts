@@ -55,7 +55,7 @@ import { OfferBooking, SmartLifeApiService, SupplierOffer, SupplierPublic } from
           </div>
           <p class="hint" *ngIf="form.availability_mode!=='none'">Les clients devront choisir une date. Si une quantité/jour est définie, elle diminue à chaque commande.</p>
           <div class="actions">
-            <button class="primary" (click)="saveOffer()" [disabled]="saving">{{ saving ? 'Enregistrement...' : (editingId ? 'Mettre à jour' : 'Ajouter l\'offre') }}</button>
+            <button class="primary" type="button" (click)="saveOffer()" [disabled]="saving">{{ saving ? 'Enregistrement...' : (editingId ? 'Mettre à jour' : "Ajouter l'offre") }}</button>
             <button class="ghost" *ngIf="editingId" (click)="resetForm()">Annuler</button>
           </div>
         </section>
@@ -91,6 +91,21 @@ import { OfferBooking, SmartLifeApiService, SupplierOffer, SupplierPublic } from
                   <button class="danger small" (click)="deleteBooking(b)">Supprimer</button>
                 </div>
               </div>
+            </article>
+          </div>
+        </section>
+
+        <section class="panel">
+          <div class="panel-head"><h2>Commandes reçues</h2><span class="count">{{ orders.length }}</span><button class="ghost small" (click)="loadOrders()">Rafraîchir</button></div>
+          <p class="empty" *ngIf="!orders.length">Aucune commande reçue pour le moment.</p>
+          <div class="orders" *ngIf="orders.length">
+            <article class="order" *ngFor="let o of orders">
+              <div>
+                <h3>{{ o.offer_title || 'Offre' }}</h3>
+                <p class="muted">{{ o.supplier_name || profile?.company_name }} • {{ o.supplier_category || profile?.category }}</p>
+                <p class="muted">{{ o.booking_date || 'Sans date' }} • Quantité {{ o.quantity }} • {{ o.customer_name }} ({{ o.customer_phone }})</p>
+              </div>
+              <span class="status">Nouvelle</span>
             </article>
           </div>
         </section>
@@ -131,6 +146,9 @@ import { OfferBooking, SmartLifeApiService, SupplierOffer, SupplierPublic } from
     .row-actions { display:flex; gap:.6rem; margin-top:.9rem; flex-wrap:wrap; }
     .bookings { margin-top:1rem; padding-top:1rem; border-top:1px dashed #e5e7eb; display:grid; gap:.5rem; }
     .booking { display:flex; justify-content:space-between; gap:1rem; align-items:center; padding:.65rem .75rem; background:#fafafa; border-radius:10px; font-size:.88rem; }
+    .orders { display:grid; gap:.7rem; }
+    .order { display:flex; justify-content:space-between; gap:1rem; align-items:flex-start; border:1px solid #eceef5; border-radius:12px; padding:.85rem; }
+    .ghost.small { padding:.4rem .65rem; font-size:.8rem; }
     .notice { color:#475569; } .error { color:#b91c1c; } .success { color:#166534; } .empty { color:#64748b; }
     .hint { color:#6d28d9; font-size:.85rem; margin:.75rem 0 0; }
     @media (max-width: 800px) { .shell { grid-template-columns:1fr; } .form { grid-template-columns:1fr; } .booking{flex-direction:column; align-items:flex-start;} }
@@ -140,6 +158,7 @@ export class SupplierDashboardPageComponent implements OnInit {
   profile: SupplierPublic | null = null;
   offers: SupplierOffer[] = [];
   bookings: OfferBooking[] = [];
+  orders: OfferBooking[] = [];
   selectedOfferId: string | null = null;
   loading = true; saving = false; bookingsLoading = false; error = ''; success = '';
   editingId: string | null = null;
@@ -147,7 +166,14 @@ export class SupplierDashboardPageComponent implements OnInit {
 
   constructor(private api: SmartLifeApiService, private auth: AuthService, private router: Router) {}
 
-  ngOnInit(): void { this.load(); }
+  ngOnInit(): void { this.load(); this.loadOrders(); }
+
+  loadOrders(): void {
+    this.api.supplierAllBookings().subscribe({
+      next: (rows) => this.orders = rows,
+      error: () => this.error = 'Impossible de charger les commandes.'
+    });
+  }
 
   load(): void {
     this.loading = true;

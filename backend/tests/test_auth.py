@@ -1,3 +1,5 @@
+from datetime import datetime
+
 from fastapi.testclient import TestClient
 
 from app.main import app
@@ -5,29 +7,40 @@ from app.main import app
 client = TestClient(app)
 
 
-def test_register_and_login():
-    response = client.post('/api/v1/auth/register', json={
+def admin_headers():
+    login = client.post('/api/v1/auth/login', json={
+        'email': 'qa-admin@e-wed.tn',
+        'password': 'QaAdmin123!',
+    })
+    assert login.status_code == 200, login.text
+    return {'Authorization': f"Bearer {login.json()['access_token']}"}
+
+
+def test_register_is_disabled_and_admin_login_works():
+    registration = client.post('/api/v1/auth/register', json={
         'full_name': 'Alice Example',
         'email': 'alice@example.com',
         'password': 'secret123',
     })
-    assert response.status_code == 201, response.text
+    assert registration.status_code == 403, registration.text
+    assert registration.json()['detail'] == 'Customer registration is disabled'
 
-    login = client.post('/api/v1/auth/login', json={
+    headers = admin_headers()
+    client_login = client.post('/api/v1/auth/login', json={
         'email': 'alice@example.com',
         'password': 'secret123',
     })
-    assert login.status_code == 200, login.text
-    token = login.json()['access_token']
-    me = client.get('/api/v1/auth/me', headers={'Authorization': f'Bearer {token}'})
+    assert client_login.status_code == 403, client_login.text
+
+    me = client.get('/api/v1/auth/me', headers=headers)
     assert me.status_code == 200
-    assert me.json()['email'] == 'alice@example.com'
+    assert me.json()['email'] == 'qa-admin@e-wed.tn'
 
 
 def test_create_wedding_and_finance_data():
-    client.post('/api/v1/auth/register', json={'full_name': 'Bob', 'email': 'bob@example.com', 'password': 'secret123'})
-    login = client.post('/api/v1/auth/login', json={'email': 'bob@example.com', 'password': 'secret123'})
-    token = login.json()['access_token']
+    headers = admin_headers()
+    token = headers['Authorization'].split(' ', 1)[1]
+    current_month_day = datetime.now().strftime('%Y-%m-15')
     wedding = client.post('/api/v1/wedding', json={'name': 'Wedding', 'budget_total': 5000}, headers={'Authorization': f'Bearer {token}'})
     assert wedding.status_code == 200
     budget = client.post('/api/v1/wedding/budgets', json={'category': 'Venue', 'planned_amount': 2500, 'actual_amount': 1000}, headers={'Authorization': f'Bearer {token}'})
@@ -38,10 +51,10 @@ def test_create_wedding_and_finance_data():
     shopping = client.post('/api/v1/wedding/shopping-items', json={'name': 'Flowers', 'estimated_unit_price': 200}, headers={'Authorization': f'Bearer {token}'})
     assert shopping.status_code == 200
     assert client.get('/api/v1/wedding/shopping-items', headers={'Authorization': f'Bearer {token}'}).json()[0]['name'] == 'Flowers'
-    income = client.post('/api/v1/finance/income', json={'description': 'Salary', 'source': 'Employer', 'expected_amount': 3000, 'received_amount': 3000, 'transaction_date': '2026-11-15'}, headers={'Authorization': f'Bearer {token}'})
+    income = client.post('/api/v1/finance/income', json={'description': 'Salary', 'source': 'Employer', 'expected_amount': 3000, 'received_amount': 3000, 'transaction_date': current_month_day}, headers={'Authorization': f'Bearer {token}'})
     assert income.status_code == 200
     assert client.get('/api/v1/finance/income', headers={'Authorization': f'Bearer {token}'}).json()[0]['received_amount'] == 3000
-    expense = client.post('/api/v1/finance/expenses', json={'description': 'Groceries', 'amount': 230, 'transaction_date': '2026-11-15'}, headers={'Authorization': f'Bearer {token}'})
+    expense = client.post('/api/v1/finance/expenses', json={'description': 'Groceries', 'amount': 230, 'transaction_date': current_month_day}, headers={'Authorization': f'Bearer {token}'})
     assert expense.status_code == 200
     expenses = client.get('/api/v1/finance/expenses', headers={'Authorization': f'Bearer {token}'})
     assert expenses.status_code == 200
@@ -54,13 +67,7 @@ def test_create_wedding_and_finance_data():
 
 
 def test_wedding_onboarding_financials_and_guest_capacity():
-    client.post('/api/v1/auth/register', json={
-        'full_name': 'Couple Example', 'email': 'couple@example.com', 'password': 'secret123'
-    })
-    login = client.post('/api/v1/auth/login', json={
-        'email': 'couple@example.com', 'password': 'secret123'
-    })
-    headers = {'Authorization': f"Bearer {login.json()['access_token']}"}
+    headers = admin_headers()
 
     onboarding = client.post('/api/v1/wedding/onboarding', headers=headers, json={
         'project_name': 'Amel & Sami',
@@ -135,13 +142,7 @@ def test_wedding_onboarding_financials_and_guest_capacity():
 
 
 def test_wedding_summary_category_filter_scopes_payment_totals():
-    client.post('/api/v1/auth/register', json={
-        'full_name': 'Filter Example', 'email': 'filter@example.com', 'password': 'secret123'
-    })
-    login = client.post('/api/v1/auth/login', json={
-        'email': 'filter@example.com', 'password': 'secret123'
-    })
-    headers = {'Authorization': f"Bearer {login.json()['access_token']}"}
+    headers = admin_headers()
     onboarding = client.post('/api/v1/wedding/onboarding', headers=headers, json={
         'project_name': 'Filtered wedding', 'total_budget': '900.000'
     })

@@ -77,7 +77,19 @@ export class LoginPageComponent {
           error: () => { this.loading = false; this.router.navigate(['/dashboard']); }
         });
       },
-      error: () => { this.loading = false; this.error = 'Identifiants invalides.'; }
+      error: (err) => {
+        this.loading = false;
+        const detail = err?.error?.detail;
+        if (typeof detail === 'string' && detail) {
+          this.error = detail;
+          return;
+        }
+        if (err?.status === 0) {
+          this.error = 'Serveur indisponible. Réessayez dans quelques instants.';
+          return;
+        }
+        this.error = 'Connexion impossible. Vérifiez vos identifiants.';
+      }
     });
   }
 }

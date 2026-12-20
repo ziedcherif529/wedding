@@ -44,6 +44,9 @@ CATEGORY_RENAMES = {
     'Pâtisserie & salé': 'Hlou & salé',
     'Traiteur': 'Hlou & salé',
     'Photographes & vidéastes': 'Photo & vidéo',
+    'Hlou & sal�': 'Hlou & salé',
+    'Photo & vid�o': 'Photo & vidéo',
+    'D�coration': 'Décoration',
 }
 
 

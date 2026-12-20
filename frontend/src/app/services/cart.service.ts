@@ -63,7 +63,8 @@ export class CartService {
   }
 
   setGuests(key: string, guests: number): void {
-    const safeGuests = Number.isFinite(guests) && guests > 0 ? Math.floor(guests) : 1;
+    const value = Number(guests);
+    const safeGuests = Number.isFinite(value) && value > 0 ? Math.floor(value) : 1;
     this.save(this.items().map((item) => item.key === key ? { ...item, guests: safeGuests } : item));
   }
 

@@ -1,14 +1,19 @@
 ﻿import uuid
+from datetime import date, timedelta
 
 from fastapi import APIRouter, Depends, HTTPException, status
+from sqlalchemy import func
 from sqlalchemy.orm import Session, joinedload
 
 from app.core.database import get_db
 from app.core.security import get_current_user, hash_password
-from app.models.supplier import SupplierCategory, SupplierOffer, SupplierProfile
+from app.models.supplier import OfferBooking, SupplierCategory, SupplierOffer, SupplierProfile
 from app.models.user import User
 from app.models.workspace import Workspace
 from app.schemas.supplier import (
+    OfferAvailabilityDay,
+    OfferBookingCreate,
+    OfferBookingResponse,
     SupplierAccountResponse,
     SupplierCategoryCreate,
     SupplierCreateRequest,
@@ -281,6 +286,10 @@ def supplier_create_offer(payload: SupplierOfferCreate, db: Session = Depends(ge
     profile = get_my_profile(db, current_user)
     if payload.max_guests is not None and payload.max_guests < payload.min_guests:
         raise HTTPException(status_code=400, detail='max_guests must be >= min_guests')
+    if payload.availability_mode == 'stock' and (payload.daily_capacity is None or payload.daily_capacity < 1):
+        raise HTTPException(status_code=400, detail='daily_capacity is required for stock mode')
+    if payload.availability_mode == 'none':
+        payload = payload.model_copy(update={'daily_capacity': None})
     offer = SupplierOffer(id=str(uuid.uuid4()), supplier_id=profile.id, **payload.model_dump())
     db.add(offer)
     db.commit()
@@ -297,6 +306,10 @@ def supplier_update_offer(offer_id: str, payload: SupplierOfferUpdate, db: Sessi
     data = payload.model_dump()
     if data.get('max_guests') is not None and data['max_guests'] < data.get('min_guests', 1):
         raise HTTPException(status_code=400, detail='max_guests must be >= min_guests')
+    if data.get('availability_mode') == 'stock' and (data.get('daily_capacity') is None or data.get('daily_capacity') < 1):
+        raise HTTPException(status_code=400, detail='daily_capacity is required for stock mode')
+    if data.get('availability_mode') == 'none':
+        data['daily_capacity'] = None
     for k, v in data.items():
         setattr(offer, k, v)
     db.commit()
@@ -313,3 +326,85 @@ def supplier_delete_offer(offer_id: str, db: Session = Depends(get_db), current_
     db.delete(offer)
     db.commit()
     return {'message': 'Offer deleted'}
+
+
+def _booking_sum(db: Session, offer_id: str, day: date) -> int:
+    total = db.query(func.coalesce(func.sum(OfferBooking.quantity), 0)).filter(OfferBooking.offer_id == offer_id, OfferBooking.booking_date == day).scalar()
+    return int(total or 0)
+
+
+@router.get('/suppliers/offers/{offer_id}/availability', response_model=list[OfferAvailabilityDay])
+def offer_availability(offer_id: str, start: date, end: date, db: Session = Depends(get_db)):
+    offer = db.query(SupplierOffer).filter(SupplierOffer.id == offer_id, SupplierOffer.is_active == True).first()  # noqa: E712
+    if not offer:
+        raise HTTPException(status_code=404, detail='Offer not found')
+    if end < start:
+        raise HTTPException(status_code=400, detail='end must be >= start')
+    if (end - start).days > 62:
+        raise HTTPException(status_code=400, detail='Date range too large')
+    days = []
+    cur = start
+    while cur <= end:
+        booked = _booking_sum(db, offer_id, cur)
+        cap = offer.daily_capacity
+        remaining = None if cap is None else max(cap - booked, 0)
+        available = offer.availability_mode == 'none' or (remaining is None or remaining > 0)
+        days.append(OfferAvailabilityDay(date=cur, booked_quantity=booked, remaining_quantity=remaining, is_available=available))
+        cur += timedelta(days=1)
+    return days
+
+
+@router.post('/suppliers/offers/{offer_id}/bookings', response_model=OfferBookingResponse, status_code=status.HTTP_201_CREATED)
+def create_offer_booking(offer_id: str, payload: OfferBookingCreate, db: Session = Depends(get_db)):
+    offer = db.query(SupplierOffer).filter(SupplierOffer.id == offer_id, SupplierOffer.is_active == True).first()  # noqa: E712
+    if not offer:
+        raise HTTPException(status_code=404, detail='Offer not found')
+    if offer.availability_mode not in ('calendar', 'stock'):
+        raise HTTPException(status_code=400, detail='This offer does not require date booking')
+    booked = _booking_sum(db, offer_id, payload.booking_date)
+    cap = offer.daily_capacity
+    if cap is not None and booked + payload.quantity > cap:
+        remaining = max(cap - booked, 0)
+        raise HTTPException(status_code=400, detail=f'Not enough availability for this date. Remaining: {remaining}')
+    booking = OfferBooking(
+        id=str(uuid.uuid4()),
+        offer_id=offer.id,
+        supplier_id=offer.supplier_id,
+        booking_date=payload.booking_date,
+        quantity=payload.quantity,
+        customer_name=payload.customer_name,
+        customer_phone=payload.customer_phone,
+        note=payload.note,
+    )
+    db.add(booking)
+    db.commit()
+    db.refresh(booking)
+    return OfferBookingResponse.model_validate(booking)
+
+
+@router.get('/supplier/offers/{offer_id}/bookings', response_model=list[OfferBookingResponse])
+def supplier_offer_bookings(offer_id: str, db: Session = Depends(get_db), current_user: User = Depends(require_supplier)):
+    profile = get_my_profile(db, current_user)
+    offer = db.query(SupplierOffer).filter(SupplierOffer.id == offer_id, SupplierOffer.supplier_id == profile.id).first()
+    if not offer:
+        raise HTTPException(status_code=404, detail='Offer not found')
+    rows = db.query(OfferBooking).filter(OfferBooking.offer_id == offer_id).order_by(OfferBooking.booking_date.asc(), OfferBooking.created_at.asc()).all()
+    return [OfferBookingResponse.model_validate(r) for r in rows]
+
+
+@router.get('/supplier/bookings', response_model=list[OfferBookingResponse])
+def supplier_all_bookings(db: Session = Depends(get_db), current_user: User = Depends(require_supplier)):
+    profile = get_my_profile(db, current_user)
+    rows = db.query(OfferBooking).filter(OfferBooking.supplier_id == profile.id).order_by(OfferBooking.booking_date.asc(), OfferBooking.created_at.desc()).all()
+    return [OfferBookingResponse.model_validate(r) for r in rows]
+
+
+@router.delete('/supplier/bookings/{booking_id}')
+def supplier_delete_booking(booking_id: str, db: Session = Depends(get_db), current_user: User = Depends(require_supplier)):
+    profile = get_my_profile(db, current_user)
+    row = db.query(OfferBooking).filter(OfferBooking.id == booking_id, OfferBooking.supplier_id == profile.id).first()
+    if not row:
+        raise HTTPException(status_code=404, detail='Booking not found')
+    db.delete(row)
+    db.commit()
+    return {'message': 'Booking deleted'}

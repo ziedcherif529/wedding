@@ -18,6 +18,31 @@ app.add_middleware(
 
 Base.metadata.create_all(bind=engine)
 
+def _ensure_supplier_offer_columns():
+    from sqlalchemy import text
+    stmts = [
+        "ALTER TABLE supplier_offers ADD COLUMN IF NOT EXISTS availability_mode VARCHAR DEFAULT 'none'",
+        "ALTER TABLE supplier_offers ADD COLUMN IF NOT EXISTS daily_capacity INTEGER",
+    ]
+    sqlite_stmts = [
+        "ALTER TABLE supplier_offers ADD COLUMN availability_mode VARCHAR DEFAULT 'none'",
+        "ALTER TABLE supplier_offers ADD COLUMN daily_capacity INTEGER",
+    ]
+    with engine.begin() as conn:
+        for stmt, sqlite_stmt in zip(stmts, sqlite_stmts):
+            try:
+                if engine.dialect.name == 'sqlite':
+                    conn.execute(text(sqlite_stmt))
+                else:
+                    conn.execute(text(stmt))
+            except Exception:
+                pass
+
+try:
+    _ensure_supplier_offer_columns()
+except Exception:
+    pass
+
 try:
     import uuid
     from sqlalchemy.orm import Session

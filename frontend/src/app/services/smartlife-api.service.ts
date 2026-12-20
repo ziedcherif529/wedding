@@ -24,11 +24,13 @@ export interface WeddingDashboardSummary { wedding: { id: string; name: string; 
 export interface WeddingGuest { id: string; table_id: string | null; table_name: string | null; name: string; relationship: string; partner_association: string | null; phone: string | null; accompanying_guests: number; invitation_status: string; attendance_status: string; notes: string | null; }
 export interface WeddingGuestsResponse { summary: { guest_records: number; total_people: number; confirmed_people: number; pending_records: number; declined_people: number; }; guests: WeddingGuest[]; tables: { id: string; name: string; capacity: number | null; assigned_people: number; notes: string | null }[]; }
 export interface SavingsForecast { months_remaining: number; current_savings: string; monthly_partner_savings: string; confirmed_contributions: string; unconfirmed_contributions: string; projected_wedding_cost: string; conservative: { projected_resources: string; financial_gap: string; required_additional_monthly_savings: string; assumptions: string; }; optimistic: { projected_resources: string; financial_gap: string; assumptions: string; }; }
-export interface SupplierOffer { id: string; supplier_id: string; title: string; description?: string | null; price_per_person: number; min_guests: number; max_guests?: number | null; is_active: boolean; }
+export interface SupplierOffer { id: string; supplier_id: string; title: string; description?: string | null; price_per_person: number; min_guests: number; max_guests?: number | null; is_active: boolean; availability_mode?: 'none'|'calendar'|'stock'; daily_capacity?: number | null; }
 export interface SupplierPublic { id: string; user_id: string; company_name: string; category: string; phone?: string | null; city?: string | null; description?: string | null; is_active: boolean; offers: SupplierOffer[]; }
 export interface SupplierAccount { user_id: string; email: string; full_name: string; role: string; supplier: { id: string; user_id: string; company_name: string; category: string; phone?: string | null; city?: string | null; description?: string | null; is_active: boolean; }; }
 export interface SupplierRecommendation { supplier_id: string; company_name: string; category: string; city?: string | null; offer_id: string; offer_title: string; offer_description?: string | null; price_per_person: number; min_guests: number; max_guests?: number | null; guests: number; estimated_total: number; remaining_budget: number; }
 export interface RecommendationResponse { budget: number; guests: number; total_matches: number; by_category: Record<string, SupplierRecommendation[]>; matches: SupplierRecommendation[]; }
+export interface OfferAvailabilityDay { date: string; booked_quantity: number; remaining_quantity?: number | null; is_available: boolean; }
+export interface OfferBooking { id: string; offer_id: string; supplier_id: string; booking_date: string; quantity: number; customer_name?: string | null; customer_phone?: string | null; note?: string | null; }
 
 @Injectable({ providedIn: 'root' })
 export class SmartLifeApiService {
@@ -69,6 +71,11 @@ export class SmartLifeApiService {
   supplierCreateOffer(payload: object): Observable<SupplierOffer> { return this.http.post<SupplierOffer>(`${this.apiUrl}/supplier/offers`, payload, this.options()); }
   supplierUpdateOffer(id: string, payload: object): Observable<SupplierOffer> { return this.http.put<SupplierOffer>(`${this.apiUrl}/supplier/offers/${id}`, payload, this.options()); }
   supplierDeleteOffer(id: string): Observable<{ message: string }> { return this.http.delete<{ message: string }>(`${this.apiUrl}/supplier/offers/${id}`, this.options()); }
+  getOfferAvailability(offerId: string, start: string, end: string): Observable<OfferAvailabilityDay[]> { return this.http.get<OfferAvailabilityDay[]>(`${this.apiUrl}/suppliers/offers/${offerId}/availability?start=${start}&end=${end}`); }
+  createOfferBooking(offerId: string, payload: object): Observable<OfferBooking> { return this.http.post<OfferBooking>(`${this.apiUrl}/suppliers/offers/${offerId}/bookings`, payload); }
+  supplierOfferBookings(offerId: string): Observable<OfferBooking[]> { return this.http.get<OfferBooking[]>(`${this.apiUrl}/supplier/offers/${offerId}/bookings`, this.options()); }
+  supplierAllBookings(): Observable<OfferBooking[]> { return this.http.get<OfferBooking[]>(`${this.apiUrl}/supplier/bookings`, this.options()); }
+  supplierDeleteBooking(id: string): Observable<{ message: string }> { return this.http.delete<{ message: string }>(`${this.apiUrl}/supplier/bookings/${id}`, this.options()); }
 
   // Legacy planner stubs (keep existing wedding page compiling)
   private empty<T>(v: T): Observable<T> { return of(v); }

@@ -1,4 +1,4 @@
-﻿from sqlalchemy import Boolean, Column, DateTime, ForeignKey, Integer, Numeric, String, Text, func
+﻿from sqlalchemy import Boolean, Column, Date, DateTime, ForeignKey, Integer, Numeric, String, Text, UniqueConstraint, func
 from sqlalchemy.orm import relationship
 
 from app.core.database import Base
@@ -43,7 +43,26 @@ class SupplierOffer(Base):
     min_guests = Column(Integer, default=1, nullable=False)
     max_guests = Column(Integer, nullable=True)
     is_active = Column(Boolean, default=True, nullable=False)
+    availability_mode = Column(String, nullable=False, default='none')  # none|calendar|stock
+    daily_capacity = Column(Integer, nullable=True)
     created_at = Column(DateTime(timezone=True), server_default=func.now())
     updated_at = Column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now())
 
     supplier = relationship('SupplierProfile', back_populates='offers')
+    bookings = relationship('OfferBooking', back_populates='offer', cascade='all, delete-orphan')
+
+
+class OfferBooking(Base):
+    __tablename__ = 'offer_bookings'
+
+    id = Column(String, primary_key=True, index=True)
+    offer_id = Column(String, ForeignKey('supplier_offers.id'), nullable=False, index=True)
+    supplier_id = Column(String, ForeignKey('supplier_profiles.id'), nullable=False, index=True)
+    booking_date = Column(Date, nullable=False, index=True)
+    quantity = Column(Integer, nullable=False, default=1)
+    customer_name = Column(String, nullable=True)
+    customer_phone = Column(String, nullable=True)
+    note = Column(Text, nullable=True)
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+
+    offer = relationship('SupplierOffer', back_populates='bookings')

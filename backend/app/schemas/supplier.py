@@ -1,4 +1,5 @@
-﻿from pydantic import BaseModel, EmailStr, Field
+﻿from datetime import date
+from pydantic import BaseModel, EmailStr, Field, field_validator
 
 
 class SupplierOfferBase(BaseModel):
@@ -8,6 +9,16 @@ class SupplierOfferBase(BaseModel):
     min_guests: int = Field(default=1, ge=1)
     max_guests: int | None = Field(default=None, ge=1)
     is_active: bool = True
+    availability_mode: str = Field(default='none')
+    daily_capacity: int | None = Field(default=None, ge=1)
+
+    @field_validator('availability_mode')
+    @classmethod
+    def validate_availability_mode(cls, v: str) -> str:
+        allowed = {'none', 'calendar', 'stock'}
+        if v not in allowed:
+            raise ValueError('availability_mode must be none, calendar, or stock')
+        return v
 
 
 class SupplierOfferCreate(SupplierOfferBase):
@@ -63,3 +74,31 @@ class SupplierAccountResponse(BaseModel):
     full_name: str
     role: str
     supplier: SupplierProfileResponse
+
+
+class OfferBookingCreate(BaseModel):
+    booking_date: date
+    quantity: int = Field(default=1, ge=1)
+    customer_name: str | None = Field(default=None, max_length=160)
+    customer_phone: str | None = Field(default=None, max_length=60)
+    note: str | None = None
+
+
+class OfferBookingResponse(BaseModel):
+    id: str
+    offer_id: str
+    supplier_id: str
+    booking_date: date
+    quantity: int
+    customer_name: str | None = None
+    customer_phone: str | None = None
+    note: str | None = None
+
+    model_config = {'from_attributes': True}
+
+
+class OfferAvailabilityDay(BaseModel):
+    date: date
+    booked_quantity: int
+    remaining_quantity: int | None = None
+    is_available: bool = True

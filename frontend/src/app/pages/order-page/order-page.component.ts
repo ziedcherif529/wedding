@@ -1,9 +1,11 @@
-import { CommonModule } from '@angular/common';
+﻿import { CommonModule } from '@angular/common';
 import { Component } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
+import { firstValueFrom } from 'rxjs';
 import { PublicNavComponent } from '../../components/public-nav/public-nav.component';
 import { CartService } from '../../services/cart.service';
+import { SmartLifeApiService } from '../../services/smartlife-api.service';
 
 @Component({
   selector: 'app-order-page',
@@ -15,7 +17,7 @@ import { CartService } from '../../services/cart.service';
       <section class="hero">
         <p class="eyebrow">Sans compte</p>
         <h1>Ma commande personnalisée</h1>
-        <p class="sub">Composez votre sélection, changez le nombre d'invités pour chaque offre, et voyez le total estimé immédiatement.</p>
+        <p class="sub">Composez votre sélection, changez le nombre d'invités, choisissez une date si le prestataire l'exige, puis envoyez la demande.</p>
       </section>
 
       <section class="panel" *ngIf="cart.count(); else empty">
@@ -24,32 +26,47 @@ import { CartService } from '../../services/cart.service';
             <div class="item-main">
               <span class="pill">{{ item.category }}</span>
               <h2>{{ item.offerTitle }}</h2>
-              <p class="muted">{{ item.supplierName }} <span *ngIf="item.city">· {{ item.city }}</span></p>
+              <p class="muted">{{ item.supplierName }} <span *ngIf="item.city">• {{ item.city }}</span></p>
+              <p class="muted" *ngIf="item.availabilityMode && item.availabilityMode!=='none'">
+                <span *ngIf="item.availabilityMode==='stock'">Quantité limitée par jour</span>
+                <span *ngIf="item.availabilityMode==='calendar'">Date de réservation requise</span>
+                <span *ngIf="item.dailyCapacity"> • {{ item.dailyCapacity }}/jour</span>
+              </p>
             </div>
             <div class="item-side">
-              <label>Invités
+              <label *ngIf="item.availabilityMode && item.availabilityMode!=='none'">Date
+                <input type="date" [(ngModel)]="item.bookingDate" (ngModelChange)="onDateChange(item)" />
+              </label>
+              <label>{{ item.availabilityMode==='stock' ? 'Quantité' : 'Invités / Qté' }}
                 <input type="number" min="1" [(ngModel)]="item.guests" (ngModelChange)="cart.setGuests(item.key, item.guests)" />
               </label>
               <p class="unit">{{ item.pricePerPerson | number:'1.0-2' }} TND / pers.</p>
               <strong>{{ item.pricePerPerson * item.guests | number:'1.0-2' }} TND</strong>
               <button type="button" class="remove" (click)="cart.remove(item.key)">Retirer</button>
+              <p class="muted avail" *ngIf="availability[item.key]">{{ availability[item.key] }}</p>
             </div>
           </article>
+        </div>
+
+        <div class="contact">
+          <label>Nom (optionnel)<input [(ngModel)]="customerName" placeholder="Votre nom"></label>
+          <label>Téléphone (optionnel)<input [(ngModel)]="customerPhone" placeholder="Ex: 22 222 222"></label>
         </div>
 
         <div class="summary">
           <div>
             <p class="label">Total estimé</p>
-            <p class="note">Prix indicatif calculé sur {{ totalGuests() }} invités.</p>
+            <p class="note">Prix indicatif. Les réservations avec date/quantité sont vérifiées à l'envoi.</p>
           </div>
           <strong>{{ cart.total() | number:'1.0-2' }} TND</strong>
         </div>
 
+        <p class="notice error" *ngIf="error">{{ error }}</p>
+        <p class="success" *ngIf="submitted">{{ submitted }}</p>
         <div class="actions">
-          <button type="button" class="ghost" (click)="cart.clear()">Tout effacer</button>
-          <button type="button" class="primary" (click)="prepare()">Préparer ma demande</button>
+          <button type="button" class="ghost" (click)="cart.clear()" [disabled]="sending">Tout effacer</button>
+          <button type="button" class="primary" (click)="submit()" [disabled]="sending">{{ sending ? 'Envoi...' : 'Confirmer / réserver les dates' }}</button>
         </div>
-        <p class="success" *ngIf="submitted">Votre sélection est prête. Vous pouvez continuer à la modifier sans créer de compte.</p>
       </section>
 
       <ng-template #empty>
@@ -73,13 +90,16 @@ import { CartService } from '../../services/cart.service';
     .item-main { flex:1 1 280px; }
     h2 { margin:.4rem 0 .15rem; font-size:1.1rem; font-family:Georgia,'Times New Roman',serif; }
     .muted { color:#64748b; margin:0; font-size:.88rem; }
-    .item-side { display:flex; align-items:center; gap:.75rem; flex-wrap:wrap; }
+    .item-side { display:flex; align-items:end; gap:.75rem; flex-wrap:wrap; }
     label { display:grid; gap:.3rem; font-size:.78rem; font-weight:700; color:#374151; }
-    input { width:90px; padding:.6rem .7rem; border:1px solid #d6d3d1; border-radius:10px; font:inherit; }
+    input { width:160px; padding:.6rem .7rem; border:1px solid #d6d3d1; border-radius:10px; font:inherit; background:#fff; }
     .unit { color:#64748b; font-size:.8rem; margin:0; }
+    .avail { width:100%; margin:.2rem 0 0; font-size:.78rem; }
     .item-side strong { color:#1f4d3a; min-width:110px; text-align:right; }
     .remove { border:1px solid #e5c7c7; background:#fff; color:#b91c1c; border-radius:10px; padding:.55rem .8rem; cursor:pointer; font-weight:600; }
     .pill { display:inline-block; background:#eef4ea; color:#1f4d3a; padding:.25rem .6rem; border-radius:999px; font-size:.72rem; font-weight:700; }
+    .contact { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:1rem; margin-top:1rem; }
+    .contact input { width:100%; }
     .summary { display:flex; justify-content:space-between; align-items:center; gap:1rem; margin-top:1.5rem; padding:1.25rem; border-radius:16px; background:#f3f7f1; border:1px solid #dbe6d6; }
     .label { margin:0; font-weight:700; }
     .note { margin:.25rem 0 0; color:#64748b; font-size:.82rem; }
@@ -90,22 +110,61 @@ import { CartService } from '../../services/cart.service';
     .ghost { border:1px solid #d6d3d1; background:#fff; color:#44403c; }
     .link { text-decoration:none; display:inline-block; }
     .success { color:#166534; margin:1rem 0 0; }
+    .notice.error { color:#b91c1c; margin:1rem 0 0; }
     .empty-state { text-align:center; padding:3rem 1.5rem; }
     .empty-state h2 { font-size:1.4rem; }
     .empty-state p { color:#64748b; }
-    @media (max-width: 760px) { .page { padding:2rem 4vw 3rem; } .item-side strong { text-align:left; } .summary strong { font-size:1.25rem; } }
+    @media (max-width: 760px) { .page { padding:2rem 4vw 3rem; } .item-side strong { text-align:left; } .summary strong { font-size:1.25rem; } .contact{grid-template-columns:1fr;} }
   `]
 })
 export class OrderPageComponent {
-  submitted = false;
+  submitted = '';
+  error = '';
+  sending = false;
+  customerName = '';
+  customerPhone = '';
+  availability: Record<string, string> = {};
 
-  constructor(public cart: CartService) {}
+  constructor(public cart: CartService, private api: SmartLifeApiService) {}
 
-  totalGuests(): number {
-    return this.cart.items().reduce((sum, item) => sum + item.guests, 0);
+  async onDateChange(item: any): Promise<void> {
+    this.cart.setBookingDate(item.key, item.bookingDate || null);
+    if (!item.bookingDate || !item.availabilityMode || item.availabilityMode === 'none') return;
+    try {
+      const days = await firstValueFrom(this.api.getOfferAvailability(item.offerId, item.bookingDate, item.bookingDate));
+      const d = days?.[0];
+      if (!d) return;
+      this.availability[item.key] = d.remaining_quantity == null ? 'Date disponible.' : `Restant ce jour: ${d.remaining_quantity}`;
+    } catch {
+      this.availability[item.key] = '';
+    }
   }
 
-  prepare(): void {
-    this.submitted = true;
+  async submit(): Promise<void> {
+    this.error = ''; this.submitted = '';
+    const items = this.cart.items();
+    const bookable = items.filter(i => i.availabilityMode && i.availabilityMode !== 'none');
+    const missing = bookable.find(i => !i.bookingDate);
+    if (missing) { this.error = `Choisissez une date pour "${missing.offerTitle}".`; return; }
+    if (!bookable.length) { this.submitted = 'Votre sélection est prête. (Aucune réservation de date requise pour ces offres.)'; return; }
+    this.sending = true;
+    let ok = 0; const errors: string[] = [];
+    for (const item of bookable) {
+      try {
+        await this.api.createOfferBooking(item.offerId, {
+          booking_date: item.bookingDate,
+          quantity: Number(item.guests || 1),
+          customer_name: this.customerName || null,
+          customer_phone: this.customerPhone || null,
+          note: `Commande e-wed: ${item.offerTitle}`,
+        }).toPromise();
+        ok++;
+      } catch (e: any) {
+        errors.push(`${item.offerTitle}: ${e?.error?.detail || 'réservation impossible'}`);
+      }
+    }
+    this.sending = false;
+    if (ok) this.submitted = `${ok} réservation(s) confirmée(s).`;
+    if (errors.length) this.error = errors.join(' | ');
   }
 }

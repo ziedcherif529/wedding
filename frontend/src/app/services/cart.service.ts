@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+﻿import { Injectable } from '@angular/core';
 import { BehaviorSubject } from 'rxjs';
 
 export interface OrderItem {
@@ -11,6 +11,9 @@ export interface OrderItem {
   pricePerPerson: number;
   guests: number;
   city?: string | null;
+  availabilityMode?: 'none' | 'calendar' | 'stock';
+  dailyCapacity?: number | null;
+  bookingDate?: string | null;
 }
 
 export type OrderItemInput = Omit<OrderItem, 'key' | 'guests'> & { guests?: number };
@@ -37,30 +40,23 @@ export class CartService {
     this.subject.next(items);
   }
 
-  items(): OrderItem[] {
-    return this.subject.value;
-  }
-
-  count(): number {
-    return this.items().length;
-  }
+  items(): OrderItem[] { return this.subject.value; }
+  count(): number { return this.items().length; }
 
   add(input: OrderItemInput): void {
     const guests = input.guests && input.guests > 0 ? input.guests : 1;
-    const item: OrderItem = { ...input, key: input.offerId, guests };
+    const item: OrderItem = { ...input, key: input.offerId, guests, bookingDate: input.bookingDate ?? null };
     const items = this.items();
     const index = items.findIndex((entry) => entry.key === item.key);
     if (index >= 0) {
-      items[index] = { ...item, guests: Math.max(items[index].guests, guests) };
+      items[index] = { ...item, guests: Math.max(items[index].guests, guests), bookingDate: items[index].bookingDate || item.bookingDate || null };
     } else {
       items.push(item);
     }
     this.save([...items]);
   }
 
-  remove(key: string): void {
-    this.save(this.items().filter((item) => item.key !== key));
-  }
+  remove(key: string): void { this.save(this.items().filter((item) => item.key !== key)); }
 
   setGuests(key: string, guests: number): void {
     const value = Number(guests);
@@ -68,11 +64,10 @@ export class CartService {
     this.save(this.items().map((item) => item.key === key ? { ...item, guests: safeGuests } : item));
   }
 
-  total(): number {
-    return this.items().reduce((sum, item) => sum + item.pricePerPerson * item.guests, 0);
+  setBookingDate(key: string, bookingDate: string | null): void {
+    this.save(this.items().map((item) => item.key === key ? { ...item, bookingDate } : item));
   }
 
-  clear(): void {
-    this.save([]);
-  }
+  total(): number { return this.items().reduce((sum, item) => sum + item.pricePerPerson * item.guests, 0); }
+  clear(): void { this.save([]); }
 }

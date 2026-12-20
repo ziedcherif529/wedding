@@ -236,6 +236,7 @@ export class SuppliersPageComponent implements OnInit {
   recoCategories(): string[] { return this.reco ? Object.keys(this.reco.by_category) : []; }
 
   addRecommendation(item: SupplierRecommendation): void {
+    const found = this.allSuppliers.flatMap(s => s.offers.map(o => ({ s, o }))).find(x => x.o.id === item.offer_id);
     this.cart.add({
       offerId: item.offer_id,
       supplierId: item.supplier_id,
@@ -245,6 +246,8 @@ export class SuppliersPageComponent implements OnInit {
       pricePerPerson: item.price_per_person,
       guests: this.guests || 1,
       city: item.city,
+      availabilityMode: (found?.o.availability_mode as any) || 'none',
+      dailyCapacity: found?.o.daily_capacity ?? null,
     });
     this.cartMessage = 'Ajouté à votre commande.';
   }
@@ -259,9 +262,11 @@ export class SuppliersPageComponent implements OnInit {
       pricePerPerson: offer.price_per_person,
       guests: this.guests || 1,
       city: supplier.city,
+      availabilityMode: offer.availability_mode || 'none',
+      dailyCapacity: offer.daily_capacity ?? null,
     });
     this.cartMessage = 'Ajouté à votre commande.';
   }
-}
 
+}
 

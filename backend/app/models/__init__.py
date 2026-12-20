@@ -4,7 +4,7 @@ from app.models.refresh_token import RefreshToken
 from app.models.wedding import Wedding, WeddingBudget, ShoppingItem
 from app.models.finance import ExpenseTransaction, IncomeTransaction, MonthlyBudget, SavingsGoal, Debt
 from app.models.subscription import Subscription
-from app.models.supplier import SupplierProfile, SupplierOffer, SupplierCategory
+from app.models.supplier import SupplierProfile, SupplierOffer, SupplierCategory, OfferBooking
 from app.models.wedding_planner import (
     ActivityLog,
     GuestTable,

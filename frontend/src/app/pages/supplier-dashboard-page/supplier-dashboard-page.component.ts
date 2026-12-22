@@ -2,8 +2,17 @@
 import { Component, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
+import { environment } from '../../../environments/environment';
 import { AuthService } from '../../services/auth.service';
-import { OfferBooking, SmartLifeApiService, SupplierOffer, SupplierPublic } from '../../services/smartlife-api.service';
+import { OfferBooking, OfferImage, SmartLifeApiService, SupplierOffer, SupplierPublic } from '../../services/smartlife-api.service';
+
+interface CalendarCell {
+  day: number;
+  date: string;
+  available: boolean;
+  blocked: boolean;
+  remaining: number | null;
+}
 
 @Component({
   selector: 'app-supplier-dashboard-page',
@@ -34,7 +43,7 @@ import { OfferBooking, SmartLifeApiService, SupplierOffer, SupplierPublic } from
 
         <section class="panel" *ngIf="profile">
           <h2>Nouvelle offre / modifier une offre</h2>
-          <p class="sub">Prix par personne, invités, et options facultatives (calendrier / quantité par jour).</p>
+          <p class="sub">Prix par personne, invités, photos, et options facultatives (calendrier / quantité par jour).</p>
           <div class="form">
             <label>Titre de l'offre<input [(ngModel)]="form.title" placeholder="Ex: Menu mariage premium"></label>
             <label>Prix par personne (TND)<input type="number" min="0" step="0.5" [(ngModel)]="form.price_per_person"></label>
@@ -53,7 +62,7 @@ import { OfferBooking, SmartLifeApiService, SupplierOffer, SupplierPublic } from
             <label class="wide">Description<textarea [(ngModel)]="form.description" rows="3" placeholder="Détails de l'offre"></textarea></label>
             <label class="check"><input type="checkbox" [(ngModel)]="form.is_active"> Offre active</label>
           </div>
-          <p class="hint" *ngIf="form.availability_mode!=='none'">Les clients devront choisir une date. Si une quantité/jour est définie, elle diminue à chaque commande.</p>
+          <p class="hint" *ngIf="form.availability_mode!=='none'">Les clients verront un calendrier : les dates en rouge sont indisponibles et ne peuvent pas être choisies.</p>
           <div class="actions">
             <button class="primary" type="button" (click)="saveOffer()" [disabled]="saving">{{ saving ? 'Enregistrement...' : (editingId ? 'Mettre à jour' : "Ajouter l'offre") }}</button>
             <button class="ghost" *ngIf="editingId" (click)="resetForm()">Annuler</button>
@@ -78,11 +87,47 @@ import { OfferBooking, SmartLifeApiService, SupplierOffer, SupplierPublic } from
                 <span class="status" [class.off]="!o.is_active">{{ o.is_active ? 'Active' : 'Inactive' }}</span>
               </div>
               <p class="desc" *ngIf="o.description">{{ o.description }}</p>
+
+              <div class="media-block">
+                <div class="media-head"><strong>Photos de l'offre</strong><span class="muted">{{ (o.images || []).length }}/6</span></div>
+                <div class="thumbs" *ngIf="(o.images || []).length">
+                  <div class="thumb" *ngFor="let img of o.images">
+                    <img [src]="imageSrc(img.url)" [alt]="o.title" />
+                    <button type="button" class="remove-thumb" (click)="removeImage(o, img)" title="Supprimer la photo">×</button>
+                  </div>
+                </div>
+                <div class="upload-row">
+                  <input type="file" accept="image/png,image/jpeg,image/webp,image/gif" multiple (change)="onFiles(o, $event)" />
+                  <button type="button" class="ghost small" [disabled]="!selectedFiles[o.id]?.length || uploadingId===o.id" (click)="uploadImages(o)">
+                    {{ uploadingId===o.id ? 'Envoi...' : 'Ajouter les photos' }}
+                  </button>
+                </div>
+              </div>
+
               <div class="row-actions">
                 <button class="ghost" (click)="edit(o)">Modifier</button>
+                <button class="ghost" *ngIf="o.availability_mode && o.availability_mode!=='none'" (click)="toggleCalendar(o)">{{ calOfferId===o.id ? 'Masquer le calendrier' : 'Calendrier disponibilité' }}</button>
                 <button class="ghost" *ngIf="o.availability_mode && o.availability_mode!=='none'" (click)="loadBookings(o)">{{ selectedOfferId===o.id ? 'Masquer réservations' : 'Voir réservations' }}</button>
                 <button class="danger" (click)="remove(o)">Supprimer</button>
               </div>
+
+              <div class="calendar-box" *ngIf="calOfferId===o.id">
+                <div class="cal-head">
+                  <button type="button" class="ghost small" (click)="prevMonth()">‹</button>
+                  <strong>{{ monthLabel }}</strong>
+                  <button type="button" class="ghost small" (click)="nextMonth()">›</button>
+                </div>
+                <p class="hint">Cliquez sur une date pour la bloquer / la libérer. Rouge = indisponible (bloquée ou complète).</p>
+                <div class="cal-grid">
+                  <span class="cal-wd" *ngFor="let w of weekdays">{{ w }}</span>
+                  <span *ngFor="let pad of calPadding" class="cal-pad"></span>
+                  <button type="button" class="cal-day" *ngFor="let c of calCells"
+                    [class.unavailable]="!c.available" [class.blocked]="c.blocked" [class.selected]="c.date===selectedCalDate"
+                    [attr.data-date]="c.date" [title]="c.blocked ? 'Bloquée par le prestataire' : (c.available ? 'Disponible' : 'Complète')"
+                    (click)="toggleDay(o, c)">{{ c.day }}</button>
+                </div>
+              </div>
+
               <div class="bookings" *ngIf="selectedOfferId===o.id">
                 <p class="muted" *ngIf="bookingsLoading">Chargement des réservations...</p>
                 <p class="empty" *ngIf="!bookingsLoading && !bookings.length">Aucune réservation.</p>
@@ -144,13 +189,30 @@ import { OfferBooking, SmartLifeApiService, SupplierOffer, SupplierPublic } from
     .status { background:#dcfce7; color:#166534; padding:.25rem .6rem; border-radius:999px; font-size:.75rem; font-weight:700; }
     .status.off { background:#f3f4f6; color:#6b7280; }
     .row-actions { display:flex; gap:.6rem; margin-top:.9rem; flex-wrap:wrap; }
+    .media-block { margin-top:.85rem; padding:.75rem; border-radius:12px; background:#fafafd; border:1px solid #eef0f7; }
+    .media-head { display:flex; justify-content:space-between; align-items:center; font-size:.88rem; }
+    .thumbs { display:flex; gap:.5rem; flex-wrap:wrap; margin:.6rem 0; }
+    .thumb { position:relative; width:76px; height:76px; border-radius:10px; overflow:hidden; border:1px solid #d8dce8; }
+    .thumb img { width:100%; height:100%; object-fit:cover; }
+    .remove-thumb { position:absolute; top:2px; right:2px; width:20px; height:20px; border:0; border-radius:50%; background:rgba(185,28,28,.9); color:#fff; font-weight:700; cursor:pointer; line-height:1; }
+    .upload-row { display:flex; align-items:center; gap:.6rem; flex-wrap:wrap; }
+    .upload-row input { font-size:.8rem; padding:.4rem; }
+    .calendar-box { margin-top:1rem; padding:.85rem; border-radius:12px; background:#fafafd; border:1px solid #eef0f7; }
+    .cal-head { display:flex; justify-content:space-between; align-items:center; margin-bottom:.5rem; }
+    .cal-grid { display:grid; grid-template-columns:repeat(7,1fr); gap:4px; margin-top:.6rem; max-width:420px; }
+    .cal-wd { text-align:center; font-size:.75rem; font-weight:700; color:#64748b; padding:.2rem 0; }
+    .cal-pad { height:34px; }
+    .cal-day { height:34px; border:1px solid #dcfce7; background:#f0fdf4; color:#166534; border-radius:8px; font-weight:700; cursor:pointer; }
+    .cal-day.unavailable { background:#fee2e2; border-color:#fecaca; color:#b91c1c; }
+    .cal-day.blocked { background:#ef4444; border-color:#dc2626; color:#fff; }
+    .cal-day.selected { outline:2px solid #7c3aed; }
     .bookings { margin-top:1rem; padding-top:1rem; border-top:1px dashed #e5e7eb; display:grid; gap:.5rem; }
     .booking { display:flex; justify-content:space-between; gap:1rem; align-items:center; padding:.65rem .75rem; background:#fafafa; border-radius:10px; font-size:.88rem; }
     .orders { display:grid; gap:.7rem; }
     .order { display:flex; justify-content:space-between; gap:1rem; align-items:flex-start; border:1px solid #eceef5; border-radius:12px; padding:.85rem; }
     .ghost.small { padding:.4rem .65rem; font-size:.8rem; }
     .notice { color:#475569; } .error { color:#b91c1c; } .success { color:#166534; } .empty { color:#64748b; }
-    .hint { color:#6d28d9; font-size:.85rem; margin:.75rem 0 0; }
+    .hint { color:#6d28d9; font-size:.82rem; margin:.5rem 0 0; }
     @media (max-width: 800px) { .shell { grid-template-columns:1fr; } .form { grid-template-columns:1fr; } .booking{flex-direction:column; align-items:flex-start;} }
   `]
 })
@@ -164,9 +226,21 @@ export class SupplierDashboardPageComponent implements OnInit {
   editingId: string | null = null;
   form: any = { title: '', description: '', price_per_person: 0, min_guests: 1, max_guests: null, is_active: true, availability_mode: 'none', daily_capacity: null };
 
+  selectedFiles: Record<string, File[]> = {};
+  uploadingId: string | null = null;
+  calOfferId: string | null = null;
+  calYear = new Date().getFullYear();
+  calMonth = new Date().getMonth();
+  calCells: (CalendarCell | null)[] = [];
+  calPadding = 0;
+  selectedCalDate: string | null = null;
+  readonly weekdays = ['L', 'M', 'M', 'J', 'V', 'S', 'D'];
+
   constructor(private api: SmartLifeApiService, private auth: AuthService, private router: Router) {}
 
   ngOnInit(): void { this.load(); this.loadOrders(); }
+
+  imageSrc(url: string): string { return environment.apiUrl + url.replace(/^\/api\/v1/, ''); }
 
   loadOrders(): void {
     this.api.supplierAllBookings().subscribe({
@@ -178,8 +252,93 @@ export class SupplierDashboardPageComponent implements OnInit {
   load(): void {
     this.loading = true;
     this.api.supplierMe().subscribe({
-      next: (p) => { this.profile = p; this.offers = p.offers || []; this.loading = false; },
+      next: (p) => { this.profile = p; this.offers = p.offers || []; this.loading = false; if (this.calOfferId) this.loadCalendar(); },
       error: () => { this.error = 'Impossible de charger votre profil Prestataire.'; this.loading = false; }
+    });
+  }
+
+  onFiles(o: SupplierOffer, event: Event): void {
+    const input = event.target as HTMLInputElement;
+    this.selectedFiles[o.id] = input.files ? Array.from(input.files) : [];
+  }
+
+  uploadImages(o: SupplierOffer): void {
+    const files = this.selectedFiles[o.id] || [];
+    if (!files.length) return;
+    this.error = ''; this.success = '';
+    this.uploadingId = o.id;
+    this.api.uploadOfferImages(o.id, files).subscribe({
+      next: () => { this.uploadingId = null; this.selectedFiles[o.id] = []; this.success = 'Photos ajoutées.'; this.load(); },
+      error: (e) => { this.uploadingId = null; this.error = e?.error?.detail || 'Envoi des photos impossible.'; }
+    });
+  }
+
+  removeImage(o: SupplierOffer, img: OfferImage): void {
+    if (!confirm('Supprimer cette photo ?')) return;
+    this.api.deleteOfferImage(o.id, img.id).subscribe({ next: () => { this.success = 'Photo supprimée.'; this.load(); }, error: () => this.error = 'Suppression impossible.' });
+  }
+
+  get monthLabel(): string {
+    return new Date(this.calYear, this.calMonth, 1).toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' });
+  }
+
+  prevMonth(): void {
+    this.calMonth -= 1;
+    if (this.calMonth < 0) { this.calMonth = 11; this.calYear -= 1; }
+    this.loadCalendar();
+  }
+
+  nextMonth(): void {
+    this.calMonth += 1;
+    if (this.calMonth > 11) { this.calMonth = 0; this.calYear += 1; }
+    this.loadCalendar();
+  }
+
+  toggleCalendar(o: SupplierOffer): void {
+    if (this.calOfferId === o.id) { this.calOfferId = null; this.calCells = []; return; }
+    this.calOfferId = o.id;
+    const now = new Date();
+    this.calYear = now.getFullYear(); this.calMonth = now.getMonth();
+    this.loadCalendar();
+  }
+
+  loadCalendar(): void {
+    if (!this.calOfferId) return;
+    const offer = this.offers.find(o => o.id === this.calOfferId);
+    const start = new Date(this.calYear, this.calMonth, 1);
+    const end = new Date(this.calYear, this.calMonth + 1, 0);
+    const fmt = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    const blocked = new Set(offer?.blocked_dates || []);
+    this.calPadding = (start.getDay() + 6) % 7;
+    this.api.getOfferAvailability(this.calOfferId, fmt(start), fmt(end)).subscribe({
+      next: (days) => {
+        this.calCells = [];
+        for (let day = 1; day <= end.getDate(); day++) {
+          const date = fmt(new Date(this.calYear, this.calMonth, day));
+          const info = days.find(d => d.date === date);
+          this.calCells.push({
+            day, date,
+            available: info ? info.is_available : true,
+            blocked: blocked.has(date),
+            remaining: info ? (info.remaining_quantity ?? null) : null
+          });
+        }
+      },
+      error: () => this.error = 'Impossible de charger le calendrier.'
+    });
+  }
+
+  toggleDay(o: SupplierOffer, cell: CalendarCell): void {
+    const isBlocked = (o.blocked_dates || []).includes(cell.date);
+    const req = isBlocked ? this.api.removeBlockedDates(o.id, [cell.date]) : this.api.addBlockedDates(o.id, [cell.date]);
+    req.subscribe({
+      next: (dates) => {
+        o.blocked_dates = dates;
+        this.selectedCalDate = cell.date;
+        this.success = isBlocked ? 'Date libérée.' : 'Date bloquée en rouge.';
+        this.loadCalendar();
+      },
+      error: (e) => this.error = e?.error?.detail || 'Mise à jour du calendrier impossible.'
     });
   }
 
@@ -224,12 +383,12 @@ export class SupplierDashboardPageComponent implements OnInit {
 
   deleteBooking(b: OfferBooking): void {
     if (!confirm('Supprimer cette réservation ?')) return;
-    this.api.supplierDeleteBooking(b.id).subscribe({ next: () => { this.bookings = this.bookings.filter(x => x.id !== b.id); this.success = 'Réservation supprimée.'; }, error: () => this.error = 'Suppression impossible.' });
+    this.api.supplierDeleteBooking(b.id).subscribe({ next: () => { this.bookings = this.bookings.filter(x => x.id !== b.id); this.success = 'Réservation supprimée.'; this.loadOrders(); }, error: () => this.error = 'Suppression impossible.' });
   }
 
   remove(o: SupplierOffer): void {
     if (!confirm(`Supprimer l'offre "${o.title}" ?`)) return;
-    this.api.supplierDeleteOffer(o.id).subscribe({ next: () => { this.success = 'Offre supprimée.'; this.load(); }, error: () => this.error = 'Suppression impossible.' });
+    this.api.supplierDeleteOffer(o.id).subscribe({ next: () => { this.success = 'Offre supprimée.'; if (this.calOfferId === o.id) this.calOfferId = null; this.load(); }, error: () => this.error = 'Suppression impossible.' });
   }
 
   resetForm(): void {

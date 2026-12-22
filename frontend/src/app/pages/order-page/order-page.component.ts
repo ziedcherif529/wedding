@@ -1,5 +1,5 @@
 ﻿import { CommonModule } from '@angular/common';
-import { Component } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
@@ -25,7 +25,7 @@ import { SmartLifeApiService } from '../../services/smartlife-api.service';
           <article class="item" *ngFor="let item of cart.items()">
             <div class="item-main">
               <span class="pill">{{ item.category }}</span>
-              <h2>{{ item.offerTitle }}</h2>
+              <h2><a [routerLink]="['/offers', item.offerId]">{{ item.offerTitle }}</a></h2>
               <p class="muted">{{ item.supplierName }} <span *ngIf="item.city">• {{ item.city }}</span></p>
               <p class="muted" *ngIf="item.availabilityMode && item.availabilityMode!=='none'">
                 <span *ngIf="item.availabilityMode==='stock'">Quantité limitée par jour</span>
@@ -89,6 +89,7 @@ import { SmartLifeApiService } from '../../services/smartlife-api.service';
     .item { display:flex; justify-content:space-between; gap:1.5rem; padding:1rem; border:1px solid #ece7dd; border-radius:16px; background:#fcfaf7; flex-wrap:wrap; }
     .item-main { flex:1 1 280px; }
     h2 { margin:.4rem 0 .15rem; font-size:1.1rem; font-family:Georgia,'Times New Roman',serif; }
+    h2 a { color:#1c1917; text-decoration:none; } h2 a:hover { color:#1f4d3a; text-decoration:underline; }
     .muted { color:#64748b; margin:0; font-size:.88rem; }
     .item-side { display:flex; align-items:end; gap:.75rem; flex-wrap:wrap; }
     label { display:grid; gap:.3rem; font-size:.78rem; font-weight:700; color:#374151; }
@@ -117,7 +118,7 @@ import { SmartLifeApiService } from '../../services/smartlife-api.service';
     @media (max-width: 760px) { .page { padding:2rem 4vw 3rem; } .item-side strong { text-align:left; } .summary strong { font-size:1.25rem; } .contact{grid-template-columns:1fr;} }
   `]
 })
-export class OrderPageComponent {
+export class OrderPageComponent implements OnInit {
   submitted = '';
   error = '';
   sending = false;
@@ -127,6 +128,10 @@ export class OrderPageComponent {
 
   constructor(public cart: CartService, private api: SmartLifeApiService) {}
 
+  ngOnInit(): void {
+    this.cart.items().filter(i => i.bookingDate).forEach(i => this.onDateChange(i));
+  }
+
   async onDateChange(item: any): Promise<void> {
     this.cart.setBookingDate(item.key, item.bookingDate || null);
     if (!item.bookingDate || !item.availabilityMode || item.availabilityMode === 'none') return;
@@ -134,7 +139,7 @@ export class OrderPageComponent {
       const days = await firstValueFrom(this.api.getOfferAvailability(item.offerId, item.bookingDate, item.bookingDate));
       const d = days?.[0];
       if (!d) return;
-      this.availability[item.key] = d.remaining_quantity == null ? 'Date disponible.' : `Restant ce jour: ${d.remaining_quantity}`;
+      this.availability[item.key] = !d.is_available ? 'Date indisponible, choisissez une autre date.' : (d.remaining_quantity == null ? 'Date disponible.' : `Restant ce jour: ${d.remaining_quantity}`);
     } catch {
       this.availability[item.key] = '';
     }

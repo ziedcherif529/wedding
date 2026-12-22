@@ -1,20 +1,23 @@
-﻿import uuid
+﻿import base64
+import uuid
 from datetime import date, timedelta
 
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, File, HTTPException, Response, UploadFile, status
 from sqlalchemy import func
 from sqlalchemy.orm import Session, joinedload
 
 from app.core.database import get_db
 from app.core.security import get_current_user, hash_password
-from app.models.supplier import OfferBooking, SupplierCategory, SupplierOffer, SupplierProfile
+from app.models.supplier import OfferBlockedDate, OfferBooking, OfferImage, SupplierCategory, SupplierOffer, SupplierProfile
 from app.models.user import User
 from app.models.workspace import Workspace
 from app.schemas.supplier import (
     OfferAvailabilityDay,
+    OfferBlockedDatesPayload,
     OfferBookingCreate,
     OfferBookingResponse,
     OfferBookingView,
+    OfferImageResponse,
     SupplierAccountResponse,
     SupplierCategoryCreate,
     SupplierCreateRequest,
@@ -24,6 +27,10 @@ from app.schemas.supplier import (
     SupplierProfileResponse,
     SupplierPublicResponse,
 )
+
+ALLOWED_IMAGE_TYPES = {'image/jpeg', 'image/png', 'image/webp', 'image/gif'}
+MAX_IMAGE_BYTES = 2 * 1024 * 1024
+MAX_IMAGES_PER_OFFER = 6
 
 router = APIRouter(tags=['suppliers'])
 
@@ -73,6 +80,33 @@ def get_my_profile(db: Session, user: User) -> SupplierProfile:
     if not profile:
         raise HTTPException(status_code=404, detail='Supplier profile not found')
     return profile
+
+
+def _offer_view(db: Session, offer: SupplierOffer) -> dict:
+    supplier = offer.supplier
+    images = db.query(OfferImage).filter(OfferImage.offer_id == offer.id).order_by(OfferImage.created_at.asc()).all()
+    blocked = db.query(OfferBlockedDate).filter(OfferBlockedDate.offer_id == offer.id).order_by(OfferBlockedDate.blocked_date.asc()).all()
+    return {
+        'id': offer.id,
+        'supplier_id': offer.supplier_id,
+        'title': offer.title,
+        'description': offer.description,
+        'price_per_person': offer.price_per_person,
+        'min_guests': offer.min_guests,
+        'max_guests': offer.max_guests,
+        'is_active': offer.is_active,
+        'availability_mode': offer.availability_mode,
+        'daily_capacity': offer.daily_capacity,
+        'supplier_name': supplier.company_name if supplier else None,
+        'supplier_category': supplier.category if supplier else None,
+        'supplier_city': supplier.city if supplier else None,
+        'images': [OfferImageResponse(id=img.id, url=f'/api/v1/offer-images/{img.id}').model_dump() for img in images],
+        'blocked_dates': [b.blocked_date for b in blocked],
+    }
+
+
+def _blocked_dates(db: Session, offer_id: str) -> set[date]:
+    return {row[0] for row in db.query(OfferBlockedDate.blocked_date).filter(OfferBlockedDate.offer_id == offer_id).all()}
 
 
 def ensure_categories(db: Session) -> list[str]:
@@ -137,7 +171,7 @@ def admin_delete_category(category_id: str, db: Session = Depends(get_db), _: Us
 
 @router.get('/suppliers', response_model=list[SupplierPublicResponse])
 def list_suppliers(category: str | None = None, db: Session = Depends(get_db)):
-    q = db.query(SupplierProfile).options(joinedload(SupplierProfile.offers)).filter(SupplierProfile.is_active == True)  # noqa: E712
+    q = db.query(SupplierProfile).options(joinedload(SupplierProfile.offers).joinedload(SupplierOffer.supplier)).filter(SupplierProfile.is_active == True)  # noqa: E712
     if category:
         q = q.filter(SupplierProfile.category == category)
     suppliers = q.order_by(SupplierProfile.category.asc(), SupplierProfile.company_name.asc()).all()
@@ -147,7 +181,7 @@ def list_suppliers(category: str | None = None, db: Session = Depends(get_db)):
         result.append(SupplierPublicResponse(
             id=s.id, user_id=s.user_id, company_name=s.company_name, category=s.category,
             phone=s.phone, city=s.city, description=s.description, is_active=s.is_active,
-            offers=[SupplierOfferResponse.model_validate(o) for o in active_offers],
+            offers=[SupplierOfferResponse.model_validate(_offer_view(db, o)) for o in active_offers],
         ))
     return result
 
@@ -278,8 +312,8 @@ def supplier_update_me(payload: dict, db: Session = Depends(get_db), current_use
 @router.get('/supplier/offers', response_model=list[SupplierOfferResponse])
 def supplier_list_offers(db: Session = Depends(get_db), current_user: User = Depends(require_supplier)):
     profile = get_my_profile(db, current_user)
-    offers = db.query(SupplierOffer).filter(SupplierOffer.supplier_id == profile.id).order_by(SupplierOffer.created_at.desc()).all()
-    return [SupplierOfferResponse.model_validate(o) for o in offers]
+    offers = db.query(SupplierOffer).options(joinedload(SupplierOffer.supplier)).filter(SupplierOffer.supplier_id == profile.id).order_by(SupplierOffer.created_at.desc()).all()
+    return [SupplierOfferResponse.model_validate(_offer_view(db, o)) for o in offers]
 
 
 @router.post('/supplier/offers', response_model=SupplierOfferResponse, status_code=status.HTTP_201_CREATED)
@@ -295,7 +329,8 @@ def supplier_create_offer(payload: SupplierOfferCreate, db: Session = Depends(ge
     db.add(offer)
     db.commit()
     db.refresh(offer)
-    return SupplierOfferResponse.model_validate(offer)
+    offer = db.query(SupplierOffer).options(joinedload(SupplierOffer.supplier)).filter(SupplierOffer.id == offer.id).first()
+    return SupplierOfferResponse.model_validate(_offer_view(db, offer))
 
 
 @router.put('/supplier/offers/{offer_id}', response_model=SupplierOfferResponse)
@@ -315,7 +350,8 @@ def supplier_update_offer(offer_id: str, payload: SupplierOfferUpdate, db: Sessi
         setattr(offer, k, v)
     db.commit()
     db.refresh(offer)
-    return SupplierOfferResponse.model_validate(offer)
+    offer = db.query(SupplierOffer).options(joinedload(SupplierOffer.supplier)).filter(SupplierOffer.id == offer.id).first()
+    return SupplierOfferResponse.model_validate(_offer_view(db, offer))
 
 
 @router.delete('/supplier/offers/{offer_id}')
@@ -327,6 +363,91 @@ def supplier_delete_offer(offer_id: str, db: Session = Depends(get_db), current_
     db.delete(offer)
     db.commit()
     return {'message': 'Offer deleted'}
+
+
+@router.get('/suppliers/offers/{offer_id}', response_model=SupplierOfferResponse)
+def public_offer_detail(offer_id: str, db: Session = Depends(get_db)):
+    offer = db.query(SupplierOffer).options(joinedload(SupplierOffer.supplier)).filter(SupplierOffer.id == offer_id, SupplierOffer.is_active == True).first()  # noqa: E712
+    if not offer:
+        raise HTTPException(status_code=404, detail='Offer not found')
+    return SupplierOfferResponse.model_validate(_offer_view(db, offer))
+
+
+@router.get('/offer-images/{image_id}')
+def serve_offer_image(image_id: str, db: Session = Depends(get_db)):
+    img = db.query(OfferImage).filter(OfferImage.id == image_id).first()
+    if not img:
+        raise HTTPException(status_code=404, detail='Image not found')
+    return Response(content=base64.b64decode(img.data), media_type=img.content_type, headers={'Cache-Control': 'public, max-age=86400'})
+
+
+@router.post('/supplier/offers/{offer_id}/images', response_model=list[OfferImageResponse], status_code=status.HTTP_201_CREATED)
+def upload_offer_images(offer_id: str, files: list[UploadFile] = File(...), db: Session = Depends(get_db), current_user: User = Depends(require_supplier)):
+    profile = get_my_profile(db, current_user)
+    offer = db.query(SupplierOffer).filter(SupplierOffer.id == offer_id, SupplierOffer.supplier_id == profile.id).first()
+    if not offer:
+        raise HTTPException(status_code=404, detail='Offer not found')
+    existing = db.query(OfferImage).filter(OfferImage.offer_id == offer_id).count()
+    if existing + len(files) > MAX_IMAGES_PER_OFFER:
+        raise HTTPException(status_code=400, detail=f'Maximum {MAX_IMAGES_PER_OFFER} images per offer')
+    created = []
+    for upload in files:
+        content_type = (upload.content_type or '').split(';')[0].strip().lower()
+        if content_type not in ALLOWED_IMAGE_TYPES:
+            raise HTTPException(status_code=400, detail='Only JPEG, PNG, WEBP or GIF images are allowed')
+        content = upload.file.read(MAX_IMAGE_BYTES + 1)
+        if len(content) > MAX_IMAGE_BYTES:
+            raise HTTPException(status_code=400, detail='Each image must be smaller than 2 MB')
+        if not content:
+            raise HTTPException(status_code=400, detail='Empty image')
+        img = OfferImage(id=str(uuid.uuid4()), offer_id=offer_id, content_type=content_type, data=base64.b64encode(content).decode('ascii'))
+        db.add(img)
+        created.append(OfferImageResponse(id=img.id, url=f'/api/v1/offer-images/{img.id}'))
+    db.commit()
+    return created
+
+
+@router.delete('/supplier/offers/{offer_id}/images/{image_id}')
+def delete_offer_image(offer_id: str, image_id: str, db: Session = Depends(get_db), current_user: User = Depends(require_supplier)):
+    profile = get_my_profile(db, current_user)
+    offer = db.query(SupplierOffer).filter(SupplierOffer.id == offer_id, SupplierOffer.supplier_id == profile.id).first()
+    if not offer:
+        raise HTTPException(status_code=404, detail='Offer not found')
+    img = db.query(OfferImage).filter(OfferImage.id == image_id, OfferImage.offer_id == offer_id).first()
+    if not img:
+        raise HTTPException(status_code=404, detail='Image not found')
+    db.delete(img)
+    db.commit()
+    return {'message': 'Image deleted'}
+
+
+@router.post('/supplier/offers/{offer_id}/blocked-dates', response_model=list[date])
+def add_blocked_dates(offer_id: str, payload: OfferBlockedDatesPayload, db: Session = Depends(get_db), current_user: User = Depends(require_supplier)):
+    profile = get_my_profile(db, current_user)
+    offer = db.query(SupplierOffer).filter(SupplierOffer.id == offer_id, SupplierOffer.supplier_id == profile.id).first()
+    if not offer:
+        raise HTTPException(status_code=404, detail='Offer not found')
+    existing = _blocked_dates(db, offer_id)
+    for day in sorted(set(payload.dates)):
+        if day not in existing:
+            db.add(OfferBlockedDate(id=str(uuid.uuid4()), offer_id=offer_id, blocked_date=day))
+            existing.add(day)
+    db.commit()
+    return sorted(existing)
+
+
+@router.delete('/supplier/offers/{offer_id}/blocked-dates', response_model=list[date])
+def remove_blocked_dates(offer_id: str, payload: OfferBlockedDatesPayload, db: Session = Depends(get_db), current_user: User = Depends(require_supplier)):
+    profile = get_my_profile(db, current_user)
+    offer = db.query(SupplierOffer).filter(SupplierOffer.id == offer_id, SupplierOffer.supplier_id == profile.id).first()
+    if not offer:
+        raise HTTPException(status_code=404, detail='Offer not found')
+    targets = set(payload.dates)
+    rows = db.query(OfferBlockedDate).filter(OfferBlockedDate.offer_id == offer_id, OfferBlockedDate.blocked_date.in_(targets)).all()
+    for row in rows:
+        db.delete(row)
+    db.commit()
+    return sorted(_blocked_dates(db, offer_id))
 
 
 def _booking_sum(db: Session, offer_id: str, day: date) -> int:
@@ -368,13 +489,15 @@ def offer_availability(offer_id: str, start: date, end: date, db: Session = Depe
         raise HTTPException(status_code=400, detail='end must be >= start')
     if (end - start).days > 62:
         raise HTTPException(status_code=400, detail='Date range too large')
+    blocked = _blocked_dates(db, offer_id)
     days = []
     cur = start
     while cur <= end:
         booked = _booking_sum(db, offer_id, cur)
+        is_blocked = cur in blocked
         cap = offer.daily_capacity
-        remaining = None if cap is None else max(cap - booked, 0)
-        available = offer.availability_mode == 'none' or (remaining is None or remaining > 0)
+        remaining = 0 if is_blocked else (None if cap is None else max(cap - booked, 0))
+        available = not is_blocked and (offer.availability_mode == 'none' or (remaining is None or remaining > 0))
         days.append(OfferAvailabilityDay(date=cur, booked_quantity=booked, remaining_quantity=remaining, is_available=available))
         cur += timedelta(days=1)
     return days
@@ -388,6 +511,8 @@ def create_offer_booking(offer_id: str, payload: OfferBookingCreate, db: Session
     if offer.availability_mode in ('calendar', 'stock'):
         if not payload.booking_date:
             raise HTTPException(status_code=400, detail='booking_date is required for this offer')
+        if payload.booking_date in _blocked_dates(db, offer_id):
+            raise HTTPException(status_code=400, detail='Cette date est indisponible')
         booked = _booking_sum(db, offer_id, payload.booking_date)
         cap = offer.daily_capacity
         if cap is not None and booked + payload.quantity > cap:

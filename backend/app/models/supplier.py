@@ -50,6 +50,31 @@ class SupplierOffer(Base):
 
     supplier = relationship('SupplierProfile', back_populates='offers')
     bookings = relationship('OfferBooking', back_populates='offer', cascade='all, delete-orphan')
+    images = relationship('OfferImage', back_populates='offer', cascade='all, delete-orphan')
+    blocked_dates = relationship('OfferBlockedDate', back_populates='offer', cascade='all, delete-orphan')
+
+
+class OfferImage(Base):
+    __tablename__ = 'offer_images'
+
+    id = Column(String, primary_key=True, index=True)
+    offer_id = Column(String, ForeignKey('supplier_offers.id'), nullable=False, index=True)
+    content_type = Column(String, nullable=False)
+    data = Column(Text, nullable=False)
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+
+    offer = relationship('SupplierOffer', back_populates='images')
+
+
+class OfferBlockedDate(Base):
+    __tablename__ = 'offer_blocked_dates'
+
+    id = Column(String, primary_key=True, index=True)
+    offer_id = Column(String, ForeignKey('supplier_offers.id'), nullable=False, index=True)
+    blocked_date = Column(Date, nullable=False)
+    __table_args__ = (UniqueConstraint('offer_id', 'blocked_date', name='uq_offer_blocked_date'),)
+
+    offer = relationship('SupplierOffer', back_populates='blocked_dates')
 
 
 class OfferBooking(Base):

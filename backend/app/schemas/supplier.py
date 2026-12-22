@@ -29,9 +29,19 @@ class SupplierOfferUpdate(SupplierOfferBase):
     pass
 
 
+class OfferImageResponse(BaseModel):
+    id: str
+    url: str
+
+
 class SupplierOfferResponse(SupplierOfferBase):
     id: str
     supplier_id: str
+    supplier_name: str | None = None
+    supplier_category: str | None = None
+    supplier_city: str | None = None
+    images: list[OfferImageResponse] = []
+    blocked_dates: list[date] = []
 
     model_config = {'from_attributes': True}
 
@@ -109,3 +119,7 @@ class OfferAvailabilityDay(BaseModel):
     booked_quantity: int
     remaining_quantity: int | None = None
     is_available: bool = True
+
+
+class OfferBlockedDatesPayload(BaseModel):
+    dates: list[date] = Field(min_length=1, max_length=62)

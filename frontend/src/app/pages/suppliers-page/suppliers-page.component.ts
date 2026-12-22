@@ -2,6 +2,7 @@
 import { Component, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, RouterLink } from '@angular/router';
+import { environment } from '../../../environments/environment';
 import { PublicNavComponent } from '../../components/public-nav/public-nav.component';
 import { CartService } from '../../services/cart.service';
 import { RecommendationResponse, SmartLifeApiService, SupplierOffer, SupplierPublic, SupplierRecommendation } from '../../services/smartlife-api.service';
@@ -90,10 +91,14 @@ import { RecommendationResponse, SmartLifeApiService, SupplierOffer, SupplierPub
             <p class="desc" *ngIf="s.description">{{ s.description }}</p>
             <div class="offers" *ngIf="s.offers.length">
               <div class="offer mini" *ngFor="let o of s.offers">
-                <div class="offer-top"><strong>{{ o.title }}</strong><span class="price">{{ o.price_per_person | number:'1.0-2' }} TND / pers.</span></div>
-                <p class="small">Min {{ o.min_guests }} invités<span *ngIf="o.max_guests"> · Max {{ o.max_guests }}</span></p>
+                <img class="offer-photo" *ngIf="o.images?.length" [src]="imageSrc(o.images![0].url)" [alt]="o.title" />
+                <div class="offer-top"><strong><a [routerLink]="['/offers', o.id]">{{ o.title }}</a></strong><span class="price">{{ o.price_per_person | number:'1.0-2' }} TND / pers.</span></div>
+                <p class="small">Min {{ o.min_guests }} invités<span *ngIf="o.max_guests"> · Max {{ o.max_guests }}</span><span *ngIf="o.availability_mode && o.availability_mode!=='none'"> • Calendrier</span></p>
                 <p class="desc" *ngIf="o.description">{{ o.description }}</p>
-                <button type="button" class="add" (click)="addOffer(s, o)">Ajouter à ma commande</button>
+                <div class="offer-actions">
+                  <a class="detail" [routerLink]="['/offers', o.id]">Voir l'offre &amp; choisir une date</a>
+                  <button type="button" class="add" (click)="addOffer(s, o)">Ajouter à ma commande</button>
+                </div>
               </div>
             </div>
             <p class="empty" *ngIf="!s.offers.length">Aucune offre publiée pour le moment.</p>
@@ -141,6 +146,12 @@ import { RecommendationResponse, SmartLifeApiService, SupplierOffer, SupplierPub
     .offers { display:grid; grid-template-columns:repeat(auto-fill,minmax(240px,1fr)); gap:1rem; margin-top:.75rem; }
     .offer { border:1px solid #ece7dd; border-radius:16px; padding:1rem; background:#fcfaf7; }
     .offer.mini { background:#faf8f4; }
+    .offer-photo { width:100%; height:130px; object-fit:cover; border-radius:10px; margin-bottom:.6rem; }
+    .offer-top strong a { color:#1c1917; text-decoration:none; }
+    .offer-top strong a:hover { color:#1f4d3a; text-decoration:underline; }
+    .offer-actions { display:flex; flex-direction:column; gap:.45rem; align-items:flex-start; }
+    .detail { font-size:.8rem; font-weight:700; color:#1f4d3a; text-decoration:none; margin-top:.75rem; }
+    .detail:hover { text-decoration:underline; }
     .offer-top { display:flex; justify-content:space-between; gap:.75rem; align-items:flex-start; }
     .pill { display:inline-block; background:#eef4ea; color:#1f4d3a; padding:.25rem .6rem; border-radius:999px; font-size:.72rem; font-weight:700; }
     .muted { color:#64748b; margin:.2rem 0; font-size:.88rem; } .small { color:#475569; font-size:.82rem; margin:.25rem 0; }
@@ -234,6 +245,8 @@ export class SuppliersPageComponent implements OnInit {
   }
 
   recoCategories(): string[] { return this.reco ? Object.keys(this.reco.by_category) : []; }
+
+  imageSrc(url: string): string { return environment.apiUrl + url.replace(/^\/api\/v1/, ''); }
 
   addRecommendation(item: SupplierRecommendation): void {
     const found = this.allSuppliers.flatMap(s => s.offers.map(o => ({ s, o }))).find(x => x.o.id === item.offer_id);

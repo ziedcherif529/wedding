@@ -1,0 +1,239 @@
+import { CommonModule } from '@angular/common';
+import { Component, OnInit } from '@angular/core';
+import { FormsModule } from '@angular/forms';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { environment } from '../../../environments/environment';
+import { PublicNavComponent } from '../../components/public-nav/public-nav.component';
+import { CartService } from '../../services/cart.service';
+import { SmartLifeApiService, SupplierOffer } from '../../services/smartlife-api.service';
+
+interface DayCell {
+  day: number;
+  date: string;
+  available: boolean;
+  remaining: number | null;
+}
+
+@Component({
+  selector: 'app-offer-detail-page',
+  standalone: true,
+  imports: [CommonModule, FormsModule, RouterLink, PublicNavComponent],
+  template: `
+    <app-public-nav></app-public-nav>
+    <main class="page" *ngIf="offer; else loadingTpl">
+      <div class="breadcrumb"><a routerLink="/suppliers">Prestataires</a> <span>›</span> {{ offer.supplier_category || 'Offre' }} <span>›</span> {{ offer.title }}</div>
+      <div class="layout">
+        <section class="gallery">
+          <div class="main-image">
+            <img *ngIf="activeImage" [src]="imageSrc(activeImage.url)" [alt]="offer.title" />
+            <div *ngIf="!activeImage" class="placeholder">Photos à venir</div>
+          </div>
+          <div class="thumbs" *ngIf="(offer.images || []).length > 1">
+            <button type="button" class="thumb" *ngFor="let img of offer.images" [class.active]="activeImage?.id===img.id" (click)="activeImage=img">
+              <img [src]="imageSrc(img.url)" [alt]="offer.title" />
+            </button>
+          </div>
+        </section>
+
+        <section class="details">
+          <span class="pill">{{ offer.supplier_category }}</span>
+          <h1>{{ offer.title }}</h1>
+          <p class="supplier">{{ offer.supplier_name }}<span *ngIf="offer.supplier_city"> • {{ offer.supplier_city }}</span></p>
+          <p class="price">{{ offer.price_per_person | number:'1.0-2' }} TND / personne</p>
+          <p class="desc" *ngIf="offer.description">{{ offer.description }}</p>
+          <p class="muted" *ngIf="offer.min_guests">Minimum {{ offer.min_guests }} invité(s)<span *ngIf="offer.max_guests"> • maximum {{ offer.max_guests }}</span></p>
+
+          <div class="calendar" *ngIf="bookable">
+            <div class="cal-head">
+              <button type="button" class="nav" (click)="prevMonth()">‹</button>
+              <strong>{{ monthLabel }}</strong>
+              <button type="button" class="nav" (click)="nextMonth()">›</button>
+            </div>
+            <p class="legend"><span class="dot ok"></span> Disponible <span class="dot no"></span> Indisponible (rouge)</p>
+            <div class="cal-grid">
+              <span class="cal-wd" *ngFor="let w of weekdays">{{ w }}</span>
+              <span *ngFor="let pad of calPadding" class="cal-pad"></span>
+              <button type="button" class="cal-day" *ngFor="let c of calCells"
+                [class.unavailable]="!c.available" [class.selected]="selectedDate===c.date"
+                [disabled]="!c.available" [attr.data-date]="c.date"
+                [title]="c.available ? ('Disponible' + (c.remaining != null ? ' • Restant: ' + c.remaining : '')) : 'Indisponible'"
+                (click)="selectDate(c)">{{ c.day }}</button>
+            </div>
+            <p class="hint" *ngIf="selectedDate">Date choisie : <strong>{{ selectedDate }}</strong> <span *ngIf="selectedRemaining != null">• Restant ce jour : {{ selectedRemaining }}</span></p>
+            <p class="hint" *ngIf="!selectedDate">Choisissez une date disponible pour continuer.</p>
+          </div>
+
+          <div class="config">
+            <label>Quantité / invités
+              <input type="number" min="1" [attr.max]="maxAllowed" [(ngModel)]="quantity" (ngModelChange)="clampQuantity()" />
+            </label>
+            <div class="total">
+              <span>Total estimé</span>
+              <strong>{{ offer.price_per_person * quantity | number:'1.0-2' }} TND</strong>
+            </div>
+          </div>
+
+          <p class="error" *ngIf="error">{{ error }}</p>
+          <button type="button" class="add-btn" [disabled]="bookable && !selectedDate" (click)="addToCart()">Ajouter à ma commande</button>
+          <p class="muted small">Vous pourrez renseigner votre nom et téléphone à l'étape suivante.</p>
+        </section>
+      </div>
+    </main>
+    <ng-template #loadingTpl><main class="page"><p class="muted" *ngIf="!error">Chargement de l'offre...</p><p class="error" *ngIf="error">{{ error }}</p></main></ng-template>
+  `,
+  styles: [`
+    :host { display:block; }
+    .page { min-height:calc(100vh - 62px); background:#fbf8f4; padding:2rem 6vw 4rem; color:#1c1917; font-family:Inter,system-ui,sans-serif; }
+    .breadcrumb { font-size:.85rem; color:#78716c; margin-bottom:1.25rem; } .breadcrumb a { color:#1f4d3a; text-decoration:none; font-weight:600; } .breadcrumb span { margin:0 .4rem; }
+    .layout { display:grid; grid-template-columns:minmax(0,1.05fr) minmax(0,1fr); gap:2rem; align-items:start; }
+    .gallery { background:#fff; border:1px solid #e7e0d6; border-radius:20px; padding:1rem; }
+    .main-image { height:min(440px,52vw); border-radius:14px; overflow:hidden; background:#f3f1ec; display:grid; place-items:center; }
+    .main-image img { width:100%; height:100%; object-fit:cover; }
+    .placeholder { color:#a8a29e; font-weight:600; }
+    .thumbs { display:flex; gap:.5rem; margin-top:.75rem; flex-wrap:wrap; }
+    .thumb { width:66px; height:66px; padding:0; border:2px solid transparent; border-radius:10px; overflow:hidden; cursor:pointer; background:#f3f1ec; }
+    .thumb.active { border-color:#1f4d3a; }
+    .thumb img { width:100%; height:100%; object-fit:cover; }
+    .details { background:#fff; border:1px solid #e7e0d6; border-radius:20px; padding:1.5rem; }
+    .pill { display:inline-block; background:#eef4ea; color:#1f4d3a; padding:.25rem .7rem; border-radius:999px; font-size:.75rem; font-weight:700; }
+    h1 { margin:.7rem 0 .2rem; font-family:Georgia,'Times New Roman',serif; font-size:clamp(1.7rem,3vw,2.4rem); }
+    .supplier { color:#57534e; margin:0; font-weight:600; }
+    .price { font-size:1.5rem; font-weight:800; color:#1f4d3a; margin:1rem 0 .5rem; }
+    .desc { white-space:pre-line; line-height:1.7; color:#44403c; }
+    .muted { color:#78716c; font-size:.9rem; } .small { font-size:.8rem; margin-top:.5rem; }
+    .calendar { margin-top:1.25rem; padding:1rem; border-radius:14px; background:#fafaf7; border:1px solid #ece7dd; }
+    .cal-head { display:flex; justify-content:space-between; align-items:center; margin-bottom:.5rem; text-transform:capitalize; }
+    .nav { border:1px solid #d6d3d1; background:#fff; border-radius:8px; width:32px; height:32px; cursor:pointer; font-size:1.1rem; }
+    .legend { display:flex; align-items:center; gap:.4rem; font-size:.78rem; color:#57534e; margin:.25rem 0 .6rem; }
+    .dot { width:11px; height:11px; border-radius:50%; display:inline-block; margin-left:.5rem; } .dot.ok { background:#bbf7d0; border:1px solid #86efac; } .dot.no { background:#ef4444; }
+    .cal-grid { display:grid; grid-template-columns:repeat(7,1fr); gap:4px; max-width:420px; }
+    .cal-wd { text-align:center; font-size:.75rem; font-weight:700; color:#78716c; padding:.2rem 0; }
+    .cal-pad { height:36px; }
+    .cal-day { height:36px; border:1px solid #bbf7d0; background:#f0fdf4; color:#166534; border-radius:8px; font-weight:700; cursor:pointer; }
+    .cal-day.unavailable, .cal-day:disabled { background:#ef4444; border-color:#dc2626; color:#fff; cursor:not-allowed; opacity:1; }
+    .cal-day.selected { outline:2px solid #1f4d3a; }
+    .hint { color:#1f4d3a; font-size:.84rem; margin:.7rem 0 0; }
+    .config { display:flex; align-items:end; justify-content:space-between; gap:1rem; margin-top:1.25rem; flex-wrap:wrap; }
+    label { display:grid; gap:.35rem; font-weight:700; font-size:.9rem; }
+    input { width:130px; padding:.7rem .8rem; border:1px solid #d6d3d1; border-radius:10px; font:inherit; }
+    .total { display:grid; text-align:right; } .total span { font-size:.8rem; color:#78716c; } .total strong { font-size:1.45rem; color:#1f4d3a; }
+    .add-btn { width:100%; margin-top:1.25rem; padding:1rem; border:0; border-radius:12px; background:#1f4d3a; color:#fff; font-weight:800; font-size:1rem; cursor:pointer; }
+    .add-btn:disabled { background:#a8a29e; cursor:not-allowed; }
+    .error { color:#b91c1c; margin:.75rem 0 0; }
+    @media (max-width: 860px) { .layout { grid-template-columns:1fr; } .main-image { height:320px; } }
+  `]
+})
+export class OfferDetailPageComponent implements OnInit {
+  offer: SupplierOffer | null = null;
+  activeImage: { id: string; url: string } | null = null;
+  error = '';
+  readonly weekdays = ['L', 'M', 'M', 'J', 'V', 'S', 'D'];
+  bookable = false;
+  calYear = new Date().getFullYear();
+  calMonth = new Date().getMonth();
+  calCells: (DayCell | null)[] = [];
+  calPadding = 0;
+  selectedDate: string | null = null;
+  selectedRemaining: number | null = null;
+  quantity = 1;
+
+  constructor(
+    private route: ActivatedRoute,
+    private router: Router,
+    private api: SmartLifeApiService,
+    private cart: CartService
+  ) {}
+
+  ngOnInit(): void {
+    const id = this.route.snapshot.paramMap.get('id');
+    if (!id) { this.error = 'Offre introuvable.'; return; }
+    this.api.getOffer(id).subscribe({
+      next: (o) => {
+        this.offer = o;
+        this.activeImage = (o.images || [])[0] || null;
+        this.bookable = o.availability_mode === 'calendar' || o.availability_mode === 'stock';
+        this.quantity = Math.max(o.min_guests || 1, 1);
+        if (this.bookable) this.loadMonth();
+      },
+      error: () => this.error = 'Offre introuvable.'
+    });
+  }
+
+  imageSrc(url: string): string { return environment.apiUrl + url.replace(/^\/api\/v1/, ''); }
+
+  get monthLabel(): string {
+    return new Date(this.calYear, this.calMonth, 1).toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' });
+  }
+
+  get maxAllowed(): number {
+    if (!this.offer) return 1;
+    const caps = [this.offer.max_guests ?? Infinity, this.offer.daily_capacity ?? Infinity, this.selectedRemaining ?? Infinity];
+    const cap = Math.min(...caps);
+    return Number.isFinite(cap) ? Math.max(this.offer.min_guests || 1, cap) : 1000;
+  }
+
+  prevMonth(): void {
+    this.calMonth -= 1;
+    if (this.calMonth < 0) { this.calMonth = 11; this.calYear -= 1; }
+    this.loadMonth();
+  }
+
+  nextMonth(): void {
+    this.calMonth += 1;
+    if (this.calMonth > 11) { this.calMonth = 0; this.calYear += 1; }
+    this.loadMonth();
+  }
+
+  loadMonth(): void {
+    if (!this.offer) return;
+    const start = new Date(this.calYear, this.calMonth, 1);
+    const end = new Date(this.calYear, this.calMonth + 1, 0);
+    const fmt = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    this.calPadding = (start.getDay() + 6) % 7;
+    this.api.getOfferAvailability(this.offer.id, fmt(start), fmt(end)).subscribe({
+      next: (days) => {
+        this.calCells = [];
+        for (let day = 1; day <= end.getDate(); day++) {
+          const date = fmt(new Date(this.calYear, this.calMonth, day));
+          const info = days.find(d => d.date === date);
+          this.calCells.push({ day, date, available: info ? info.is_available : true, remaining: info ? (info.remaining_quantity ?? null) : null });
+        }
+      },
+      error: () => this.error = 'Impossible de charger les disponibilités.'
+    });
+  }
+
+  selectDate(cell: DayCell): void {
+    this.selectedDate = cell.date;
+    this.selectedRemaining = cell.remaining;
+    this.offer!.blocked_dates = this.offer!.blocked_dates || [];
+    this.clampQuantity();
+  }
+
+  clampQuantity(): void {
+    const cap = this.maxAllowed;
+    if (this.quantity > cap) this.quantity = cap;
+    if (this.quantity < 1) this.quantity = 1;
+  }
+
+  addToCart(): void {
+    const o = this.offer;
+    if (!o) return;
+    if (this.bookable && !this.selectedDate) { this.error = 'Choisissez une date disponible.'; return; }
+    this.clampQuantity();
+    this.cart.add({
+      offerId: o.id,
+      supplierId: o.supplier_id,
+      supplierName: o.supplier_name || '',
+      category: o.supplier_category || '',
+      offerTitle: o.title,
+      pricePerPerson: o.price_per_person,
+      guests: this.quantity,
+      city: o.supplier_city || null,
+      availabilityMode: o.availability_mode || 'none',
+      dailyCapacity: o.daily_capacity ?? null,
+      bookingDate: this.bookable ? this.selectedDate : null,
+    });
+    this.router.navigate(['/commande']);
+  }
+}

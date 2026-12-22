@@ -10,6 +10,7 @@ export const routes: Routes = [
   { path: 'commande', loadComponent: () => import('./pages/order-page/order-page.component').then(m => m.OrderPageComponent) },
   { path: 'supplier', canActivate: [supplierGuard], loadComponent: () => import('./pages/supplier-dashboard-page/supplier-dashboard-page.component').then(m => m.SupplierDashboardPageComponent) },
   { path: 'admin/suppliers', canActivate: [adminGuard], loadComponent: () => import('./pages/admin-suppliers-page/admin-suppliers-page.component').then(m => m.AdminSuppliersPageComponent) },
+  { path: 'admin/orders', canActivate: [adminGuard], loadComponent: () => import('./pages/admin-orders-page/admin-orders-page.component').then(m => m.AdminOrdersPageComponent) },
   { path: 'dashboard', canActivate: [authGuard], loadComponent: () => import('./pages/dashboard-page/dashboard-page.component').then(m => m.DashboardPageComponent) },
   { path: 'wedding', canActivate: [authGuard], loadComponent: () => import('./pages/wedding-page/wedding-page.component').then(m => m.WeddingPageComponent) },
   { path: 'finance', canActivate: [authGuard], loadComponent: () => import('./pages/finance-page/finance-page.component').then(m => m.FinancePageComponent) },

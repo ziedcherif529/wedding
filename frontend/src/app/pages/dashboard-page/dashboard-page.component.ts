@@ -20,6 +20,7 @@ import { FinanceDashboard, FinanceExpense, SmartLifeApiService, WeddingBudget, W
           <a routerLink="/finance">Finances</a>
           <a routerLink="/settings">Paramètres</a>
           <a *ngIf="isAdmin" routerLink="/admin/suppliers">Admin Prestataires</a>
+          <a *ngIf="isAdmin" routerLink="/admin/orders">Admin Commandes clients</a>
         </nav>
       </aside>
       <main class="main">

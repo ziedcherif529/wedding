@@ -3,7 +3,7 @@ import { Component, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../services/auth.service';
-import { OfferBooking, SmartLifeApiService, SupplierAccount } from '../../services/smartlife-api.service';
+import { SmartLifeApiService, SupplierAccount } from '../../services/smartlife-api.service';
 
 @Component({
   selector: 'app-admin-suppliers-page',
@@ -16,6 +16,7 @@ import { OfferBooking, SmartLifeApiService, SupplierAccount } from '../../servic
         <p class="side-note">Administration</p>
         <nav>
           <a routerLink="/admin/suppliers" class="active">Prestataires</a>
+          <a routerLink="/admin/orders">Commandes clients</a>
           <a routerLink="/dashboard">Dashboard</a>
           <a (click)="logout()">Déconnexion</a>
         </nav>
@@ -86,25 +87,6 @@ import { OfferBooking, SmartLifeApiService, SupplierAccount } from '../../servic
           </div>
         </section>
 
-        <section class="panel">
-          <div class="panel-head"><h2>Commandes clients</h2><span class="count">{{ orders.length }}</span><button class="ghost small" (click)="loadOrders()">Rafraîchir</button></div>
-          <p class="empty" *ngIf="!orders.length">Aucune commande reçue.</p>
-          <div class="table-wrap" *ngIf="orders.length">
-            <table>
-              <thead><tr><th>Client</th><th>Téléphone</th><th>Prestation</th><th>Prestataire</th><th>Date</th><th>Qté</th></tr></thead>
-              <tbody>
-                <tr *ngFor="let o of orders">
-                  <td><strong>{{ o.customer_name || '-' }}</strong></td>
-                  <td>{{ o.customer_phone || '-' }}</td>
-                  <td>{{ o.offer_title || '-' }}</td>
-                  <td>{{ o.supplier_name || '-' }} <span class="pill" *ngIf="o.supplier_category">{{ o.supplier_category }}</span></td>
-                  <td>{{ o.booking_date || 'Sans date' }}</td>
-                  <td>{{ o.quantity }}</td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-        </section>
       </main>
     </div>
   `,
@@ -151,7 +133,6 @@ import { OfferBooking, SmartLifeApiService, SupplierAccount } from '../../servic
 export class AdminSuppliersPageComponent implements OnInit {
   categories: string[] = [];
   suppliers: SupplierAccount[] = [];
-  orders: OfferBooking[] = [];
   saving = false; savingCat = false; error = ''; success = '';
   newCategory = '';
   lastCreated: { email: string; password: string } | null = null;
@@ -159,11 +140,10 @@ export class AdminSuppliersPageComponent implements OnInit {
 
   constructor(private api: SmartLifeApiService, private auth: AuthService, private router: Router) {}
 
-  ngOnInit(): void { this.loadCategories(); this.load(); this.loadOrders(); }
+  ngOnInit(): void { this.loadCategories(); this.load(); }
 
   loadCategories(): void { this.api.getSupplierCategories().subscribe({ next: (c) => this.categories = c }); }
   load(): void { this.api.adminListSuppliers().subscribe({ next: (s) => this.suppliers = s, error: () => this.error = 'Impossible de charger les prestataires.' }); }
-  loadOrders(): void { this.api.adminOrders().subscribe({ next: (o) => this.orders = o, error: () => this.error = 'Impossible de charger les commandes.' }); }
 
   addCategory(): void {
     const name = this.newCategory.trim();

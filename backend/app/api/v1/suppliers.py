@@ -294,7 +294,7 @@ def supplier_me(db: Session = Depends(get_db), current_user: User = Depends(requ
     return SupplierPublicResponse(
         id=profile.id, user_id=profile.user_id, company_name=profile.company_name, category=profile.category,
         phone=profile.phone, city=profile.city, description=profile.description, is_active=profile.is_active,
-        offers=[SupplierOfferResponse.model_validate(o) for o in offers],
+        offers=[SupplierOfferResponse.model_validate(_offer_view(db, o)) for o in offers],
     )
 
 

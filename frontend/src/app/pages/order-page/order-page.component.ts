@@ -38,7 +38,7 @@ import { SmartLifeApiService } from '../../services/smartlife-api.service';
                 <input type="date" [(ngModel)]="item.bookingDate" (ngModelChange)="onDateChange(item)" />
               </label>
               <label>{{ item.availabilityMode==='stock' ? 'Quantité' : 'Invités / Qté' }}
-                <input type="number" min="1" [(ngModel)]="item.guests" (ngModelChange)="cart.setGuests(item.key, item.guests)" />
+                <input type="number" min="1" [attr.max]="item.dailyCapacity || null" [(ngModel)]="item.guests" (ngModelChange)="cart.setGuests(item.key, item.guests)" />
               </label>
               <p class="unit">{{ item.pricePerPerson | number:'1.0-2' }} TND / pers.</p>
               <strong>{{ item.pricePerPerson * item.guests | number:'1.0-2' }} TND</strong>

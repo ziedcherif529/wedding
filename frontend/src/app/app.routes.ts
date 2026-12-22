@@ -1,27 +1,17 @@
 ﻿import { Routes } from '@angular/router';
 import { adminGuard, authGuard, supplierGuard } from './auth.guard';
-import { AdminSuppliersPageComponent } from './pages/admin-suppliers-page/admin-suppliers-page.component';
-import { DashboardPageComponent } from './pages/dashboard-page/dashboard-page.component';
-import { FinancePageComponent } from './pages/finance-page/finance-page.component';
-import { LandingPageComponent } from './pages/landing-page/landing-page.component';
-import { LoginPageComponent } from './pages/login-page/login-page.component';
-import { OrderPageComponent } from './pages/order-page/order-page.component';
-import { SettingsPageComponent } from './pages/settings-page/settings-page.component';
-import { SupplierDashboardPageComponent } from './pages/supplier-dashboard-page/supplier-dashboard-page.component';
-import { SuppliersPageComponent } from './pages/suppliers-page/suppliers-page.component';
-import { WeddingPageComponent } from './pages/wedding-page/wedding-page.component';
 
 export const routes: Routes = [
-  { path: '', component: LandingPageComponent },
-  { path: 'login', component: LoginPageComponent },
+  { path: '', loadComponent: () => import('./pages/landing-page/landing-page.component').then(m => m.LandingPageComponent) },
+  { path: 'login', loadComponent: () => import('./pages/login-page/login-page.component').then(m => m.LoginPageComponent) },
   { path: 'register', redirectTo: '' },
-  { path: 'suppliers', component: SuppliersPageComponent },
-  { path: 'commande', component: OrderPageComponent },
-  { path: 'supplier', component: SupplierDashboardPageComponent, canActivate: [supplierGuard] },
-  { path: 'admin/suppliers', component: AdminSuppliersPageComponent, canActivate: [adminGuard] },
-  { path: 'dashboard', component: DashboardPageComponent, canActivate: [authGuard] },
-  { path: 'wedding', component: WeddingPageComponent, canActivate: [authGuard] },
-  { path: 'finance', component: FinancePageComponent, canActivate: [authGuard] },
-  { path: 'settings', component: SettingsPageComponent, canActivate: [authGuard] },
+  { path: 'suppliers', loadComponent: () => import('./pages/suppliers-page/suppliers-page.component').then(m => m.SuppliersPageComponent) },
+  { path: 'commande', loadComponent: () => import('./pages/order-page/order-page.component').then(m => m.OrderPageComponent) },
+  { path: 'supplier', canActivate: [supplierGuard], loadComponent: () => import('./pages/supplier-dashboard-page/supplier-dashboard-page.component').then(m => m.SupplierDashboardPageComponent) },
+  { path: 'admin/suppliers', canActivate: [adminGuard], loadComponent: () => import('./pages/admin-suppliers-page/admin-suppliers-page.component').then(m => m.AdminSuppliersPageComponent) },
+  { path: 'dashboard', canActivate: [authGuard], loadComponent: () => import('./pages/dashboard-page/dashboard-page.component').then(m => m.DashboardPageComponent) },
+  { path: 'wedding', canActivate: [authGuard], loadComponent: () => import('./pages/wedding-page/wedding-page.component').then(m => m.WeddingPageComponent) },
+  { path: 'finance', canActivate: [authGuard], loadComponent: () => import('./pages/finance-page/finance-page.component').then(m => m.FinancePageComponent) },
+  { path: 'settings', canActivate: [authGuard], loadComponent: () => import('./pages/settings-page/settings-page.component').then(m => m.SettingsPageComponent) },
   { path: '**', redirectTo: '' }
 ];

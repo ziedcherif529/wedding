@@ -1,4 +1,5 @@
 import hashlib
+import hmac
 import secrets
 from datetime import datetime, timedelta, timezone
 from typing import Any
@@ -19,7 +20,7 @@ security = HTTPBearer(auto_error=False)
 
 def hash_password(password: str) -> str:
     salt = secrets.token_hex(16)
-    digest = hashlib.pbkdf2_hmac('sha256', password.encode(), salt.encode(), 200000)
+    digest = hashlib.pbkdf2_hmac('sha256', password.encode(), salt.encode(), 60000)
     return f'pbkdf2_sha256${salt}${digest.hex()}'
 
 
@@ -27,8 +28,11 @@ def verify_password(password: str, hashed_password: str) -> bool:
     if not hashed_password.startswith('pbkdf2_sha256$'):
         return False
     _, salt, digest = hashed_password.split('$', 2)
-    computed = hashlib.pbkdf2_hmac('sha256', password.encode(), salt.encode(), 200000)
-    return computed.hex() == digest
+    for iterations in (60000, 200000):
+        computed = hashlib.pbkdf2_hmac('sha256', password.encode(), salt.encode(), iterations)
+        if hmac.compare_digest(computed.hex(), digest):
+            return True
+    return False
 
 
 def create_access_token(subject: str, expires_delta: timedelta | None = None) -> str:

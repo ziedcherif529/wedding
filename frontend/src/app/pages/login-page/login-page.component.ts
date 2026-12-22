@@ -61,20 +61,26 @@ export class LoginPageComponent {
     this.loading = true;
     this.error = '';
     this.auth.login(this.form.getRawValue()).subscribe({
-      next: () => {
+      next: (res) => {
+        const user = (res as any).user || this.auth.getUser();
+        if (user) {
+          this.loading = false;
+          if (user.role !== 'ADMIN' && user.role !== 'SUPPLIER') {
+            this.auth.logout();
+            this.error = 'Espace réservé aux administrateurs et prestataires.';
+            return;
+          }
+          this.router.navigate([user.role === 'ADMIN' ? '/admin/suppliers' : '/supplier']);
+          return;
+        }
         this.auth.getProfile().subscribe({
-          next: (user) => {
+          next: (profile) => {
             this.loading = false;
-            if (user.role !== 'ADMIN' && user.role !== 'SUPPLIER') {
-              this.auth.logout();
-              this.error = 'Espace réservé aux administrateurs et prestataires.';
-              return;
-            }
-            if (user.role === 'ADMIN') this.router.navigate(['/admin/suppliers']);
-            else if (user.role === 'SUPPLIER') this.router.navigate(['/supplier']);
-            else this.router.navigate(['/dashboard']);
+            if (profile.role === 'ADMIN') this.router.navigate(['/admin/suppliers']);
+            else if (profile.role === 'SUPPLIER') this.router.navigate(['/supplier']);
+            else { this.auth.logout(); this.error = 'Espace réservé aux administrateurs et prestataires.'; }
           },
-          error: () => { this.loading = false; this.router.navigate(['/dashboard']); }
+          error: () => { this.loading = false; this.error = 'Connexion réussie, mais le profil n’a pas pu être chargé.'; }
         });
       },
       error: (err) => {
@@ -91,5 +97,4 @@ export class LoginPageComponent {
         this.error = 'Connexion impossible. Vérifiez vos identifiants.';
       }
     });
-  }
-}
+  }}

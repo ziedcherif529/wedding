@@ -30,7 +30,7 @@ def login(payload: LoginRequest, response: Response, db: Session = Depends(get_d
     db.add(RefreshToken(id=str(uuid.uuid4()), user_id=user.id, token_hash=refresh_token, expires_at=datetime.now(timezone.utc) + timedelta(days=7)))
     db.commit()
     response.set_cookie(key='refresh_token', value=refresh_token, httponly=True, samesite='lax', secure=False)
-    return TokenResponse(access_token=access_token, refresh_token=refresh_token)
+    return TokenResponse(access_token=access_token, refresh_token=refresh_token, user=UserResponse.model_validate(user))
 
 
 @router.post('/refresh', response_model=TokenResponse)

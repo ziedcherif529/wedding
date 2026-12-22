@@ -19,12 +19,6 @@ class LoginRequest(BaseModel):
     password: str
 
 
-class TokenResponse(BaseModel):
-    access_token: str
-    refresh_token: str
-    token_type: str = 'bearer'
-
-
 class UserResponse(BaseModel):
     id: str
     email: str
@@ -33,3 +27,10 @@ class UserResponse(BaseModel):
     is_verified: bool = False
 
     model_config = {'from_attributes': True}
+
+
+class TokenResponse(BaseModel):
+    access_token: str
+    refresh_token: str
+    token_type: str = 'bearer'
+    user: UserResponse | None = None

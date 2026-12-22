@@ -19,10 +19,11 @@ export class AuthService {
 
   constructor(private http: HttpClient) {}
 
-  login(payload: { email: string; password: string }): Observable<{ access_token: string; refresh_token: string }> {
-    return this.http.post<{ access_token: string; refresh_token: string }>(`${this.apiUrl}/auth/login`, payload).pipe(
+  login(payload: { email: string; password: string }): Observable<{ access_token: string; refresh_token: string; user?: UserProfile }> {
+    return this.http.post<{ access_token: string; refresh_token: string; user?: UserProfile }>(`${this.apiUrl}/auth/login`, payload).pipe(
       tap((response) => {
         localStorage.setItem(this.tokenKey, response.access_token);
+        if (response.user) localStorage.setItem(this.userKey, JSON.stringify(response.user));
       })
     );
   }

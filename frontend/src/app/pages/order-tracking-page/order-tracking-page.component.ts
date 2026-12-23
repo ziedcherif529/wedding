@@ -37,6 +37,11 @@ import { OfferBooking, SmartLifeApiService } from '../../services/smartlife-api.
           <div class="row"><span>Quantité</span><strong>{{ booking.quantity }}</strong></div>
           <div class="row" *ngIf="booking.supplier_note"><span>Message prestataire</span><strong>{{ booking.supplier_note }}</strong></div>
           <p class="muted" *ngIf="booking.supplier_whatsapp">Contact prestataire: {{ booking.supplier_whatsapp }}</p>
+          <div class="gift">
+            <strong>Cadeau e-wed : votre e-invitation digitale</strong>
+            <p>Personnalisez-la et partagez le lien avec vos invités (inclus avec cette commande).</p>
+            <a class="btn" [routerLink]="['/invitation', booking.tracking_code]" [queryParams]="{phone: phone}">Ouvrir mon invitation</a>
+          </div>
         </div>
       </section>
     </main>
@@ -61,6 +66,9 @@ import { OfferBooking, SmartLifeApiService } from '../../services/smartlife-api.
     .muted { color:#57534e; margin-top:1rem; }
     .history { margin-top:1rem; display:flex; gap:.5rem; flex-wrap:wrap; align-items:center; }
     .chip { border:1px solid #d6d3d1; background:#fafaf7; border-radius:999px; padding:.35rem .7rem; cursor:pointer; }
+    .gift { margin-top:1.2rem; padding:1rem 1.2rem; border:1px solid #e7d8b5; background:linear-gradient(120deg,#fdf8ec,#f5f9f2); border-radius:14px; }
+    .gift p { color:#57534e; font-size:.88rem; margin:.4rem 0 .8rem; }
+    .gift .btn { display:inline-block; background:#1f4d3a; color:#fff; padding:.7rem 1rem; border-radius:10px; text-decoration:none; font-weight:700; font-size:.9rem; }
     @media (max-width: 760px) { .form { grid-template-columns:1fr; } .row { flex-direction:column; } }
   `]
 })

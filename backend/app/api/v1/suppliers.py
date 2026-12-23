@@ -12,6 +12,8 @@ from sqlalchemy.orm import Session, joinedload
 from app.core.database import get_db
 from app.core.security import get_current_user, hash_password
 from app.models.supplier import OfferBlockedDate, OfferBooking, OfferImage, SupplierCategory, SupplierOffer, SupplierProfile
+from app.models.invitation import OrderInvitation
+from app.api.v1.invitations import ensure_invitation
 from app.models.user import User
 from app.models.workspace import Workspace
 from app.models.refresh_token import RefreshToken
@@ -337,6 +339,9 @@ def admin_delete_supplier(supplier_id: str, db: Session = Depends(get_db), _: Us
     if not profile:
         raise HTTPException(status_code=404, detail='Supplier not found')
     user = db.query(User).filter(User.id == profile.user_id).first()
+    booking_ids = [b.id for b in db.query(OfferBooking.id).filter(OfferBooking.supplier_id == profile.id).all()]
+    if booking_ids:
+        db.query(OrderInvitation).filter(OrderInvitation.booking_id.in_(booking_ids)).delete(synchronize_session=False)
     db.query(OfferBooking).filter(OfferBooking.supplier_id == profile.id).delete(synchronize_session=False)
     offer_ids = [o.id for o in db.query(SupplierOffer.id).filter(SupplierOffer.supplier_id == profile.id).all()]
     if offer_ids:
@@ -656,6 +661,7 @@ def create_offer_booking(offer_id: str, payload: OfferBookingCreate, db: Session
         OfferBooking.status == 'new',
     ).order_by(OfferBooking.created_at.desc()).first()
     if recent:
+        ensure_invitation(db, recent, offer)
         return OfferBookingResponse.model_validate(recent)
     tracking = _new_tracking_code()
     while db.query(OfferBooking).filter(OfferBooking.tracking_code == tracking).first():
@@ -675,6 +681,7 @@ def create_offer_booking(offer_id: str, payload: OfferBookingCreate, db: Session
     db.add(booking)
     db.commit()
     db.refresh(booking)
+    ensure_invitation(db, booking, offer)
     return OfferBookingResponse.model_validate(booking)
 
 

@@ -32,6 +32,8 @@ export interface SupplierRecommendation { supplier_id: string; company_name: str
 export interface RecommendationResponse { budget: number; guests: number; total_matches: number; by_category: Record<string, SupplierRecommendation[]>; matches: SupplierRecommendation[]; }
 export interface OfferAvailabilityDay { date: string; booked_quantity: number; remaining_quantity?: number | null; is_available: boolean; requested_count?: number; }
 export interface OfferBooking { id: string; offer_id: string; supplier_id: string; booking_date?: string | null; quantity: number; customer_name?: string | null; customer_phone?: string | null; note?: string | null; status?: string; tracking_code?: string; supplier_note?: string | null; offer_title?: string | null; supplier_name?: string | null; supplier_category?: string | null; supplier_phone?: string | null; supplier_whatsapp?: string | null; created_at?: string | null; updated_at?: string | null; }
+export interface InvitationConfig { title: string; partner_one: string; partner_two: string; event_date: string; event_time: string; venue: string; address: string; dress_code: string; message: string; theme: string; accent: string; photo_data: string; rsvp_contact: string; show_rsvp: boolean; show_countdown: boolean; program: { time: string; label: string }[]; }
+export interface InvitationResponse { code: string; config: InvitationConfig; is_published: boolean; booking?: { tracking_code: string; offer_title?: string | null; supplier_name?: string | null; booking_date?: string | null; quantity: number; customer_name?: string | null; status?: string } | null; rsvps: { name: string; attending: boolean; guests: number; message: string; created_at?: string }[]; rsvp_summary: { yes: number; no: number; attending_people: number; total: number }; updated_at?: string | null; }
 
 @Injectable({ providedIn: 'root' })
 export class SmartLifeApiService {
@@ -72,6 +74,10 @@ export class SmartLifeApiService {
   adminUpdateOrderStatus(id: string, payload: object): Observable<OfferBooking> { return this.http.patch<OfferBooking>(`${this.apiUrl}/admin/orders/${id}/status`, payload, this.options()); }
   adminExportOrders(): Observable<Blob> { return this.http.get(`${this.apiUrl}/admin/orders/export`, { ...this.options(), responseType: 'blob' as 'blob' }); }
   trackOrder(code: string, phone: string): Observable<OfferBooking> { return this.http.get<OfferBooking>(`${this.apiUrl}/orders/track?code=${encodeURIComponent(code)}&phone=${encodeURIComponent(phone)}`); }
+  getOrderInvitation(code: string, phone: string): Observable<InvitationResponse> { return this.http.get<InvitationResponse>(`${this.apiUrl}/orders/invitation?code=${encodeURIComponent(code)}&phone=${encodeURIComponent(phone)}`); }
+  saveOrderInvitation(code: string, phone: string, config: InvitationConfig, isPublished = true): Observable<InvitationResponse> { return this.http.put<InvitationResponse>(`${this.apiUrl}/orders/invitation?code=${encodeURIComponent(code)}&phone=${encodeURIComponent(phone)}`, { config, is_published: isPublished }); }
+  getPublicInvitation(code: string): Observable<InvitationResponse> { return this.http.get<InvitationResponse>(`${this.apiUrl}/invitations/${encodeURIComponent(code)}`); }
+  submitRsvp(code: string, payload: { name: string; attending: boolean; guests: number; message: string }): Observable<InvitationResponse> { return this.http.post<InvitationResponse>(`${this.apiUrl}/invitations/${encodeURIComponent(code)}/rsvp`, payload); }
   supplierMe(): Observable<SupplierPublic> { return this.http.get<SupplierPublic>(`${this.apiUrl}/supplier/me`, this.options()); }
   supplierUpdateMe(payload: object): Observable<any> { return this.http.put(`${this.apiUrl}/supplier/me`, payload, this.options()); }
   supplierOffers(): Observable<SupplierOffer[]> { return this.http.get<SupplierOffer[]>(`${this.apiUrl}/supplier/offers`, this.options()); }

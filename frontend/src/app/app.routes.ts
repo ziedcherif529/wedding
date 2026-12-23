@@ -9,6 +9,7 @@ export const routes: Routes = [
   { path: 'offers/:id', loadComponent: () => import('./pages/offer-detail-page/offer-detail-page.component').then(m => m.OfferDetailPageComponent) },
   { path: 'commande', loadComponent: () => import('./pages/order-page/order-page.component').then(m => m.OrderPageComponent) },
   { path: 'suivi-commande', loadComponent: () => import('./pages/order-tracking-page/order-tracking-page.component').then(m => m.OrderTrackingPageComponent) },
+  { path: 'invitation/:code', loadComponent: () => import('./pages/invitation-page/invitation-page.component').then(m => m.InvitationPageComponent) },
   { path: 'supplier', canActivate: [supplierGuard], loadComponent: () => import('./pages/supplier-dashboard-page/supplier-dashboard-page.component').then(m => m.SupplierDashboardPageComponent) },
   { path: 'admin/suppliers', canActivate: [adminGuard], loadComponent: () => import('./pages/admin-suppliers-page/admin-suppliers-page.component').then(m => m.AdminSuppliersPageComponent) },
   { path: 'admin/orders', canActivate: [adminGuard], loadComponent: () => import('./pages/admin-orders-page/admin-orders-page.component').then(m => m.AdminOrdersPageComponent) },

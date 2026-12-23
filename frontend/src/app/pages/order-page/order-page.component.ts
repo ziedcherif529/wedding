@@ -63,12 +63,17 @@ import { OfferBooking, SmartLifeApiService } from '../../services/smartlife-api.
 
         <p class="notice error" *ngIf="error">{{ error }}</p>
         <p class="success" *ngIf="submitted">{{ submitted }}</p>
+        <div class="gift-banner" *ngIf="created.length">
+          <strong>Cadeau e-wed inclus :</strong> personnalisez votre e-invitation digitale pour chaque commande.
+          <a *ngFor="let b of created" class="gift-link" [routerLink]="['/invitation', b.tracking_code]" [queryParams]="{phone: customerPhone}">Créer l'invitation · {{ b.offer_title || b.tracking_code }}</a>
+        </div>
         <div class="track-list" *ngIf="created.length">
           <div class="track-item" *ngFor="let b of created">
             <strong>{{ b.offer_title || 'Commande' }}</strong>
             <span>Code: {{ b.tracking_code }}</span>
             <span>Statut: {{ b.status || 'new' }}</span>
             <a [routerLink]="['/suivi-commande']" [queryParams]="{code:b.tracking_code, phone: customerPhone}">Suivre</a>
+            <a [routerLink]="['/invitation', b.tracking_code]" [queryParams]="{phone: customerPhone}">Invitation cadeau</a>
           </div>
         </div>
         <div class="actions">
@@ -123,6 +128,8 @@ import { OfferBooking, SmartLifeApiService } from '../../services/smartlife-api.
     .track-list { margin-top:1rem; display:grid; gap:.5rem; }
     .track-item { display:flex; gap:.75rem; flex-wrap:wrap; align-items:center; padding:.75rem 1rem; border:1px solid #dbe6d6; background:#f8fbf7; border-radius:12px; font-size:.88rem; }
     .track-item a { color:#1f4d3a; font-weight:700; }
+    .gift-banner { margin-top:1rem; padding:1rem 1.2rem; border:1px solid #e7d8b5; background:linear-gradient(120deg,#fdf8ec,#f5f9f2); border-radius:14px; font-size:.9rem; display:grid; gap:.5rem; }
+    .gift-link { display:inline-block; color:#1f4d3a; font-weight:750; text-decoration:underline; }
     .empty-state { text-align:center; padding:3rem 1.5rem; }
     .empty-state h2 { font-size:1.4rem; }
     .empty-state p { color:#64748b; }

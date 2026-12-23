@@ -14,6 +14,7 @@ class InvitationConfig(BaseModel):
     dress_code: str = Field(default='', max_length=160)
     message: str = Field(default='', max_length=1200)
     theme: str = Field(default='classic', max_length=40)
+    format: str = Field(default='card', max_length=40)
     model: str = Field(default='classic', max_length=40)
     font: str = Field(default='serif', max_length=40)
     frame: str = Field(default='double', max_length=40)

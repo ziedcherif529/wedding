@@ -1,7 +1,10 @@
+import csv
+import io
 import uuid
 from datetime import datetime, timezone
 
 from fastapi import APIRouter, Depends, HTTPException
+from fastapi.responses import Response
 from sqlalchemy.orm import Session, joinedload
 from sqlalchemy.orm.attributes import flag_modified
 
@@ -12,8 +15,13 @@ from app.schemas.invitation import InvitationConfig, InvitationResponse, Invitat
 
 router = APIRouter()
 
-THEMES = {'classic', 'botanical', 'gold', 'blush', 'midnight', 'minimal', 'rustic', 'royal', 'modern', 'floral'}
+THEMES = {
+    'disney', 'romantic', 'traditional', 'turkish', 'arabic', 'floral',
+    'classic', 'botanical', 'gold', 'blush', 'midnight',
+    'minimal', 'rustic', 'royal', 'modern',
+}
 MODELS = THEMES
+FORMATS = {'card', 'video', 'website'}
 FONTS = {'serif', 'script', 'sans', 'classic'}
 FRAMES = {'double', 'simple', 'ornate', 'none'}
 ORNAMENTS = {'flourish', 'stars', 'leaf', 'minimal'}
@@ -39,6 +47,7 @@ def default_invitation_config(booking: OfferBooking, offer: SupplierOffer | None
         'dress_code': 'Tenue de soirée',
         'message': 'Nous avons le plaisir de vous inviter à célébrer notre union. Votre présence sera notre plus beau cadeau.',
         'theme': 'classic',
+        'format': 'card',
         'model': 'classic',
         'font': 'serif',
         'frame': 'double',
@@ -122,6 +131,8 @@ def _validate_config(cfg: InvitationConfig) -> dict:
     data = cfg.model_dump()
     if data['theme'] not in THEMES:
         data['theme'] = 'classic'
+    if data['format'] not in FORMATS:
+        data['format'] = 'card'
     if data['model'] not in MODELS:
         data['model'] = data['theme'] if data['theme'] in MODELS else 'classic'
     if data['font'] not in FONTS:
@@ -160,6 +171,34 @@ def save_order_invitation(payload: InvitationUpdate, code: str, phone: str, db: 
     db.commit()
     db.refresh(inv)
     return _response(inv, booking, include_booking=True)
+
+
+@router.get('/orders/invitation/export')
+def export_invitation_responses(code: str, phone: str, db: Session = Depends(get_db)):
+    booking = _find_booking(db, code, phone)
+    inv = ensure_invitation(db, booking, booking.offer)
+    rsvps = inv.rsvps if isinstance(inv.rsvps, list) else []
+    summary = _rsvp_summary(rsvps)
+    buf = io.StringIO()
+    writer = csv.writer(buf)
+    writer.writerow(['Invitation', 'Code de suivi', 'Nom', 'Présence', 'Personnes', 'Message', 'Date de réponse'])
+    for r in rsvps:
+        writer.writerow([
+            inv.config.get('title', 'Notre mariage') if isinstance(inv.config, dict) else 'Notre mariage',
+            booking.tracking_code,
+            r.get('name', ''),
+            'Oui' if r.get('attending') else 'Non',
+            int(r.get('guests') or 0) if r.get('attending') else 0,
+            r.get('message', ''),
+            r.get('created_at', ''),
+        ])
+    writer.writerow([])
+    writer.writerow(['TOTAL', '', f"{summary['yes']} oui / {summary['no']} non", '', summary['attending_people'], '', ''])
+    return Response(
+        content='\ufeff' + buf.getvalue(),
+        media_type='text/csv; charset=utf-8',
+        headers={'Content-Disposition': f'attachment; filename="reponses-{booking.tracking_code}.csv"'},
+    )
 
 
 @router.get('/invitations/{code}', response_model=InvitationResponse)

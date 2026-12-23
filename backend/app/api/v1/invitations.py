@@ -54,6 +54,10 @@ def default_invitation_config(booking: OfferBooking, offer: SupplierOffer | None
         'ornament': 'flourish',
         'accent': '',
         'photo_data': '',
+        'background_image_data': '',
+        'music_data': '',
+        'playful': False,
+        'welcome_message': 'T7adher... hedhi invitation mta3 3ersi! 😄',
         'rsvp_contact': booking.customer_phone or '',
         'show_rsvp': True,
         'show_countdown': True,
@@ -145,6 +149,14 @@ def _validate_config(cfg: InvitationConfig) -> dict:
         data['photo_data'] = ''
     if len(data['photo_data']) > 4_000_000:
         raise HTTPException(status_code=400, detail='Photo trop volumineuse (max 3 Mo)')
+    if data['background_image_data'] and not data['background_image_data'].startswith('data:image/'):
+        data['background_image_data'] = ''
+    if len(data['background_image_data']) > 4_000_000:
+        raise HTTPException(status_code=400, detail='Image de fond trop volumineuse (max 3 Mo)')
+    if data['music_data'] and not data['music_data'].startswith('data:audio/'):
+        data['music_data'] = ''
+    if len(data['music_data']) > 6_000_000:
+        raise HTTPException(status_code=400, detail='Son trop volumineux (max 5 Mo)')
     data['program'] = [
         {'time': str(p.get('time', ''))[:30], 'label': str(p.get('label', ''))[:120]}
         for p in data['program'] if isinstance(p, dict) and (p.get('time') or p.get('label'))

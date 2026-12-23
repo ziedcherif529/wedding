@@ -63,6 +63,10 @@ const DEFAULT_CONFIG: InvitationConfig = {
   ornament: 'flourish',
   accent: '',
   photo_data: '',
+  background_image_data: '',
+  music_data: '',
+  playful: false,
+  welcome_message: "T7adher... hedhi invitation mta3 3ersi! ??",
   rsvp_contact: '',
   show_rsvp: true,
   show_countdown: true,
@@ -82,8 +86,41 @@ const DEFAULT_CONFIG: InvitationConfig = {
     <main class="wrap" [attr.data-theme]="activeTheme" [attr.data-format]="activeFormat"
       [style.--paper]="theme.paper" [style.--ink]="theme.ink" [style.--muted]="theme.muted"
       [style.--line]="theme.line" [style.--wash]="theme.wash" [style.--accent]="effectiveAccent"
-      [style.--accent2]="theme.accent2">
+      [style.--accent2]="theme.accent2"
+      [style.background-image]="config.background_image_data ? 'linear-gradient(rgba(248,243,234,.72),rgba(248,243,234,.82)), url(' + config.background_image_data + ')' : null"
+      [style.background-size]="config.background_image_data ? 'cover' : null"
+      [style.background-position]="config.background_image_data ? 'center' : null">
       <div class="ambient" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+      <audio #bgAudio *ngIf="config.music_data" [src]="config.music_data" loop></audio>
+      <button type="button" class="music-fab" *ngIf="config.music_data" (click)="toggleMusic(bgAudio)">
+        {{ musicPlaying ? '? Musique' : '? Lancer la musique' }}
+      </button>
+
+      <div class="fun-overlay" *ngIf="showWelcomePopup && config.playful">
+        <div class="fun-card">
+          <div class="fun-motif">{{ theme.motif }}</div>
+          <p class="fun-eyebrow">Alerte mhemma ??</p>
+          <h2>{{ config.welcome_message || "T7adher... hedhi invitation mta3 3ersi!" }}</h2>
+          <p class="muted">Bch t7dhar wala? Jawbek ybadel kol chay...</p>
+          <div class="fun-actions">
+            <button type="button" class="btn primary" (click)="acceptInvite(bgAudio)">Wala, nemchi ! ??</button>
+            <button type="button" class="btn soft no-run" [ngStyle]="noStyle" (mouseenter)="dodgeNo()" (click)="declineInvite()">Le, manemchich</button>
+          </div>
+          <p class="fun-note" *ngIf="noDodges > 0">El bouton "Le" mahouch m9ana3... jarreb marra okhra ?? ({{ noDodges }})</p>
+        </div>
+      </div>
+
+      <div class="fun-overlay" *ngIf="showTricked">
+        <div class="fun-card tricked">
+          <div class="fun-motif big">??</div>
+          <p class="fun-eyebrow">Gotcha / Mtghachech</p>
+          <h2>Hahaha! Ma tnajjemch t9oul "le" ??</h2>
+          <p class="muted">Hedhi invitation mta3 3ersi... el far7a ma tkammelch ble bik!</p>
+          <div class="fun-actions">
+            <button type="button" class="btn primary" (click)="showTricked=false; showWelcomePopup=false; acceptInvite(bgAudio)">Ok ok, nemchi ??</button>
+          </div>
+        </div>
+      </div>
 
       <div class="gift-banner" *ngIf="giftBanner && owner && !guestView">
         <div class="gift-emoji">✦</div>
@@ -172,12 +209,35 @@ const DEFAULT_CONFIG: InvitationConfig = {
             </div>
           </div>
 
-          <div class="field"><label>Photo de couverture</label>
-            <div class="photo-row">
-              <img *ngIf="config.photo_data" [src]="config.photo_data" alt="Aperçu" class="photo-thumb" />
-              <input type="file" accept="image/*" (change)="onPhoto($event)" />
-              <button type="button" *ngIf="config.photo_data" class="btn soft small" (click)="config.photo_data = ''">Retirer</button>
+          <div class="grid2">
+            <div class="field"><label>Photo de couverture</label>
+              <div class="photo-row">
+                <img *ngIf="config.photo_data" [src]="config.photo_data" alt="Aper?u" class="photo-thumb" />
+                <input type="file" accept="image/*" (change)="onPhoto($event)" />
+                <button type="button" *ngIf="config.photo_data" class="btn soft small" (click)="config.photo_data = ''">Retirer</button>
+              </div>
             </div>
+            <div class="field"><label>Image de fond (import)</label>
+              <div class="photo-row">
+                <img *ngIf="config.background_image_data" [src]="config.background_image_data" alt="Fond" class="photo-thumb" />
+                <input type="file" accept="image/*" (change)="onBackground($event)" />
+                <button type="button" *ngIf="config.background_image_data" class="btn soft small" (click)="config.background_image_data = ''">Retirer</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="field"><label>Musique / son (import mp3, wav...)</label>
+            <div class="photo-row">
+              <audio *ngIf="config.music_data" [src]="config.music_data" controls class="audio-preview"></audio>
+              <input type="file" accept="audio/*" (change)="onMusic($event)" />
+              <button type="button" *ngIf="config.music_data" class="btn soft small" (click)="config.music_data = ''">Retirer</button>
+            </div>
+          </div>
+
+          <div class="field playful-box">
+            <label class="check"><input type="checkbox" [(ngModel)]="config.playful" /> Activer le mode fun (site web)</label>
+            <p class="muted">Popup de bienvenue, bouton "Non" qui s'enfuit, et page "mtghachech" ??</p>
+            <input *ngIf="config.playful" [(ngModel)]="config.welcome_message" maxlength="240" placeholder="Message du popup de bienvenue" />
           </div>
 
           <div class="grid2">
@@ -544,6 +604,19 @@ const DEFAULT_CONFIG: InvitationConfig = {
     .invite-foot strong, .site-foot strong { color:var(--accent); }
     .guest-actions { display:flex; gap:.5rem; flex-wrap:wrap; justify-content:center; }
     .gift-note { color:#6b6258; font-size:.8rem; text-align:center; }
+    .playful-box { background:#fff8ed; border:1px dashed #f0c36a; border-radius:12px; padding:.8rem; }
+    .audio-preview { max-width:220px; height:34px; }
+    .music-fab { position:fixed; right:1rem; bottom:1rem; z-index:60; border:0; border-radius:999px; padding:.75rem 1rem; background:#1f4d3a; color:#fff; font:inherit; font-weight:800; box-shadow:0 10px 24px rgba(0,0,0,.2); cursor:pointer; }
+    .fun-overlay { position:fixed; inset:0; z-index:80; background:rgba(28,25,23,.52); display:grid; place-items:center; padding:1rem; backdrop-filter:blur(4px); }
+    .fun-card { width:min(560px,100%); background:#fffaf2; color:#1c1917; border:1px solid #ecdcb8; border-radius:24px; padding:2rem 1.5rem; text-align:center; box-shadow:0 24px 70px rgba(0,0,0,.28); }
+    .fun-card.tricked { background:#fff5f5; border-color:#f3caca; }
+    .fun-motif { font-size:2rem; color:#b8860b; margin-bottom:.4rem; }
+    .fun-motif.big { font-size:3.2rem; }
+    .fun-eyebrow { color:#7c5608; font-size:.75rem; font-weight:800; text-transform:uppercase; letter-spacing:.14em; margin:0 0 .5rem; }
+    .fun-card h2 { margin:0 0 .7rem; font-family:Georgia,serif; font-size:clamp(1.5rem,3.4vw,2.2rem); line-height:1.2; }
+    .fun-actions { display:flex; gap:.7rem; justify-content:center; align-items:center; flex-wrap:wrap; margin-top:1.2rem; min-height:56px; }
+    .no-run { transition:transform .18s ease; }
+    .fun-note { margin:1rem 0 0; color:#9a5b00; font-size:.84rem; font-weight:700; }
 
     .video-view { display:grid; gap:.6rem; }
     .stage { position:relative; aspect-ratio:16/10; border-radius:20px; overflow:hidden; background:var(--paper); color:var(--ink); border:1px solid var(--line); box-shadow:0 24px 60px rgba(28,25,23,.18); }
@@ -624,6 +697,11 @@ export class InvitationPageComponent implements OnInit, OnDestroy {
   rsvpDone = false;
   rsvpSending = false;
   guest = { name: '', attending: true, guests: 1, message: '' };
+  showWelcomePopup = false;
+  showTricked = false;
+  noDodges = 0;
+  noStyle: any = {};
+  musicPlaying = false;
 
   themes = THEME_LIST;
   formats = FORMAT_LIST;
@@ -701,6 +779,7 @@ export class InvitationPageComponent implements OnInit, OnDestroy {
     if (r.booking?.customer_name && !this.config.partner_one) this.config.partner_one = r.booking.customer_name;
     if (r.booking?.booking_date && !this.config.event_date) this.config.event_date = r.booking.booking_date;
     if (owner) this.guestView = false;
+    if (!owner && this.config.playful) this.showWelcomePopup = true;
   }
 
   private loadOwner(): void {
@@ -779,6 +858,56 @@ export class InvitationPageComponent implements OnInit, OnDestroy {
     const reader = new FileReader();
     reader.onload = () => { this.config.photo_data = String(reader.result || ''); };
     reader.readAsDataURL(file);
+  }
+
+  onBackground(event: Event): void {
+    const file = (event.target as HTMLInputElement).files?.[0];
+    if (!file) return;
+    if (file.size > 2.5 * 1024 * 1024) { this.error = 'Image de fond trop volumineuse (max 2,5 Mo).'; return; }
+    this.error = '';
+    const reader = new FileReader();
+    reader.onload = () => { this.config.background_image_data = String(reader.result || ''); };
+    reader.readAsDataURL(file);
+  }
+
+  onMusic(event: Event): void {
+    const file = (event.target as HTMLInputElement).files?.[0];
+    if (!file) return;
+    if (file.size > 5 * 1024 * 1024) { this.error = 'Son trop volumineux (max 5 Mo).'; return; }
+    this.error = '';
+    const reader = new FileReader();
+    reader.onload = () => { this.config.music_data = String(reader.result || ''); };
+    reader.readAsDataURL(file);
+  }
+
+  toggleMusic(audio?: HTMLAudioElement | null): void {
+    if (!audio) return;
+    if (this.musicPlaying) { audio.pause(); this.musicPlaying = false; }
+    else { audio.play().then(() => this.musicPlaying = true).catch(() => { this.error = 'Cliquez encore pour lancer la musique.'; }); }
+  }
+
+  acceptInvite(audio?: HTMLAudioElement | null): void {
+    this.showWelcomePopup = false;
+    this.showTricked = false;
+    this.noDodges = 0;
+    this.noStyle = {};
+    if (audio && this.config.music_data) {
+      audio.play().then(() => this.musicPlaying = true).catch(() => {});
+    }
+  }
+
+  dodgeNo(): void {
+    this.noDodges++;
+    const x = Math.round((Math.random() - 0.5) * 220);
+    const y = Math.round((Math.random() - 0.5) * 120);
+    const rot = Math.round((Math.random() - 0.5) * 30);
+    this.noStyle = { transform: `translate(${x}px, ${y}px) rotate(${rot}deg)`, position: 'relative' };
+  }
+
+  declineInvite(): void {
+    if (this.noDodges < 2) { this.dodgeNo(); return; }
+    this.showWelcomePopup = false;
+    this.showTricked = true;
   }
 
   save(): void {

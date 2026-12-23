@@ -136,10 +136,11 @@ const DEFAULT_CONFIG: InvitationConfig = {
           <h1>Votre invitation digitale signée e-wed</h1>
           <p class="sub">3 formats · {{ themes.length }} thèmes cohérents · feuille de réponses automatique.</p>
         </div>
-        <div class="bar-actions">
-          <button type="button" class="btn soft" (click)="copyLink()">{{ copied ? 'Lien copié !' : 'Copier le lien' }}</button>
-          <button type="button" class="btn soft" (click)="guestView = true">Aperçu invité</button>
-          <button type="button" class="btn soft" (click)="exportResponses()">Feuille de réponses (Excel)</button>
+                <div class="bar-actions">
+          <button type="button" class="btn soft" (click)="copyLink()">{{ copied ? 'Lien copi? !' : 'Copier le lien' }}</button>
+          <a class="btn soft link-btn" [href]="publicLink()" target="_blank" rel="noopener">Ouvrir le site</a>
+          <button type="button" class="btn soft" (click)="guestView = true">Aper?u invit?</button>
+          <button type="button" class="btn soft" (click)="exportResponses()">Feuille de r?ponses (Excel)</button>
           <button type="button" class="btn soft" (click)="print()">Imprimer / PDF</button>
           <button type="button" class="btn primary" (click)="save()" [disabled]="saving">{{ saving ? 'Enregistrement...' : 'Enregistrer' }}</button>
         </div>
@@ -147,6 +148,15 @@ const DEFAULT_CONFIG: InvitationConfig = {
 
       <p class="error" *ngIf="error">{{ error }}</p>
       <p class="saved" *ngIf="saved">{{ saved }}</p>
+      <div class="link-box" *ngIf="owner && !guestView">
+        <label>Lien de votre invitation (? partager)</label>
+        <div class="link-row">
+          <input [value]="publicLink()" readonly (click)="$any($event.target).select()" />
+          <button type="button" class="btn soft" (click)="copyLink()">{{ copied ? 'Copi? !' : 'Copier' }}</button>
+          <a class="btn primary link-btn" [href]="publicLink()" target="_blank" rel="noopener">Ouvrir</a>
+        </div>
+        <p class="muted">Ce lien ouvre votre invitation (format {{ activeFormat === 'video' ? 'vid?o anim?e' : activeFormat === 'website' ? 'site web' : 'carte' }}). Enregistrez avant de partager.</p>
+      </div>
 
       <div class="layout" *ngIf="!loading">
         <section class="editor panel" *ngIf="owner && !guestView">
@@ -444,30 +454,31 @@ const DEFAULT_CONFIG: InvitationConfig = {
             </div>
           </div>
 
-          <div class="guest-actions" *ngIf="guestView">
+                    <div class="guest-actions" *ngIf="guestView">
             <button type="button" class="btn soft" (click)="print()">Imprimer / Enregistrer en PDF</button>
-            <button type="button" class="btn soft" *ngIf="owner" (click)="guestView = false">Retour à la personnalisation</button>
+            <button type="button" class="btn soft" *ngIf="owner" (click)="guestView = false">Retour ? la personnalisation</button>
+            <button type="button" class="btn soft" (click)="copyLink()">{{ copied ? 'Lien copi? !' : 'Copier le lien du site' }}</button>
             <button type="button" class="btn soft" (click)="share()">Partager l'invitation</button>
           </div>
-          <p class="gift-note" *ngIf="owner && !guestView">Cadeau e-wed : votre invitation est incluse et illimitée pour chaque commande.</p>
+          <p class="gift-note" *ngIf="owner && !guestView">Cadeau e-wed : votre invitation est incluse et illimit?e pour chaque commande.</p>
         </section>
       </div>
     </main>
 
     <ng-template #rsvpGuest>
       <div class="rsvp-guest" *ngIf="guestView && config.show_rsvp">
-        <h3>Confirmer votre présence</h3>
-        <p class="muted" *ngIf="summary.total">{{ summary.yes }} confirmation(s) · {{ summary.attending_people }} personne(s) attendue(s)</p>
-        <p class="success" *ngIf="rsvpDone">Merci ! Votre réponse a bien été enregistrée.</p>
+        <h3>Confirmer votre pr?sence</h3>
+        <p class="muted" *ngIf="summary.total">{{ summary.yes }} confirmation(s) ? {{ summary.attending_people }} personne(s) attendue(s)</p>
+        <p class="success" *ngIf="rsvpDone">Merci ! Votre r?ponse a bien ?t? enregistr?e.</p>
         <div class="rsvp-form" *ngIf="!rsvpDone">
           <input [(ngModel)]="guest.name" placeholder="Votre nom" maxlength="120" />
           <div class="choice">
             <button type="button" [class.active]="guest.attending" (click)="guest.attending = true">Je participe</button>
-            <button type="button" [class.active]="!guest.attending" (click)="guest.attending = false">Désolé, absent(e)</button>
+            <button type="button" [class.active]="!guest.attending" (click)="guest.attending = false">D?sol?, absent(e)</button>
           </div>
           <input type="number" min="1" max="30" *ngIf="guest.attending" [(ngModel)]="guest.guests" />
           <textarea rows="2" [(ngModel)]="guest.message" placeholder="Un petit mot (facultatif)" maxlength="400"></textarea>
-          <button type="button" class="btn primary" (click)="sendRsvp()" [disabled]="rsvpSending">{{ rsvpSending ? 'Envoi...' : 'Envoyer ma réponse' }}</button>
+          <button type="button" class="btn primary" (click)="sendRsvp()" [disabled]="rsvpSending">{{ rsvpSending ? 'Envoi...' : 'Envoyer ma r?ponse' }}</button>
         </div>
       </div>
     </ng-template>
@@ -493,6 +504,12 @@ const DEFAULT_CONFIG: InvitationConfig = {
     .btn { border:1px solid #ded6c8; border-radius:10px; padding:.7rem 1rem; font:inherit; font-weight:700; cursor:pointer; background:#fff; color:#1c1917; }
     .btn.primary { background:#1f4d3a; color:#fff; border-color:#1f4d3a; }
     .btn.soft:hover { border-color:#1f4d3a; }
+    .link-btn { text-decoration:none; display:inline-flex; align-items:center; }
+    .link-box { position:relative; z-index:1; max-width:1400px; margin:0 auto 1rem; padding:1rem; border:1px solid #e8dfd0; border-radius:14px; background:#fff; }
+    .link-box label { display:block; font-weight:800; font-size:.82rem; margin-bottom:.45rem; color:#1c1917; }
+    .link-row { display:flex; gap:.5rem; flex-wrap:wrap; }
+    .link-row input { flex:1; min-width:220px; padding:.7rem .8rem; border:1px solid #e2d9c9; border-radius:10px; font:inherit; font-size:.88rem; background:#fbfaf7; color:#1c1917; }
+    .link-box .muted { margin:.5rem 0 0; }
     .btn.small { padding:.4rem .65rem; font-size:.82rem; }
     .btn:disabled { opacity:.6; cursor:wait; }
     .error { color:#b91c1c; margin:0 auto 1rem; max-width:1400px; }

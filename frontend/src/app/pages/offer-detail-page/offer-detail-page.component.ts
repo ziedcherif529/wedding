@@ -203,17 +203,26 @@ export class OfferDetailPageComponent implements OnInit {
     const end = new Date(this.calYear, this.calMonth + 1, 0);
     const fmt = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
     this.calPadding = (start.getDay() + 6) % 7;
+    const blocked = new Set((this.offer?.blocked_dates || []).map(b => String(b)));
+    const today = fmt(new Date());
+    const build = (days: any[]) => {
+      this.calCells = [];
+      for (let day = 1; day <= end.getDate(); day++) {
+        const date = fmt(new Date(this.calYear, this.calMonth, day));
+        const info = days.find(d => d.date === date);
+        const requested = info ? Number(info.requested_count || 0) : 0;
+        const remaining = info ? (info.remaining_quantity ?? null) : (this.offer?.daily_capacity ?? null);
+        const available = date >= today && !blocked.has(date) && (info ? !!info.is_available : (remaining == null || remaining > 0));
+        this.calCells.push({ day, date, available, remaining, requested });
+      }
+      if (this.selectedDate) {
+        const sel = this.calCells.find(c => c.date === this.selectedDate);
+        if (!sel || !sel.available) { this.selectedDate = null; this.selectedRemaining = null; this.selectedRequested = 0; }
+      }
+    };
     this.api.getOfferAvailability(this.offer.id, fmt(start), fmt(end)).subscribe({
-      next: (days) => {
-        this.calCells = [];
-        for (let day = 1; day <= end.getDate(); day++) {
-          const date = fmt(new Date(this.calYear, this.calMonth, day));
-          const info = days.find(d => d.date === date);
-          const requested = info ? Number(info.requested_count || 0) : 0;
-          this.calCells.push({ day, date, available: info ? info.is_available : true, remaining: info ? (info.remaining_quantity ?? null) : null, requested });
-        }
-      },
-      error: () => this.error = 'Impossible de charger les disponibilités.'
+      next: (days) => build(days || []),
+      error: () => build([])
     });
   }
 

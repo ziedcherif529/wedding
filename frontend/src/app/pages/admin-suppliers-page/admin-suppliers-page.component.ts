@@ -72,7 +72,7 @@ import { SmartLifeApiService, SupplierAccount } from '../../services/smartlife-a
           <p class="empty" *ngIf="!suppliers.length">Aucun prestataire créé.</p>
           <div class="table-wrap" *ngIf="suppliers.length">
             <table>
-              <thead><tr><th>Entreprise</th><th>Catégorie</th><th>Responsable</th><th>Email</th><th>Ville</th><th>Tél</th></tr></thead>
+              <thead><tr><th>Entreprise</th><th>Cat?gorie</th><th>Responsable</th><th>Email</th><th>Ville</th><th>T?l</th><th>Actif</th><th>Actions</th></tr></thead>
               <tbody>
                 <tr *ngFor="let s of suppliers">
                   <td><strong>{{ s.supplier.company_name }}</strong></td>
@@ -81,6 +81,11 @@ import { SmartLifeApiService, SupplierAccount } from '../../services/smartlife-a
                   <td>{{ s.email }}</td>
                   <td>{{ s.supplier.city || '-' }}</td>
                   <td>{{ s.supplier.phone || '-' }}</td>
+                  <td>{{ s.supplier.is_active ? 'Oui' : 'Non' }}</td>
+                  <td class="row-actions">
+                    <button class="ghost small" type="button" (click)="toggleActive(s)">{{ s.supplier.is_active ? 'D?sactiver' : 'Activer' }}</button>
+                    <button class="danger small" type="button" (click)="removeSupplier(s)">Supprimer</button>
+                  </td>
                 </tr>
               </tbody>
             </table>
@@ -114,6 +119,8 @@ import { SmartLifeApiService, SupplierAccount } from '../../services/smartlife-a
     .primary { border:0; background:#1f4d3a; color:#fff; }
     .ghost { border:1px solid #d1d5db; background:#fff; color:#374151; }
     .ghost.small { padding:.4rem .65rem; font-size:.8rem; }
+    .danger.small { padding:.4rem .65rem; font-size:.8rem; border:1px solid #fecaca; background:#fff; color:#b91c1c; border-radius:10px; cursor:pointer; font-weight:700; }
+    .row-actions { display:flex; gap:.4rem; flex-wrap:wrap; }
     .primary:disabled { opacity:.7; }
     .hint { margin-top:1rem; padding:.8rem 1rem; background:#f3f7f1; color:#1f4d3a; border-radius:10px; font-size:.9rem; }
     .cat-add { display:flex; gap:.75rem; margin-bottom:1rem; flex-wrap:wrap; }
@@ -169,6 +176,21 @@ export class AdminSuppliersPageComponent implements OnInit {
         this.load();
       },
       error: (e) => { this.saving = false; this.error = e?.error?.detail || 'Création impossible.'; }
+    });
+  }
+
+  toggleActive(s: SupplierAccount): void {
+    this.api.adminUpdateSupplier(s.supplier.id, { is_active: !s.supplier.is_active }).subscribe({
+      next: (r) => { s.supplier.is_active = r.supplier.is_active; this.success = 'Prestataire mis ? jour.'; },
+      error: (e) => this.error = e?.error?.detail || 'Mise ? jour impossible.'
+    });
+  }
+
+  removeSupplier(s: SupplierAccount): void {
+    if (!confirm(`Supprimer ${s.supplier.company_name} ?`)) return;
+    this.api.adminDeleteSupplier(s.supplier.id).subscribe({
+      next: () => { this.suppliers = this.suppliers.filter(x => x.supplier.id !== s.supplier.id); this.success = 'Prestataire supprim?.'; },
+      error: (e) => this.error = e?.error?.detail || 'Suppression impossible.'
     });
   }
 

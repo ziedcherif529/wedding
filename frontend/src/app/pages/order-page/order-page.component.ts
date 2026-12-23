@@ -5,7 +5,7 @@ import { RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 import { PublicNavComponent } from '../../components/public-nav/public-nav.component';
 import { CartService } from '../../services/cart.service';
-import { SmartLifeApiService } from '../../services/smartlife-api.service';
+import { OfferBooking, SmartLifeApiService } from '../../services/smartlife-api.service';
 
 @Component({
   selector: 'app-order-page',
@@ -63,6 +63,14 @@ import { SmartLifeApiService } from '../../services/smartlife-api.service';
 
         <p class="notice error" *ngIf="error">{{ error }}</p>
         <p class="success" *ngIf="submitted">{{ submitted }}</p>
+        <div class="track-list" *ngIf="created.length">
+          <div class="track-item" *ngFor="let b of created">
+            <strong>{{ b.offer_title || 'Commande' }}</strong>
+            <span>Code: {{ b.tracking_code }}</span>
+            <span>Statut: {{ b.status || 'new' }}</span>
+            <a [routerLink]="['/suivi-commande']" [queryParams]="{code:b.tracking_code, phone: customerPhone}">Suivre</a>
+          </div>
+        </div>
         <div class="actions">
           <button type="button" class="ghost" (click)="cart.clear()" [disabled]="sending">Tout effacer</button>
           <button type="button" class="primary" (click)="submit()" [disabled]="sending">{{ sending ? 'Envoi...' : 'Confirmer / réserver les dates' }}</button>
@@ -112,6 +120,9 @@ import { SmartLifeApiService } from '../../services/smartlife-api.service';
     .link { text-decoration:none; display:inline-block; }
     .success { color:#166534; margin:1rem 0 0; }
     .notice.error { color:#b91c1c; margin:1rem 0 0; }
+    .track-list { margin-top:1rem; display:grid; gap:.5rem; }
+    .track-item { display:flex; gap:.75rem; flex-wrap:wrap; align-items:center; padding:.75rem 1rem; border:1px solid #dbe6d6; background:#f8fbf7; border-radius:12px; font-size:.88rem; }
+    .track-item a { color:#1f4d3a; font-weight:700; }
     .empty-state { text-align:center; padding:3rem 1.5rem; }
     .empty-state h2 { font-size:1.4rem; }
     .empty-state p { color:#64748b; }
@@ -125,6 +136,7 @@ export class OrderPageComponent implements OnInit {
   customerName = '';
   customerPhone = '';
   availability: Record<string, string> = {};
+  created: OfferBooking[] = [];
 
   constructor(public cart: CartService, private api: SmartLifeApiService) {}
 
@@ -157,16 +169,17 @@ export class OrderPageComponent implements OnInit {
     const missing = bookable.find(i => !i.bookingDate);
     if (missing) { this.error = `Choisissez une date pour "${missing.offerTitle}".`; return; }
     this.sending = true;
-    let ok = 0; const errors: string[] = [];
+    let ok = 0; const errors: string[] = []; this.created = [];
     for (const item of items) {
       try {
-        await firstValueFrom(this.api.createOfferBooking(item.offerId, {
+        const booking = await firstValueFrom(this.api.createOfferBooking(item.offerId, {
           booking_date: bookable.includes(item) ? item.bookingDate : null,
           quantity: Number(item.guests || 1),
           customer_name: name,
           customer_phone: phone,
           note: `Commande e-wed: ${item.offerTitle}`,
         }));
+        this.created.push({ ...booking, offer_title: item.offerTitle } as any);
         ok++;
       } catch (e: any) {
         errors.push(`${item.offerTitle}: ${e?.error?.detail || 'envoi impossible'}`);
@@ -174,7 +187,7 @@ export class OrderPageComponent implements OnInit {
     }
     this.sending = false;
     if (ok) {
-      this.submitted = `${ok} commande(s) envoyée(s) au(x) prestataire(s).`;
+      this.submitted = `${ok} commande(s) envoyee(s). Conservez le code de suivi.`;
       this.cart.clear();
     }
     if (errors.length) this.error = errors.join(' | ');

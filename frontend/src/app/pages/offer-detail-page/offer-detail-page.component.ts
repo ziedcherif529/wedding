@@ -43,6 +43,13 @@ interface DayCell {
           <p class="desc" *ngIf="offer.description">{{ offer.description }}</p>
           <p class="muted" *ngIf="offer.min_guests">Minimum {{ offer.min_guests }} invité(s)<span *ngIf="offer.max_guests"> • maximum {{ offer.max_guests }}</span></p>
 
+          <div class="trust">
+            <p *ngIf="offer.deposit_percent!=null"><strong>Acompte:</strong> {{ offer.deposit_percent }}%</p>
+            <p *ngIf="offer.min_notice_days!=null"><strong>D?lai minimum:</strong> {{ offer.min_notice_days }} jour(s) avant</p>
+            <p *ngIf="offer.cancellation_policy"><strong>Annulation:</strong> {{ offer.cancellation_policy }}</p>
+            <p *ngIf="offer.supplier_whatsapp || offer.supplier_phone"><strong>Contact:</strong> {{ offer.supplier_whatsapp || offer.supplier_phone }}</p>
+          </div>
+
           <div class="calendar" *ngIf="bookable">
             <div class="cal-head">
               <button type="button" class="nav" (click)="prevMonth()">‹</button>
@@ -101,6 +108,8 @@ interface DayCell {
     .price { font-size:1.5rem; font-weight:800; color:#1f4d3a; margin:1rem 0 .5rem; }
     .desc { white-space:pre-line; line-height:1.7; color:#44403c; }
     .muted { color:#78716c; font-size:.9rem; } .small { font-size:.8rem; margin-top:.5rem; }
+    .trust { margin-top:1rem; padding:1rem; border:1px solid #ece7dd; border-radius:12px; background:#fafaf7; display:grid; gap:.35rem; }
+    .trust p { margin:0; color:#44403c; font-size:.9rem; }
     .calendar { margin-top:1.25rem; padding:1rem; border-radius:14px; background:#fafaf7; border:1px solid #ece7dd; }
     .cal-head { display:flex; justify-content:space-between; align-items:center; margin-bottom:.5rem; text-transform:capitalize; }
     .nav { border:1px solid #d6d3d1; background:#fff; border-radius:8px; width:32px; height:32px; cursor:pointer; font-size:1.1rem; }

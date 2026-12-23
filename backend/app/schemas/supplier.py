@@ -40,6 +40,11 @@ class SupplierOfferResponse(SupplierOfferBase):
     supplier_name: str | None = None
     supplier_category: str | None = None
     supplier_city: str | None = None
+    supplier_phone: str | None = None
+    supplier_whatsapp: str | None = None
+    deposit_percent: int | None = None
+    cancellation_policy: str | None = None
+    min_notice_days: int | None = None
     images: list[OfferImageResponse] = []
     blocked_dates: list[date] = []
 
@@ -55,6 +60,11 @@ class SupplierProfileResponse(BaseModel):
     city: str | None = None
     description: str | None = None
     is_active: bool = True
+    whatsapp: str | None = None
+    service_cities: str | None = None
+    min_notice_days: int | None = None
+    deposit_percent: int | None = None
+    cancellation_policy: str | None = None
 
     model_config = {'from_attributes': True}
 
@@ -72,10 +82,32 @@ class SupplierCreateRequest(BaseModel):
     phone: str | None = None
     city: str | None = None
     description: str | None = None
+    whatsapp: str | None = None
+    service_cities: str | None = None
+    min_notice_days: int | None = Field(default=None, ge=0, le=365)
+    deposit_percent: int | None = Field(default=None, ge=0, le=100)
+    cancellation_policy: str | None = None
 
 
 class SupplierCategoryCreate(BaseModel):
     name: str = Field(min_length=1, max_length=80)
+
+
+class SupplierAdminUpdate(BaseModel):
+    full_name: str | None = Field(default=None, min_length=1, max_length=160)
+    email: EmailStr | None = None
+    password: str | None = Field(default=None, min_length=6)
+    company_name: str | None = Field(default=None, min_length=1, max_length=160)
+    category: str | None = Field(default=None, min_length=1, max_length=80)
+    phone: str | None = None
+    city: str | None = None
+    description: str | None = None
+    is_active: bool | None = None
+    whatsapp: str | None = None
+    service_cities: str | None = None
+    min_notice_days: int | None = Field(default=None, ge=0, le=365)
+    deposit_percent: int | None = Field(default=None, ge=0, le=100)
+    cancellation_policy: str | None = None
 
 
 class SupplierAccountResponse(BaseModel):
@@ -103,6 +135,9 @@ class OfferBookingResponse(BaseModel):
     customer_name: str | None = None
     customer_phone: str | None = None
     note: str | None = None
+    status: str = 'new'
+    tracking_code: str
+    supplier_note: str | None = None
 
     model_config = {'from_attributes': True}
 
@@ -111,7 +146,10 @@ class OfferBookingView(OfferBookingResponse):
     offer_title: str | None = None
     supplier_name: str | None = None
     supplier_category: str | None = None
+    supplier_phone: str | None = None
+    supplier_whatsapp: str | None = None
     created_at: datetime | None = None
+    updated_at: datetime | None = None
 
 
 class OfferAvailabilityDay(BaseModel):
@@ -123,3 +161,16 @@ class OfferAvailabilityDay(BaseModel):
 
 class OfferBlockedDatesPayload(BaseModel):
     dates: list[date] = Field(min_length=1, max_length=62)
+
+
+class BookingStatusUpdate(BaseModel):
+    status: str = Field(min_length=1, max_length=30)
+    supplier_note: str | None = None
+
+    @field_validator('status')
+    @classmethod
+    def validate_status(cls, v: str) -> str:
+        allowed = {'new', 'confirmed', 'refused', 'completed', 'cancelled'}
+        if v not in allowed:
+            raise ValueError('status must be new, confirmed, refused, completed, or cancelled')
+        return v

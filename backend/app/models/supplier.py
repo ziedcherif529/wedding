@@ -25,6 +25,11 @@ class SupplierProfile(Base):
     city = Column(String, nullable=True)
     description = Column(Text, nullable=True)
     is_active = Column(Boolean, default=True, nullable=False)
+    whatsapp = Column(String, nullable=True)
+    service_cities = Column(String, nullable=True)
+    min_notice_days = Column(Integer, nullable=True)
+    deposit_percent = Column(Integer, nullable=True)
+    cancellation_policy = Column(Text, nullable=True)
     created_at = Column(DateTime(timezone=True), server_default=func.now())
     updated_at = Column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now())
 
@@ -88,6 +93,10 @@ class OfferBooking(Base):
     customer_name = Column(String, nullable=True)
     customer_phone = Column(String, nullable=True)
     note = Column(Text, nullable=True)
+    status = Column(String, nullable=False, default='new', index=True)
+    tracking_code = Column(String, nullable=False, unique=True, index=True)
+    supplier_note = Column(Text, nullable=True)
     created_at = Column(DateTime(timezone=True), server_default=func.now())
+    updated_at = Column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now())
 
     offer = relationship('SupplierOffer', back_populates='bookings')

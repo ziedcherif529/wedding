@@ -15,6 +15,7 @@ import { CartService } from '../../services/cart.service';
       </a>
       <nav class="links">
         <a *ngFor="let c of categories" [routerLink]="['/suppliers']" [queryParams]="{ category: c.name }">{{ c.label }}</a>
+        <a routerLink="/suivi-commande" class="track-link">Suivi commande</a>
         <a routerLink="/commande" class="order-link">Ma commande <span>{{ cart.count() }}</span></a>
         <a routerLink="/login" class="pro-link">Espace pro</a>
       </nav>

@@ -39,21 +39,40 @@ import { OfferBooking, SmartLifeApiService } from '../../services/smartlife-api.
             <span class="count">{{ orders.length }}</span>
           </div>
           <div class="filter">
-            <input [(ngModel)]="query" placeholder="Rechercher un client, une prestation ou un prestataire...">
+            <input [(ngModel)]="query" placeholder="Rechercher client, t?l?phone, prestation, code...">
+            <select [(ngModel)]="statusFilter">
+              <option value="">Tous les statuts</option>
+              <option value="new">Nouveau</option>
+              <option value="confirmed">Confirm?</option>
+              <option value="refused">Refus?</option>
+              <option value="completed">Termin?</option>
+              <option value="cancelled">Annul?</option>
+            </select>
+            <button class="ghost small" type="button" (click)="exportCsv()">Exporter CSV</button>
           </div>
           <p class="empty" *ngIf="!orders.length">Aucune commande reçue.</p>
           <p class="empty" *ngIf="orders.length && !filtered.length">Aucune commande ne correspond à cette recherche.</p>
           <div class="table-wrap" *ngIf="filtered.length">
             <table>
-              <thead><tr><th>Client</th><th>Téléphone</th><th>Prestation</th><th>Prestataire</th><th>Date</th><th>Qté</th></tr></thead>
+              <thead><tr><th>Code</th><th>Client</th><th>T?l?phone</th><th>Prestation</th><th>Prestataire</th><th>Date</th><th>Qt?</th><th>Statut</th></tr></thead>
               <tbody>
                 <tr *ngFor="let o of filtered">
-                  <td><strong>{{ o.customer_name || '-' }}</strong></td>
+                  <td><strong>{{ o.tracking_code || '-' }}</strong></td>
+                  <td>{{ o.customer_name || '-' }}</td>
                   <td>{{ o.customer_phone || '-' }}</td>
                   <td>{{ o.offer_title || '-' }}</td>
                   <td>{{ o.supplier_name || '-' }} <span class="pill" *ngIf="o.supplier_category">{{ o.supplier_category }}</span></td>
                   <td>{{ o.booking_date || 'Sans date' }}</td>
                   <td>{{ o.quantity }}</td>
+                  <td>
+                    <select [ngModel]="o.status || 'new'" (ngModelChange)="setStatus(o, $event)">
+                      <option value="new">Nouveau</option>
+                      <option value="confirmed">Confirm?</option>
+                      <option value="refused">Refus?</option>
+                      <option value="completed">Termin?</option>
+                      <option value="cancelled">Annul?</option>
+                    </select>
+                  </td>
                 </tr>
               </tbody>
             </table>
@@ -81,7 +100,9 @@ import { OfferBooking, SmartLifeApiService } from '../../services/smartlife-api.
     .panel-head { display:flex; justify-content:space-between; align-items:center; margin-bottom:1rem; }
     .count { background:#e8efe5; color:#1f4d3a; border-radius:999px; padding:.2rem .6rem; font-size:.8rem; font-weight:700; }
     .filter { margin-bottom:1rem; }
-    .filter input { width:100%; max-width:460px; padding:.7rem .9rem; border:1px solid #d1d5db; border-radius:10px; font:inherit; }
+    .filter { display:flex; gap:.75rem; flex-wrap:wrap; align-items:center; }
+    .filter input, .filter select { padding:.7rem .9rem; border:1px solid #d1d5db; border-radius:10px; font:inherit; background:#fff; }
+    .filter input { width:100%; max-width:460px; }
     .ghost { border:1px solid #d1d5db; background:#fff; color:#374151; padding:.55rem .85rem; border-radius:10px; font-weight:700; cursor:pointer; white-space:nowrap; }
     .ghost.small { font-size:.8rem; }
     .table-wrap { overflow:auto; }
@@ -96,6 +117,7 @@ import { OfferBooking, SmartLifeApiService } from '../../services/smartlife-api.
 export class AdminOrdersPageComponent implements OnInit {
   orders: OfferBooking[] = [];
   query = '';
+  statusFilter = '';
   error = '';
 
   constructor(private api: SmartLifeApiService, private auth: AuthService, private router: Router) {}
@@ -104,9 +126,11 @@ export class AdminOrdersPageComponent implements OnInit {
 
   get filtered(): OfferBooking[] {
     const q = this.query.trim().toLowerCase();
-    if (!q) return this.orders;
-    return this.orders.filter(o => [o.customer_name, o.customer_phone, o.offer_title, o.supplier_name, o.booking_date]
-      .some(v => (v || '').toLowerCase().includes(q)));
+    return this.orders.filter(o => {
+      const matchQ = !q || [o.customer_name, o.customer_phone, o.offer_title, o.supplier_name, o.booking_date, o.tracking_code, o.status].some(v => (v || '').toLowerCase().includes(q));
+      const matchS = !this.statusFilter || (o.status || 'new') === this.statusFilter;
+      return matchQ && matchS;
+    });
   }
 
   load(): void {
@@ -114,6 +138,23 @@ export class AdminOrdersPageComponent implements OnInit {
     this.api.adminOrders().subscribe({
       next: (o) => this.orders = o,
       error: () => this.error = 'Impossible de charger les commandes.'
+    });
+  }
+
+  setStatus(o: OfferBooking, status: string): void {
+    this.api.adminUpdateOrderStatus(o.id, { status }).subscribe({
+      next: (updated) => { o.status = updated.status; },
+      error: () => this.error = 'Mise ? jour du statut impossible.'
+    });
+  }
+
+  exportCsv(): void {
+    this.api.adminExportOrders().subscribe({
+      next: (blob) => {
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob); a.download = 'commandes.csv'; a.click(); URL.revokeObjectURL(a.href);
+      },
+      error: () => this.error = 'Export impossible.'
     });
   }
 

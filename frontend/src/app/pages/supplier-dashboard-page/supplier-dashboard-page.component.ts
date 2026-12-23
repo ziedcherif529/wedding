@@ -42,6 +42,18 @@ interface CalendarCell {
         <p class="notice success" *ngIf="success">{{ success }}</p>
 
         <section class="panel" *ngIf="profile">
+          <h2>Mon profil prestataire</h2>
+          <div class="form">
+            <label>WhatsApp<input [(ngModel)]="profileForm.whatsapp" placeholder="+216 ..."></label>
+            <label>Villes desservies<input [(ngModel)]="profileForm.service_cities" placeholder="Tunis, Sousse..."></label>
+            <label>D?lai minimum (jours)<input type="number" min="0" [(ngModel)]="profileForm.min_notice_days"></label>
+            <label>Acompte %<input type="number" min="0" max="100" [(ngModel)]="profileForm.deposit_percent"></label>
+            <label class="wide">Politique d'annulation<textarea rows="2" [(ngModel)]="profileForm.cancellation_policy" placeholder="Ex: acompte non remboursable..."></textarea></label>
+          </div>
+          <div class="actions"><button class="ghost" type="button" (click)="saveProfile()">Enregistrer le profil</button></div>
+        </section>
+
+        <section class="panel" *ngIf="profile">
           <h2>Nouvelle offre / modifier une offre</h2>
           <p class="sub">Prix par personne, invités, photos, et options facultatives (calendrier / quantité par jour).</p>
           <div class="form">
@@ -140,17 +152,26 @@ interface CalendarCell {
           </div>
         </section>
 
-        <section class="panel">
-          <div class="panel-head"><h2>Commandes reçues</h2><span class="count">{{ orders.length }}</span><button class="ghost small" (click)="loadOrders()">Rafraîchir</button></div>
-          <p class="empty" *ngIf="!orders.length">Aucune commande reçue pour le moment.</p>
+                <section class="panel">
+          <div class="panel-head"><h2>Commandes re?ues</h2><span class="count">{{ orders.length }}</span><button class="ghost small" (click)="loadOrders()">Rafra?chir</button></div>
+          <p class="empty" *ngIf="!orders.length">Aucune commande re?ue pour le moment.</p>
           <div class="orders" *ngIf="orders.length">
             <article class="order" *ngFor="let o of orders">
               <div>
-                <h3>{{ o.offer_title || 'Offre' }}</h3>
-                <p class="muted">{{ o.supplier_name || profile?.company_name }} • {{ o.supplier_category || profile?.category }}</p>
-                <p class="muted">{{ o.booking_date || 'Sans date' }} • Quantité {{ o.quantity }} • {{ o.customer_name }} ({{ o.customer_phone }})</p>
+                <strong>{{ o.offer_title || 'Offre' }}</strong> <span class="muted">#{{ o.tracking_code }}</span>
+                <p class="muted">{{ o.booking_date || 'Sans date' }} ? Quantit? {{ o.quantity }} ? {{ o.customer_name || 'Client' }} <span *ngIf="o.customer_phone">({{ o.customer_phone }})</span></p>
+                <p class="muted" *ngIf="o.note">{{ o.note }}</p>
               </div>
-              <span class="status">Nouvelle</span>
+              <div class="order-actions">
+                <select [ngModel]="o.status || 'new'" (ngModelChange)="setOrderStatus(o,$event)">
+                  <option value="new">Nouveau</option>
+                  <option value="confirmed">Confirm?</option>
+                  <option value="refused">Refus?</option>
+                  <option value="completed">Termin?</option>
+                  <option value="cancelled">Annul?</option>
+                </select>
+                <span class="status" [attr.data-status]="o.status||'new'">{{ statusLabel(o.status) }}</span>
+              </div>
             </article>
           </div>
         </section>
@@ -225,6 +246,7 @@ export class SupplierDashboardPageComponent implements OnInit {
   loading = true; saving = false; bookingsLoading = false; error = ''; success = '';
   editingId: string | null = null;
   form: any = { title: '', description: '', price_per_person: 0, min_guests: 1, max_guests: null, is_active: true, availability_mode: 'none', daily_capacity: null };
+  profileForm: any = { whatsapp: '', service_cities: '', min_notice_days: null, deposit_percent: null, cancellation_policy: '' };
 
   selectedFiles: Record<string, File[]> = {};
   uploadingId: string | null = null;
@@ -249,10 +271,21 @@ export class SupplierDashboardPageComponent implements OnInit {
     });
   }
 
+  statusLabel(s?: string): string {
+    return ({new:'Nouveau',confirmed:'Confirm?',refused:'Refus?',completed:'Termin?',cancelled:'Annul?'} as any)[s||'new'] || s || 'Nouveau';
+  }
+
+  setOrderStatus(o: OfferBooking, status: string): void {
+    this.api.supplierUpdateBookingStatus(o.id, { status }).subscribe({
+      next: (r) => { o.status = r.status; this.success = 'Statut mis ? jour.'; },
+      error: () => this.error = 'Mise ? jour du statut impossible.'
+    });
+  }
+
   load(): void {
     this.loading = true;
     this.api.supplierMe().subscribe({
-      next: (p) => { this.profile = p; this.offers = p.offers || []; this.loading = false; if (this.calOfferId) this.loadCalendar(); },
+      next: (p) => { this.profile = p; this.offers = p.offers || []; this.profileForm = { whatsapp: p.whatsapp || '', service_cities: p.service_cities || '', min_notice_days: p.min_notice_days ?? null, deposit_percent: p.deposit_percent ?? null, cancellation_policy: p.cancellation_policy || '' }; this.loading = false; if (this.calOfferId) this.loadCalendar(); },
       error: () => { this.error = 'Impossible de charger votre profil Prestataire.'; this.loading = false; }
     });
   }
@@ -394,6 +427,14 @@ export class SupplierDashboardPageComponent implements OnInit {
   resetForm(): void {
     this.editingId = null;
     this.form = { title: '', description: '', price_per_person: 0, min_guests: 1, max_guests: null, is_active: true, availability_mode: 'none', daily_capacity: null };
+  }
+
+  saveProfile(): void {
+    if (!this.profile) return;
+    this.api.supplierUpdateMe(this.profileForm).subscribe({
+      next: (p) => { this.profile = { ...this.profile!, ...p }; this.success = 'Profil enregistr?.'; },
+      error: (e) => this.error = e?.error?.detail || 'Mise ? jour du profil impossible.'
+    });
   }
 
   logout(): void { this.auth.logout(); this.router.navigate(['/login']); }

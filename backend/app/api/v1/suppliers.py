@@ -1,4 +1,7 @@
 ﻿import base64
+import csv
+import io
+import secrets
 import uuid
 from datetime import date, timedelta
 
@@ -11,7 +14,9 @@ from app.core.security import get_current_user, hash_password
 from app.models.supplier import OfferBlockedDate, OfferBooking, OfferImage, SupplierCategory, SupplierOffer, SupplierProfile
 from app.models.user import User
 from app.models.workspace import Workspace
+from app.models.refresh_token import RefreshToken
 from app.schemas.supplier import (
+    BookingStatusUpdate,
     OfferAvailabilityDay,
     OfferBlockedDatesPayload,
     OfferBookingCreate,
@@ -19,6 +24,7 @@ from app.schemas.supplier import (
     OfferBookingView,
     OfferImageResponse,
     SupplierAccountResponse,
+    SupplierAdminUpdate,
     SupplierCategoryCreate,
     SupplierCreateRequest,
     SupplierOfferCreate,
@@ -100,6 +106,11 @@ def _offer_view(db: Session, offer: SupplierOffer) -> dict:
         'supplier_name': supplier.company_name if supplier else None,
         'supplier_category': supplier.category if supplier else None,
         'supplier_city': supplier.city if supplier else None,
+        'supplier_phone': supplier.phone if supplier else None,
+        'supplier_whatsapp': supplier.whatsapp if supplier else None,
+        'deposit_percent': supplier.deposit_percent if supplier else None,
+        'cancellation_policy': supplier.cancellation_policy if supplier else None,
+        'min_notice_days': supplier.min_notice_days if supplier else None,
         'images': [OfferImageResponse(id=img.id, url=f'/api/v1/offer-images/{img.id}').model_dump() for img in images],
         'blocked_dates': [b.blocked_date for b in blocked],
     }
@@ -181,6 +192,8 @@ def list_suppliers(category: str | None = None, db: Session = Depends(get_db)):
         result.append(SupplierPublicResponse(
             id=s.id, user_id=s.user_id, company_name=s.company_name, category=s.category,
             phone=s.phone, city=s.city, description=s.description, is_active=s.is_active,
+            whatsapp=s.whatsapp, service_cities=s.service_cities, min_notice_days=s.min_notice_days,
+            deposit_percent=s.deposit_percent, cancellation_policy=s.cancellation_policy,
             offers=[SupplierOfferResponse.model_validate(_offer_view(db, o)) for o in active_offers],
         ))
     return result
@@ -262,6 +275,11 @@ def admin_create_supplier(payload: SupplierCreateRequest, db: Session = Depends(
         city=payload.city,
         description=payload.description,
         is_active=True,
+        whatsapp=payload.whatsapp,
+        service_cities=payload.service_cities,
+        min_notice_days=payload.min_notice_days,
+        deposit_percent=payload.deposit_percent,
+        cancellation_policy=payload.cancellation_policy,
     )
     db.add(profile)
     db.commit()
@@ -287,6 +305,53 @@ def admin_list_suppliers(db: Session = Depends(get_db), _: User = Depends(requir
     return result
 
 
+@router.put('/admin/suppliers/{supplier_id}', response_model=SupplierAccountResponse)
+def admin_update_supplier(supplier_id: str, payload: SupplierAdminUpdate, db: Session = Depends(get_db), _: User = Depends(require_admin)):
+    profile = db.query(SupplierProfile).filter(SupplierProfile.id == supplier_id).first()
+    if not profile:
+        raise HTTPException(status_code=404, detail='Supplier not found')
+    user = db.query(User).filter(User.id == profile.user_id).first()
+    if not user:
+        raise HTTPException(status_code=404, detail='User not found')
+    data = payload.model_dump(exclude_unset=True)
+    if 'email' in data and data['email']:
+        email = data['email'].lower()
+        exists = db.query(User).filter(User.email == email, User.id != user.id).first()
+        if exists:
+            raise HTTPException(status_code=400, detail='Email already registered')
+        user.email = email
+    if 'full_name' in data and data['full_name'] is not None:
+        user.full_name = data['full_name']
+    if 'password' in data and data['password']:
+        user.password_hash = hash_password(data['password'])
+    for field in ['company_name', 'category', 'phone', 'city', 'description', 'is_active', 'whatsapp', 'service_cities', 'min_notice_days', 'deposit_percent', 'cancellation_policy']:
+        if field in data and data[field] is not None:
+            setattr(profile, field, data[field])
+    db.commit(); db.refresh(profile); db.refresh(user)
+    return SupplierAccountResponse(user_id=user.id, email=user.email, full_name=user.full_name, role=user.role, supplier=SupplierProfileResponse.model_validate(profile))
+
+
+@router.delete('/admin/suppliers/{supplier_id}')
+def admin_delete_supplier(supplier_id: str, db: Session = Depends(get_db), _: User = Depends(require_admin)):
+    profile = db.query(SupplierProfile).filter(SupplierProfile.id == supplier_id).first()
+    if not profile:
+        raise HTTPException(status_code=404, detail='Supplier not found')
+    user = db.query(User).filter(User.id == profile.user_id).first()
+    db.query(OfferBooking).filter(OfferBooking.supplier_id == profile.id).delete(synchronize_session=False)
+    offer_ids = [o.id for o in db.query(SupplierOffer.id).filter(SupplierOffer.supplier_id == profile.id).all()]
+    if offer_ids:
+        db.query(OfferImage).filter(OfferImage.offer_id.in_(offer_ids)).delete(synchronize_session=False)
+        db.query(OfferBlockedDate).filter(OfferBlockedDate.offer_id.in_(offer_ids)).delete(synchronize_session=False)
+        db.query(SupplierOffer).filter(SupplierOffer.id.in_(offer_ids)).delete(synchronize_session=False)
+    db.delete(profile)
+    if user:
+        db.query(RefreshToken).filter(RefreshToken.user_id == user.id).delete(synchronize_session=False)
+        db.query(Workspace).filter(Workspace.owner_id == user.id).delete(synchronize_session=False)
+        db.delete(user)
+    db.commit()
+    return {'message': 'Supplier deleted'}
+
+
 @router.get('/supplier/me', response_model=SupplierPublicResponse)
 def supplier_me(db: Session = Depends(get_db), current_user: User = Depends(require_supplier)):
     profile = get_my_profile(db, current_user)
@@ -294,6 +359,8 @@ def supplier_me(db: Session = Depends(get_db), current_user: User = Depends(requ
     return SupplierPublicResponse(
         id=profile.id, user_id=profile.user_id, company_name=profile.company_name, category=profile.category,
         phone=profile.phone, city=profile.city, description=profile.description, is_active=profile.is_active,
+        whatsapp=profile.whatsapp, service_cities=profile.service_cities, min_notice_days=profile.min_notice_days,
+        deposit_percent=profile.deposit_percent, cancellation_policy=profile.cancellation_policy,
         offers=[SupplierOfferResponse.model_validate(_offer_view(db, o)) for o in offers],
     )
 
@@ -301,7 +368,7 @@ def supplier_me(db: Session = Depends(get_db), current_user: User = Depends(requ
 @router.put('/supplier/me', response_model=SupplierProfileResponse)
 def supplier_update_me(payload: dict, db: Session = Depends(get_db), current_user: User = Depends(require_supplier)):
     profile = get_my_profile(db, current_user)
-    for field in ['company_name', 'category', 'phone', 'city', 'description']:
+    for field in ['company_name', 'category', 'phone', 'city', 'description', 'whatsapp', 'service_cities', 'min_notice_days', 'deposit_percent', 'cancellation_policy', 'is_active']:
         if field in payload and payload[field] is not None:
             setattr(profile, field, payload[field])
     db.commit()
@@ -450,8 +517,20 @@ def remove_blocked_dates(offer_id: str, payload: OfferBlockedDatesPayload, db: S
     return sorted(_blocked_dates(db, offer_id))
 
 
+BOOKING_STATUSES = {'new', 'confirmed', 'refused', 'completed', 'cancelled'}
+ACTIVE_BOOKING_STATUSES = {'new', 'confirmed', 'completed'}
+
+
+def _new_tracking_code() -> str:
+    return 'EW-' + secrets.token_hex(4).upper()
+
+
 def _booking_sum(db: Session, offer_id: str, day: date) -> int:
-    total = db.query(func.coalesce(func.sum(OfferBooking.quantity), 0)).filter(OfferBooking.offer_id == offer_id, OfferBooking.booking_date == day).scalar()
+    total = db.query(func.coalesce(func.sum(OfferBooking.quantity), 0)).filter(
+        OfferBooking.offer_id == offer_id,
+        OfferBooking.booking_date == day,
+        OfferBooking.status.in_(ACTIVE_BOOKING_STATUSES),
+    ).scalar()
     return int(total or 0)
 
 
@@ -467,10 +546,16 @@ def _booking_view(row: OfferBooking) -> dict:
         'customer_name': row.customer_name,
         'customer_phone': row.customer_phone,
         'note': row.note,
+        'status': row.status or 'new',
+        'tracking_code': row.tracking_code,
+        'supplier_note': row.supplier_note,
         'created_at': row.created_at,
+        'updated_at': row.updated_at,
         'offer_title': offer.title if offer else None,
         'supplier_name': supplier.company_name if supplier else None,
         'supplier_category': supplier.category if supplier else None,
+        'supplier_phone': supplier.phone if supplier else None,
+        'supplier_whatsapp': (supplier.whatsapp or supplier.phone) if supplier else None,
     }
 
 
@@ -478,6 +563,38 @@ def _booking_view(row: OfferBooking) -> dict:
 def admin_orders(db: Session = Depends(get_db), _: User = Depends(require_admin)):
     rows = db.query(OfferBooking).options(joinedload(OfferBooking.offer).joinedload(SupplierOffer.supplier)).order_by(OfferBooking.created_at.desc()).all()
     return [_booking_view(row) for row in rows]
+
+
+@router.get('/admin/orders/export')
+def admin_orders_export(db: Session = Depends(get_db), _: User = Depends(require_admin)):
+    rows = db.query(OfferBooking).options(joinedload(OfferBooking.offer).joinedload(SupplierOffer.supplier)).order_by(OfferBooking.created_at.desc()).all()
+    items = [_booking_view(r) for r in rows]
+    out = io.StringIO()
+    w = csv.DictWriter(out, fieldnames=['created_at','tracking_code','status','customer_name','customer_phone','supplier_name','supplier_category','offer_title','booking_date','quantity','supplier_note','note'])
+    w.writeheader()
+    for r in items:
+        w.writerow({k: r.get(k) for k in w.fieldnames})
+    return Response(content=out.getvalue(), media_type='text/csv; charset=utf-8', headers={'Content-Disposition': 'attachment; filename="orders.csv"'})
+
+
+@router.patch('/admin/orders/{booking_id}/status', response_model=OfferBookingView)
+def admin_update_order_status(booking_id: str, payload: BookingStatusUpdate, db: Session = Depends(get_db), _: User = Depends(require_admin)):
+    row = db.query(OfferBooking).options(joinedload(OfferBooking.offer).joinedload(SupplierOffer.supplier)).filter(OfferBooking.id == booking_id).first()
+    if not row:
+        raise HTTPException(status_code=404, detail='Booking not found')
+    row.status = payload.status
+    if payload.supplier_note is not None:
+        row.supplier_note = payload.supplier_note
+    db.commit(); db.refresh(row)
+    return _booking_view(row)
+
+
+@router.get('/orders/track')
+def track_order(code: str, phone: str, db: Session = Depends(get_db)):
+    row = db.query(OfferBooking).options(joinedload(OfferBooking.offer).joinedload(SupplierOffer.supplier)).filter(OfferBooking.tracking_code == code.strip().upper()).first()
+    if not row or (row.customer_phone or '').strip() != phone.strip():
+        raise HTTPException(status_code=404, detail='Commande introuvable')
+    return _booking_view(row)
 
 
 @router.get('/suppliers/offers/{offer_id}/availability', response_model=list[OfferAvailabilityDay])
@@ -505,12 +622,17 @@ def offer_availability(offer_id: str, start: date, end: date, db: Session = Depe
 
 @router.post('/suppliers/offers/{offer_id}/bookings', response_model=OfferBookingResponse, status_code=status.HTTP_201_CREATED)
 def create_offer_booking(offer_id: str, payload: OfferBookingCreate, db: Session = Depends(get_db)):
-    offer = db.query(SupplierOffer).filter(SupplierOffer.id == offer_id, SupplierOffer.is_active == True).first()  # noqa: E712
+    offer = db.query(SupplierOffer).options(joinedload(SupplierOffer.supplier)).filter(SupplierOffer.id == offer_id, SupplierOffer.is_active == True).first()  # noqa: E712
     if not offer:
         raise HTTPException(status_code=404, detail='Offer not found')
     if offer.availability_mode in ('calendar', 'stock'):
         if not payload.booking_date:
             raise HTTPException(status_code=400, detail='booking_date is required for this offer')
+        if payload.booking_date < date.today():
+            raise HTTPException(status_code=400, detail='Cette date est d?j? pass?e')
+        min_notice = offer.supplier.min_notice_days if offer.supplier else None
+        if min_notice and payload.booking_date < (date.today() + timedelta(days=int(min_notice))):
+            raise HTTPException(status_code=400, detail=f'R?servation possible au moins {min_notice} jour(s) ? l\'avance')
         if payload.booking_date in _blocked_dates(db, offer_id):
             raise HTTPException(status_code=400, detail='Cette date est indisponible')
         booked = _booking_sum(db, offer_id, payload.booking_date)
@@ -518,6 +640,18 @@ def create_offer_booking(offer_id: str, payload: OfferBookingCreate, db: Session
         if cap is not None and booked + payload.quantity > cap:
             remaining = max(cap - booked, 0)
             raise HTTPException(status_code=400, detail=f'Not enough availability for this date. Remaining: {remaining}')
+    recent = db.query(OfferBooking).filter(
+        OfferBooking.offer_id == offer.id,
+        OfferBooking.customer_phone == payload.customer_phone,
+        OfferBooking.booking_date == payload.booking_date,
+        OfferBooking.quantity == payload.quantity,
+        OfferBooking.status == 'new',
+    ).order_by(OfferBooking.created_at.desc()).first()
+    if recent:
+        return OfferBookingResponse.model_validate(recent)
+    tracking = _new_tracking_code()
+    while db.query(OfferBooking).filter(OfferBooking.tracking_code == tracking).first():
+        tracking = _new_tracking_code()
     booking = OfferBooking(
         id=str(uuid.uuid4()),
         offer_id=offer.id,
@@ -527,6 +661,8 @@ def create_offer_booking(offer_id: str, payload: OfferBookingCreate, db: Session
         customer_name=payload.customer_name,
         customer_phone=payload.customer_phone,
         note=payload.note,
+        status='new',
+        tracking_code=tracking,
     )
     db.add(booking)
     db.commit()
@@ -549,6 +685,29 @@ def supplier_all_bookings(db: Session = Depends(get_db), current_user: User = De
     profile = get_my_profile(db, current_user)
     rows = db.query(OfferBooking).options(joinedload(OfferBooking.offer).joinedload(SupplierOffer.supplier)).filter(OfferBooking.supplier_id == profile.id).order_by(OfferBooking.created_at.desc()).all()
     return [_booking_view(row) for row in rows]
+
+
+@router.patch('/supplier/bookings/{booking_id}/status', response_model=OfferBookingView)
+def supplier_update_booking_status(booking_id: str, payload: BookingStatusUpdate, db: Session = Depends(get_db), current_user: User = Depends(require_supplier)):
+    profile = get_my_profile(db, current_user)
+    row = db.query(OfferBooking).options(joinedload(OfferBooking.offer).joinedload(SupplierOffer.supplier)).filter(OfferBooking.id == booking_id, OfferBooking.supplier_id == profile.id).first()
+    if not row:
+        raise HTTPException(status_code=404, detail='Booking not found')
+    row.status = payload.status
+    if payload.supplier_note is not None:
+        row.supplier_note = payload.supplier_note
+    db.commit(); db.refresh(row)
+    return _booking_view(row)
+
+
+@router.get('/supplier/stats')
+def supplier_stats(db: Session = Depends(get_db), current_user: User = Depends(require_supplier)):
+    profile = get_my_profile(db, current_user)
+    rows = db.query(OfferBooking).filter(OfferBooking.supplier_id == profile.id).all()
+    by_status = {}
+    for r in rows:
+        by_status[r.status or 'new'] = by_status.get(r.status or 'new', 0) + 1
+    return {'total': len(rows), 'by_status': by_status, 'offers': db.query(SupplierOffer).filter(SupplierOffer.supplier_id == profile.id).count()}
 
 
 @router.delete('/supplier/bookings/{booking_id}')

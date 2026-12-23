@@ -51,8 +51,10 @@ def _ensure_offer_booking_columns():
             info = conn.execute(text('PRAGMA table_info(offer_bookings)')).mappings().all()
             if not info:
                 return
+            names = {row['name'] for row in info}
             booking_date = next((row for row in info if row['name'] == 'booking_date'), None)
-            if not booking_date or not booking_date['notnull']:
+            needs_rebuild = (not booking_date or not booking_date['notnull']) or not {'status', 'tracking_code', 'supplier_note', 'updated_at'}.issubset(names)
+            if not needs_rebuild:
                 return
             conn.execute(text('PRAGMA foreign_keys=off'))
             conn.execute(text('ALTER TABLE offer_bookings RENAME TO offer_bookings_old'))
@@ -66,32 +68,81 @@ def _ensure_offer_booking_columns():
                     customer_name VARCHAR,
                     customer_phone VARCHAR,
                     note TEXT,
+                    status VARCHAR NOT NULL DEFAULT 'new',
+                    tracking_code VARCHAR NOT NULL,
+                    supplier_note TEXT,
                     created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+                    updated_at DATETIME DEFAULT CURRENT_TIMESTAMP,
                     PRIMARY KEY (id),
                     FOREIGN KEY(offer_id) REFERENCES supplier_offers (id),
                     FOREIGN KEY(supplier_id) REFERENCES supplier_profiles (id)
                 )
             '''))
-            conn.execute(text('''
-                INSERT INTO offer_bookings (id, offer_id, supplier_id, booking_date, quantity, customer_name, customer_phone, note, created_at)
-                SELECT id, offer_id, supplier_id, booking_date, quantity, customer_name, customer_phone, note, created_at FROM offer_bookings_old
-            '''))
+            old = conn.execute(text('SELECT id, offer_id, supplier_id, booking_date, quantity, customer_name, customer_phone, note, created_at FROM offer_bookings_old')).mappings().all()
+            for row in old:
+                conn.execute(text('''
+                    INSERT INTO offer_bookings (id, offer_id, supplier_id, booking_date, quantity, customer_name, customer_phone, note, status, tracking_code, supplier_note, created_at, updated_at)
+                    VALUES (:id,:offer_id,:supplier_id,:booking_date,:quantity,:customer_name,:customer_phone,:note,'new',:tracking_code,NULL,:created_at,:created_at)
+                '''), {**dict(row), 'tracking_code': 'EW-' + str(row['id']).replace('-', '')[:8].upper()})
             conn.execute(text('DROP TABLE offer_bookings_old'))
             conn.execute(text('CREATE INDEX IF NOT EXISTS ix_offer_bookings_id ON offer_bookings (id)'))
             conn.execute(text('CREATE INDEX IF NOT EXISTS ix_offer_bookings_offer_id ON offer_bookings (offer_id)'))
             conn.execute(text('CREATE INDEX IF NOT EXISTS ix_offer_bookings_supplier_id ON offer_bookings (supplier_id)'))
             conn.execute(text('CREATE INDEX IF NOT EXISTS ix_offer_bookings_booking_date ON offer_bookings (booking_date)'))
+            conn.execute(text('CREATE INDEX IF NOT EXISTS ix_offer_bookings_status ON offer_bookings (status)'))
+            conn.execute(text('CREATE UNIQUE INDEX IF NOT EXISTS ix_offer_bookings_tracking_code ON offer_bookings (tracking_code)'))
             conn.execute(text('PRAGMA foreign_keys=on'))
     else:
+        stmts = [
+            "ALTER TABLE offer_bookings ALTER COLUMN booking_date DROP NOT NULL",
+            "ALTER TABLE offer_bookings ADD COLUMN IF NOT EXISTS status VARCHAR DEFAULT 'new'",
+            "ALTER TABLE offer_bookings ADD COLUMN IF NOT EXISTS tracking_code VARCHAR",
+            "ALTER TABLE offer_bookings ADD COLUMN IF NOT EXISTS supplier_note TEXT",
+            "ALTER TABLE offer_bookings ADD COLUMN IF NOT EXISTS updated_at TIMESTAMPTZ DEFAULT NOW()",
+        ]
         with engine.begin() as conn:
+            for stmt in stmts:
+                try:
+                    conn.execute(text(stmt))
+                except Exception:
+                    pass
             try:
-                conn.execute(text('ALTER TABLE offer_bookings ALTER COLUMN booking_date DROP NOT NULL'))
+                conn.execute(text("UPDATE offer_bookings SET status='new' WHERE status IS NULL"))
+                conn.execute(text("UPDATE offer_bookings SET tracking_code='EW-' || upper(substring(replace(id::text,'-','') from 1 for 8)) WHERE tracking_code IS NULL OR tracking_code=''"))
+                conn.execute(text("CREATE UNIQUE INDEX IF NOT EXISTS ix_offer_bookings_tracking_code ON offer_bookings (tracking_code)"))
+                conn.execute(text("CREATE INDEX IF NOT EXISTS ix_offer_bookings_status ON offer_bookings (status)"))
             except Exception:
                 pass
 
 
 try:
     _ensure_offer_booking_columns()
+except Exception:
+    pass
+
+
+def _ensure_supplier_profile_columns():
+    from sqlalchemy import text
+    cols = {
+        'whatsapp': 'VARCHAR',
+        'service_cities': 'VARCHAR',
+        'min_notice_days': 'INTEGER',
+        'deposit_percent': 'INTEGER',
+        'cancellation_policy': 'TEXT',
+    }
+    with engine.begin() as conn:
+        for name, typ in cols.items():
+            try:
+                if engine.dialect.name == 'sqlite':
+                    conn.execute(text(f'ALTER TABLE supplier_profiles ADD COLUMN {name} {typ}'))
+                else:
+                    conn.execute(text(f'ALTER TABLE supplier_profiles ADD COLUMN IF NOT EXISTS {name} {typ}'))
+            except Exception:
+                pass
+
+
+try:
+    _ensure_supplier_profile_columns()
 except Exception:
     pass
 

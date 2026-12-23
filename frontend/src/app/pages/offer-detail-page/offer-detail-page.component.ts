@@ -12,6 +12,7 @@ interface DayCell {
   date: string;
   available: boolean;
   remaining: number | null;
+  requested: number;
 }
 
 @Component({
@@ -63,10 +64,10 @@ interface DayCell {
               <button type="button" class="cal-day" *ngFor="let c of calCells"
                 [class.unavailable]="!c.available" [class.selected]="selectedDate===c.date"
                 [disabled]="!c.available" [attr.data-date]="c.date"
-                [title]="c.available ? ('Disponible' + (c.remaining != null ? ' • Restant: ' + c.remaining : '')) : 'Indisponible'"
-                (click)="selectDate(c)">{{ c.day }}</button>
+                [title]="(c.available ? ('Disponible' + (c.remaining != null ? ' · Restant: ' + c.remaining : '')) : 'Indisponible') + (c.requested ? ' · ' + c.requested + ' demande(s)' : '')"
+                (click)="selectDate(c)"><span>{{ c.day }}</span><small *ngIf="c.requested" class="req">{{ c.requested }}</small></button>
             </div>
-            <p class="hint" *ngIf="selectedDate">Date choisie : <strong>{{ selectedDate }}</strong> <span *ngIf="selectedRemaining != null">• Restant ce jour : {{ selectedRemaining }}</span></p>
+            <p class="hint" *ngIf="selectedDate">Date choisie : <strong>{{ selectedDate }}</strong> <span *ngIf="selectedRemaining != null">· Restant ce jour : {{ selectedRemaining }}</span> <span *ngIf="selectedRequested>0">· {{ selectedRequested }} autre(s) demande(s) sur cette date</span></p>
             <p class="hint" *ngIf="!selectedDate">Choisissez une date disponible pour continuer.</p>
           </div>
 
@@ -120,6 +121,8 @@ interface DayCell {
     .cal-pad { height:36px; }
     .cal-day { height:36px; border:1px solid #bbf7d0; background:#f0fdf4; color:#166534; border-radius:8px; font-weight:700; cursor:pointer; }
     .cal-day.unavailable, .cal-day:disabled { background:#ef4444; border-color:#dc2626; color:#fff; cursor:not-allowed; opacity:1; }
+    .cal-day { position:relative; display:flex; flex-direction:column; align-items:center; justify-content:center; line-height:1; }
+    .cal-day .req { position:absolute; top:2px; right:3px; font-size:.6rem; background:#1f4d3a; color:#fff; border-radius:8px; padding:0 4px; }
     .cal-day.selected { outline:2px solid #1f4d3a; }
     .hint { color:#1f4d3a; font-size:.84rem; margin:.7rem 0 0; }
     .config { display:flex; align-items:end; justify-content:space-between; gap:1rem; margin-top:1.25rem; flex-wrap:wrap; }
@@ -144,6 +147,7 @@ export class OfferDetailPageComponent implements OnInit {
   calPadding = 0;
   selectedDate: string | null = null;
   selectedRemaining: number | null = null;
+  selectedRequested = 0;
   quantity = 1;
 
   constructor(
@@ -205,7 +209,8 @@ export class OfferDetailPageComponent implements OnInit {
         for (let day = 1; day <= end.getDate(); day++) {
           const date = fmt(new Date(this.calYear, this.calMonth, day));
           const info = days.find(d => d.date === date);
-          this.calCells.push({ day, date, available: info ? info.is_available : true, remaining: info ? (info.remaining_quantity ?? null) : null });
+          const requested = info ? Number(info.requested_count || 0) : 0;
+          this.calCells.push({ day, date, available: info ? info.is_available : true, remaining: info ? (info.remaining_quantity ?? null) : null, requested });
         }
       },
       error: () => this.error = 'Impossible de charger les disponibilités.'
@@ -215,6 +220,7 @@ export class OfferDetailPageComponent implements OnInit {
   selectDate(cell: DayCell): void {
     this.selectedDate = cell.date;
     this.selectedRemaining = cell.remaining;
+    this.selectedRequested = cell.requested || 0;
     this.offer!.blocked_dates = this.offer!.blocked_dates || [];
     this.clampQuantity();
   }

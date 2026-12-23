@@ -607,6 +607,14 @@ def offer_availability(offer_id: str, start: date, end: date, db: Session = Depe
     if (end - start).days > 62:
         raise HTTPException(status_code=400, detail='Date range too large')
     blocked = _blocked_dates(db, offer_id)
+    request_rows = db.query(OfferBooking.booking_date, func.count(OfferBooking.id)).filter(
+        OfferBooking.offer_id == offer_id,
+        OfferBooking.booking_date.is_not(None),
+        OfferBooking.booking_date >= start,
+        OfferBooking.booking_date <= end,
+        OfferBooking.status.in_(ACTIVE_BOOKING_STATUSES),
+    ).group_by(OfferBooking.booking_date).all()
+    request_counts = {d: int(c or 0) for d, c in request_rows}
     days = []
     cur = start
     while cur <= end:
@@ -615,7 +623,7 @@ def offer_availability(offer_id: str, start: date, end: date, db: Session = Depe
         cap = offer.daily_capacity
         remaining = 0 if is_blocked else (None if cap is None else max(cap - booked, 0))
         available = not is_blocked and (offer.availability_mode == 'none' or (remaining is None or remaining > 0))
-        days.append(OfferAvailabilityDay(date=cur, booked_quantity=booked, remaining_quantity=remaining, is_available=available))
+        days.append(OfferAvailabilityDay(date=cur, booked_quantity=booked, remaining_quantity=remaining, is_available=available, requested_count=request_counts.get(cur, 0)))
         cur += timedelta(days=1)
     return days
 

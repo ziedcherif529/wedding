@@ -151,7 +151,8 @@ export class OrderPageComponent implements OnInit {
       const days = await firstValueFrom(this.api.getOfferAvailability(item.offerId, item.bookingDate, item.bookingDate));
       const d = days?.[0];
       if (!d) return;
-      this.availability[item.key] = !d.is_available ? 'Date indisponible, choisissez une autre date.' : (d.remaining_quantity == null ? 'Date disponible.' : `Restant ce jour: ${d.remaining_quantity}`);
+      const demandes = d.requested_count && d.requested_count > 0 ? ` · ${d.requested_count} autre(s) demande(s) sur cette date` : '';
+      this.availability[item.key] = !d.is_available ? 'Date indisponible, choisissez une autre date.' : ((d.remaining_quantity == null ? 'Date disponible.' : `Restant ce jour: ${d.remaining_quantity}`) + demandes);
     } catch {
       this.availability[item.key] = '';
     }

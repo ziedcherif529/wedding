@@ -157,6 +157,7 @@ class OfferAvailabilityDay(BaseModel):
     booked_quantity: int
     remaining_quantity: int | None = None
     is_available: bool = True
+    requested_count: int = 0
 
 
 class OfferBlockedDatesPayload(BaseModel):

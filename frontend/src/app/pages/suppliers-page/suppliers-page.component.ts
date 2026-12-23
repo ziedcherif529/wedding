@@ -49,23 +49,55 @@ import { RecommendationResponse, SmartLifeApiService, SupplierOffer, SupplierPub
         </div>
         <p class="notice error" *ngIf="recoError">{{ recoError }}</p>
         <div *ngIf="reco" class="reco-result">
-          <p class="reco-summary"><strong>{{ reco.total_matches }}</strong> offre(s) compatibles pour <strong>{{ reco.guests }}</strong> invités avec <strong>{{ reco.budget | number:'1.0-2' }} TND</strong>.</p>
+          <p class="reco-summary"><strong>{{ reco.total_matches }}</strong> offre(s) compatibles pour <strong>{{ reco.guests }}</strong> invit?s avec <strong>{{ reco.budget | number:'1.0-2' }} TND</strong>.</p>
+
+          <div class="packs" *ngIf="reco.packs?.length">
+            <div class="packs-head">
+              <div>
+                <p class="eyebrow">Compositions pr?tes</p>
+                <h3>Packs recommand?s (du plus malin au plus complet)</h3>
+                <p class="muted">Chaque pack combine plusieurs cat?gories et prestataires, sans d?passer votre budget.</p>
+              </div>
+            </div>
+            <div class="pack-grid">
+              <article class="pack-card" *ngFor="let p of reco.packs; let i = index" [class.featured]="i===1">
+                <div class="pack-top">
+                  <span class="pack-badge">{{ i===0 ? 'Le moins cher' : i===1 ? 'Meilleur ?quilibre' : 'Le plus complet' }}</span>
+                  <h4>{{ p.name }}</h4>
+                  <p class="pack-total">{{ p.total | number:'1.0-2' }} TND</p>
+                  <p class="small">Reste {{ p.remaining_budget | number:'1.0-2' }} TND ? {{ p.categories_count }} cat?gorie(s)</p>
+                </div>
+                <p class="desc">{{ p.description }}</p>
+                <ul class="pack-items">
+                  <li *ngFor="let it of p.items">
+                    <span class="pack-cat">{{ it.category }}</span>
+                    <div class="pack-item-main">
+                      <strong>{{ it.offer_title }}</strong>
+                      <small>{{ it.company_name }}<span *ngIf="it.city"> ? {{ it.city }}</span></small>
+                    </div>
+                    <span class="pack-price">{{ it.estimated_total | number:'1.0-2' }} TND</span>
+                  </li>
+                </ul>
+                <button type="button" class="primary full" (click)="addPack(p.items)">Ajouter tout le pack</button>
+              </article>
+            </div>
+          </div>
+
           <div class="reco-group" *ngFor="let cat of recoCategories()">
             <h3>{{ cat }}</h3>
             <div class="offers">
               <article class="offer" *ngFor="let m of reco!.by_category[cat]">
                 <div class="offer-top"><span class="pill">{{ m.category }}</span><strong>{{ m.estimated_total | number:'1.0-2' }} TND</strong></div>
                 <h4>{{ m.offer_title }}</h4>
-                <p class="muted">{{ m.company_name }} <span *ngIf="m.city">· {{ m.city }}</span></p>
-                <p class="small">{{ m.price_per_person | number:'1.0-2' }} TND / personne · reste {{ m.remaining_budget | number:'1.0-2' }} TND</p>
+                <p class="muted">{{ m.company_name }} <span *ngIf="m.city">? {{ m.city }}</span></p>
+                <p class="small">{{ m.price_per_person | number:'1.0-2' }} TND / personne ? reste {{ m.remaining_budget | number:'1.0-2' }} TND</p>
                 <p class="desc" *ngIf="m.offer_description">{{ m.offer_description }}</p>
-                <button type="button" class="add" (click)="addRecommendation(m)">Ajouter à ma commande</button>
+                <button type="button" class="add" (click)="addRecommendation(m)">Ajouter ? ma commande</button>
               </article>
             </div>
           </div>
-          <p class="empty" *ngIf="reco.total_matches === 0">Aucune offre ne correspond à ce budget pour ce nombre d'invités.</p>
-        </div>
-      </section>
+          <p class="empty" *ngIf="reco.total_matches === 0">Aucune offre ne correspond ? ce budget pour ce nombre d'invit?s. Essayez d'augmenter le budget ou de r?duire le nombre d'invit?s.</p>
+        </div>      </section>
 
       <section class="panel">
         <div class="panel-head row">
@@ -93,7 +125,7 @@ import { RecommendationResponse, SmartLifeApiService, SupplierOffer, SupplierPub
               <div class="offer mini" *ngFor="let o of s.offers">
                 <img class="offer-photo" *ngIf="o.images?.length" [src]="imageSrc(o.images![0].url)" [alt]="o.title" />
                 <div class="offer-top"><strong><a [routerLink]="['/offers', o.id]">{{ o.title }}</a></strong><span class="price">{{ o.price_per_person | number:'1.0-2' }} TND / pers.</span></div>
-                <p class="small">Min {{ o.min_guests }} invités<span *ngIf="o.max_guests"> · Max {{ o.max_guests }}</span><span *ngIf="o.availability_mode && o.availability_mode!=='none'"> • Calendrier</span></p>
+                <p class="small">Min {{ o.min_guests }} invités<span *ngIf="o.max_guests"> · Max {{ o.max_guests }}</span><span *ngIf="o.availability_mode && o.availability_mode!=='none'"> • Calendrier / date</span></p>
                 <p class="desc" *ngIf="o.description">{{ o.description }}</p>
                 <div class="offer-actions">
                   <a class="detail" [routerLink]="['/offers', o.id]">Voir l'offre &amp; choisir une date</a>
@@ -157,6 +189,21 @@ import { RecommendationResponse, SmartLifeApiService, SupplierOffer, SupplierPub
     .muted { color:#64748b; margin:.2rem 0; font-size:.88rem; } .small { color:#475569; font-size:.82rem; margin:.25rem 0; }
     .desc { color:#4b5563; font-size:.88rem; margin:.45rem 0 0; white-space:pre-line; }
     .price { color:#1f4d3a; font-weight:700; font-size:.85rem; white-space:nowrap; }
+    .packs { margin:1rem 0 1.5rem; padding:1rem; border:1px solid #e7e0d6; border-radius:18px; background:#faf8f3; }
+    .packs-head h3 { margin:.2rem 0 .35rem; font-size:1.2rem; }
+    .pack-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:1rem; margin-top:1rem; }
+    .pack-card { background:#fff; border:1px solid #e7e0d6; border-radius:18px; padding:1rem; display:flex; flex-direction:column; gap:.75rem; box-shadow:0 8px 24px rgba(28,25,23,.04); }
+    .pack-card.featured { border-color:#b7c7ad; box-shadow:0 10px 28px rgba(31,77,58,.10); }
+    .pack-badge { display:inline-block; font-size:.72rem; font-weight:800; color:#7c5608; background:#fdf4dc; border:1px solid #ecd89a; border-radius:999px; padding:.25rem .6rem; margin-bottom:.5rem; }
+    .pack-card h4 { margin:0; font-size:1.05rem; }
+    .pack-total { margin:.3rem 0 0; font-size:1.5rem; font-weight:800; color:#1f4d3a; }
+    .pack-items { list-style:none; padding:0; margin:0; display:grid; gap:.55rem; }
+    .pack-items li { display:grid; grid-template-columns:auto 1fr auto; gap:.6rem; align-items:start; padding-top:.55rem; border-top:1px dashed #ece7dd; }
+    .pack-cat { font-size:.68rem; font-weight:800; color:#1f4d3a; background:#eef4ea; padding:.2rem .45rem; border-radius:999px; white-space:nowrap; }
+    .pack-item-main strong { display:block; font-size:.86rem; color:#1c1917; }
+    .pack-item-main small { color:#78716c; font-size:.75rem; }
+    .pack-price { font-weight:700; font-size:.8rem; color:#44403c; white-space:nowrap; }
+    .primary.full { width:100%; margin-top:auto; }
     .supplier-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:1rem; }
     .supplier-card { border:1px solid #e7e0d6; border-radius:18px; padding:1.1rem; background:#fff; }
     .notice { color:#475569; } .error { color:#b91c1c; } .empty { color:#64748b; padding:.75rem 0; }
@@ -249,6 +296,16 @@ export class SuppliersPageComponent implements OnInit {
   imageSrc(url: string): string { return environment.apiUrl + url.replace(/^\/api\/v1/, ''); }
 
   addRecommendation(item: SupplierRecommendation): void {
+    this.addRecoItem(item);
+    this.cartMessage = 'Ajout? ? votre commande.';
+  }
+
+  addPack(items: SupplierRecommendation[]): void {
+    items.forEach(i => this.addRecoItem(i));
+    this.cartMessage = `Pack ajout? (${items.length} services) ? votre commande.`;
+  }
+
+  private addRecoItem(item: SupplierRecommendation): void {
     const found = this.allSuppliers.flatMap(s => s.offers.map(o => ({ s, o }))).find(x => x.o.id === item.offer_id);
     this.cart.add({
       offerId: item.offer_id,

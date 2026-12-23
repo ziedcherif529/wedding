@@ -243,12 +243,93 @@ def recommend_suppliers(payload: dict, db: Session = Depends(get_db)):
     by_category: dict[str, list] = {}
     for r in recommendations:
         by_category.setdefault(r['category'], []).append(r)
+
+    # Build coherent packs from different categories/providers (cheapest -> premium).
+    categories = list(by_category.keys())
+    cheapest_by_cat = [by_category[c][0] for c in categories if by_category.get(c)]
+    cheapest_by_cat.sort(key=lambda x: x['estimated_total'])
+
+    def make_pack(name: str, desc: str, items: list[dict]):
+        total = round(sum(i['estimated_total'] for i in items), 3)
+        return {
+            'name': name,
+            'description': desc,
+            'total': total,
+            'remaining_budget': round(budget - total, 3),
+            'categories_count': len({i['category'] for i in items}),
+            'items': items,
+        }
+
+    packs = []
+    if cheapest_by_cat:
+        essentials = []
+        running = 0.0
+        for item in cheapest_by_cat:
+            if running + item['estimated_total'] <= budget:
+                essentials.append(item)
+                running += item['estimated_total']
+        if essentials:
+            packs.append(make_pack(
+                'Pack Essentiel',
+                'Le plus malin: les services indispensables au meilleur prix.',
+                essentials,
+            ))
+
+        balanced = []
+        running = 0.0
+        for cat in categories:
+            options = by_category[cat]
+            pick = options[min(len(options) - 1, len(options) // 2)]
+            if running + pick['estimated_total'] <= budget:
+                balanced.append(pick)
+                running += pick['estimated_total']
+        # fill remaining budget with cheapest missing categories
+        used = {i['offer_id'] for i in balanced}
+        for item in cheapest_by_cat:
+            if item['offer_id'] in used:
+                continue
+            if running + item['estimated_total'] <= budget:
+                balanced.append(item)
+                running += item['estimated_total']
+                used.add(item['offer_id'])
+        if balanced and (not packs or {i['offer_id'] for i in balanced} != {i['offer_id'] for i in packs[0]['items']}):
+            packs.append(make_pack(
+                'Pack ?quilibr?',
+                'Le meilleur rapport qualit?/prix: un choix coh?rent dans plusieurs cat?gories.',
+                balanced,
+            ))
+
+        premium = []
+        running = 0.0
+        for cat in categories:
+            options = by_category[cat]
+            # pick most expensive option that still fits in remaining budget, prefer diversity
+            pick = None
+            for candidate in reversed(options):
+                if running + candidate['estimated_total'] <= budget:
+                    pick = candidate
+                    break
+            if pick:
+                premium.append(pick)
+                running += pick['estimated_total']
+        if premium and all({i['offer_id'] for i in premium} != {i['offer_id'] for i in p['items']} for p in packs):
+            packs.append(make_pack(
+                'Pack Premium',
+                'Le maximum possible avec votre budget, en gardant une s?lection coh?rente.',
+                premium,
+            ))
+
+        # Ensure at least one pack exists
+        if not packs and cheapest_by_cat:
+            packs.append(make_pack('Pack Essentiel', 'S?lection adapt?e ? votre budget.', [cheapest_by_cat[0]]))
+
     return {
         'budget': budget,
         'guests': guests,
         'total_matches': len(recommendations),
         'by_category': by_category,
         'matches': recommendations,
+        'packs': packs,
     }
 
 

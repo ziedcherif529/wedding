@@ -12,7 +12,11 @@ from app.schemas.invitation import InvitationConfig, InvitationResponse, Invitat
 
 router = APIRouter()
 
-THEMES = {'classic', 'botanical', 'gold', 'blush', 'midnight'}
+THEMES = {'classic', 'botanical', 'gold', 'blush', 'midnight', 'minimal', 'rustic', 'royal', 'modern', 'floral'}
+MODELS = THEMES
+FONTS = {'serif', 'script', 'sans', 'classic'}
+FRAMES = {'double', 'simple', 'ornate', 'none'}
+ORNAMENTS = {'flourish', 'stars', 'leaf', 'minimal'}
 
 DEFAULT_PROGRAM = [
     {'time': '17:00', 'label': 'Accueil & cocktail'},
@@ -35,6 +39,10 @@ def default_invitation_config(booking: OfferBooking, offer: SupplierOffer | None
         'dress_code': 'Tenue de soirée',
         'message': 'Nous avons le plaisir de vous inviter à célébrer notre union. Votre présence sera notre plus beau cadeau.',
         'theme': 'classic',
+        'model': 'classic',
+        'font': 'serif',
+        'frame': 'double',
+        'ornament': 'flourish',
         'accent': '',
         'photo_data': '',
         'rsvp_contact': booking.customer_phone or '',
@@ -114,6 +122,14 @@ def _validate_config(cfg: InvitationConfig) -> dict:
     data = cfg.model_dump()
     if data['theme'] not in THEMES:
         data['theme'] = 'classic'
+    if data['model'] not in MODELS:
+        data['model'] = data['theme'] if data['theme'] in MODELS else 'classic'
+    if data['font'] not in FONTS:
+        data['font'] = 'serif'
+    if data['frame'] not in FRAMES:
+        data['frame'] = 'double'
+    if data['ornament'] not in ORNAMENTS:
+        data['ornament'] = 'flourish'
     if data['photo_data'] and not data['photo_data'].startswith('data:image/'):
         data['photo_data'] = ''
     if len(data['photo_data']) > 4_000_000:

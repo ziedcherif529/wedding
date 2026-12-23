@@ -1,7 +1,7 @@
 ﻿import { CommonModule } from '@angular/common';
 import { Component, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { RouterLink } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 import { PublicNavComponent } from '../../components/public-nav/public-nav.component';
 import { CartService } from '../../services/cart.service';
@@ -59,6 +59,14 @@ import { OfferBooking, SmartLifeApiService } from '../../services/smartlife-api.
             <p class="note">Prix indicatif. Les réservations avec date/quantité sont vérifiées à l'envoi.</p>
           </div>
           <strong>{{ cart.total() | number:'1.0-2' }} TND</strong>
+        </div>
+
+        <div class="gift-intro">
+          <span class="gift-badge">Cadeau e-wed</span>
+          <div>
+            <strong>Une e-invitation personnalisée offerte avec chaque commande</strong>
+            <p>Dès la confirmation, vous accéderez directement à votre studio d'invitation : noms, date, lieu, thème, photo, programme et lien à partager avec vos invités.</p>
+          </div>
         </div>
 
         <p class="notice error" *ngIf="error">{{ error }}</p>
@@ -130,6 +138,10 @@ import { OfferBooking, SmartLifeApiService } from '../../services/smartlife-api.
     .track-item a { color:#1f4d3a; font-weight:700; }
     .gift-banner { margin-top:1rem; padding:1rem 1.2rem; border:1px solid #e7d8b5; background:linear-gradient(120deg,#fdf8ec,#f5f9f2); border-radius:14px; font-size:.9rem; display:grid; gap:.5rem; }
     .gift-link { display:inline-block; color:#1f4d3a; font-weight:750; text-decoration:underline; }
+    .gift-intro { margin-top:1.25rem; padding:1rem 1.2rem; border:1px solid #e6cf94; background:linear-gradient(120deg,#fdf6e4,#f7fbf5); border-radius:14px; display:flex; gap:1rem; align-items:center; }
+    .gift-badge { flex:none; background:#7c5608; color:#fff; padding:.4rem .7rem; border-radius:999px; font-size:.74rem; font-weight:800; letter-spacing:.04em; }
+    .gift-intro strong { display:block; color:#1c1917; font-size:.94rem; }
+    .gift-intro p { margin:.25rem 0 0; color:#57534e; font-size:.83rem; line-height:1.5; }
     .empty-state { text-align:center; padding:3rem 1.5rem; }
     .empty-state h2 { font-size:1.4rem; }
     .empty-state p { color:#64748b; }
@@ -145,7 +157,7 @@ export class OrderPageComponent implements OnInit {
   availability: Record<string, string> = {};
   created: OfferBooking[] = [];
 
-  constructor(public cart: CartService, private api: SmartLifeApiService) {}
+  constructor(public cart: CartService, private api: SmartLifeApiService, private router: Router) {}
 
   ngOnInit(): void {
     this.cart.items().filter(i => i.bookingDate).forEach(i => this.onDateChange(i));
@@ -195,8 +207,13 @@ export class OrderPageComponent implements OnInit {
     }
     this.sending = false;
     if (ok) {
-      this.submitted = `${ok} commande(s) envoyee(s). Conservez le code de suivi.`;
       this.cart.clear();
+      if (this.created.length === 1 && !errors.length) {
+        const b = this.created[0];
+        this.router.navigate(['/invitation', b.tracking_code], { queryParams: { phone, gift: '1' } });
+        return;
+      }
+      this.submitted = `${ok} commande(s) envoyée(s). Conservez le code de suivi.`;
     }
     if (errors.length) this.error = errors.join(' | ');
   }

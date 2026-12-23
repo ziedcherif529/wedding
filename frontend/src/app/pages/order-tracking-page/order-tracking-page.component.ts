@@ -1,7 +1,7 @@
 import { CommonModule } from '@angular/common';
 import { Component, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { ActivatedRoute, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { PublicNavComponent } from '../../components/public-nav/public-nav.component';
 import { OfferBooking, SmartLifeApiService } from '../../services/smartlife-api.service';
 
@@ -13,9 +13,10 @@ import { OfferBooking, SmartLifeApiService } from '../../services/smartlife-api.
     <app-public-nav></app-public-nav>
     <main class="page">
       <section class="hero">
-        <p class="eyebrow">Suivi</p>
-        <h1>Suivre ma commande</h1>
-        <p class="sub">Entrez votre code de suivi et le numéro de téléphone utilisé lors de la commande.</p>
+        <p class="eyebrow">{{ giftMode ? 'Cadeau e-wed' : 'Suivi' }}</p>
+        <h1>{{ giftMode ? 'Mon invitation cadeau' : 'Suivre ma commande' }}</h1>
+        <p class="sub" *ngIf="giftMode">Chaque commande inclut une e-invitation personnalisée offerte. Entrez votre code de suivi et votre téléphone pour la créer et la partager.</p>
+        <p class="sub" *ngIf="!giftMode">Entrez votre code de suivi et le numéro de téléphone utilisé lors de la commande.</p>
       </section>
       <section class="panel">
         <div class="form">
@@ -25,7 +26,7 @@ import { OfferBooking, SmartLifeApiService } from '../../services/smartlife-api.
         </div>
         <p class="error" *ngIf="error">{{ error }}</p>
         <div class="history" *ngIf="history.length">
-          <p class="muted">Mes codes r?cents:</p>
+          <p class="muted">Mes codes récents:</p>
           <button type="button" class="chip" *ngFor="let h of history" (click)="code=h.code; phone=h.phone; track()">{{ h.code }}</button>
         </div>
         <div class="result" *ngIf="booking">
@@ -79,10 +80,12 @@ export class OrderTrackingPageComponent implements OnInit {
   loading = false;
   error = '';
   history: {code:string; phone:string}[] = [];
+  giftMode = false;
 
-  constructor(private api: SmartLifeApiService, private route: ActivatedRoute) {}
+  constructor(private api: SmartLifeApiService, private route: ActivatedRoute, private router: Router) {}
 
   ngOnInit(): void {
+    this.giftMode = this.route.snapshot.queryParamMap.get('gift') === '1';
     this.history = this.readHistory();
     this.code = this.route.snapshot.queryParamMap.get('code') || this.history[0]?.code || '';
     this.phone = this.route.snapshot.queryParamMap.get('phone') || this.history[0]?.phone || '';
@@ -106,7 +109,14 @@ export class OrderTrackingPageComponent implements OnInit {
     if (!this.code.trim() || !this.phone.trim()) { this.error = 'Code et téléphone requis.'; return; }
     this.loading = true; this.error = ''; this.booking = null;
     this.api.trackOrder(this.code.trim(), this.phone.trim()).subscribe({
-      next: (b) => { this.booking = b; this.loading = false; this.saveHistory(this.code.trim(), this.phone.trim()); },
+      next: (b) => {
+        this.booking = b;
+        this.loading = false;
+        this.saveHistory(this.code.trim(), this.phone.trim());
+        if (this.route.snapshot.queryParamMap.get('gift') === '1') {
+          this.router.navigate(['/invitation', b.tracking_code], { queryParams: { phone: this.phone.trim(), gift: '1' } });
+        }
+      },
       error: (e) => { this.loading = false; this.error = e?.error?.detail || 'Commande introuvable.'; }
     });
   }

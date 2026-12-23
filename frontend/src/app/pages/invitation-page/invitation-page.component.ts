@@ -39,6 +39,14 @@ const DEFAULT_CONFIG: InvitationConfig = {
     <main class="wrap" [attr.data-theme]="config.theme" [style.--accent]="effectiveAccent">
       <div class="ambient" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
 
+      <div class="gift-banner" *ngIf="giftBanner && owner && !guestView">
+        <div class="gift-emoji">✦</div>
+        <div>
+          <strong>Votre cadeau e-wed est prêt : une e-invitation personnalisée offerte avec votre commande !</strong>
+          <p>Personnalisez-la ci-dessous (1), cliquez <b>Enregistrer</b> (2), puis <b>Copier le lien</b> pour la partager avec vos invités (3).</p>
+        </div>
+      </div>
+
       <div class="owner-bar" *ngIf="owner && !guestView">
         <div>
           <p class="eyebrow">Cadeau inclus avec votre commande · {{ code }}</p>
@@ -221,6 +229,10 @@ const DEFAULT_CONFIG: InvitationConfig = {
     .ambient i { position:absolute; width:260px; height:260px; border-radius:50%; border:1px solid var(--line); opacity:.45; pointer-events:none; }
     .ambient i:nth-child(1){ top:-90px; right:-60px; } .ambient i:nth-child(2){ bottom:-120px; left:-60px; width:340px; height:340px; }
     .ambient i:nth-child(3){ top:45%; left:3%; width:120px; height:120px; } .ambient i:nth-child(4){ top:20%; right:8%; width:90px; height:90px; }
+    .gift-banner { position:relative; z-index:1; max-width:1400px; margin:0 auto 1.2rem; padding:1rem 1.3rem; border:1px solid #e6cf94; border-radius:18px; background:linear-gradient(120deg,#fdf4dc,#f6fbf4); display:flex; align-items:center; gap:1rem; box-shadow:0 12px 30px rgba(124,86,8,.08); }
+    .gift-emoji { flex:none; width:44px; height:44px; border-radius:14px; background:#7c5608; color:#fff; display:grid; place-items:center; font-size:1.5rem; }
+    .gift-banner strong { display:block; color:#3b2a06; font-size:1.02rem; }
+    .gift-banner p { margin:.3rem 0 0; color:#57534e; font-size:.88rem; }
     .owner-bar { position:relative; z-index:1; max-width:1400px; margin:0 auto 1.5rem; display:flex; justify-content:space-between; align-items:end; gap:1.5rem; flex-wrap:wrap; }
     .eyebrow { color:var(--accent); text-transform:uppercase; font-size:.72rem; letter-spacing:.14em; font-weight:800; margin:0 0 .4rem; }
     h1 { margin:0 0 .4rem; font-family:Georgia,'Times New Roman',serif; font-size:clamp(1.6rem,3vw,2.4rem); }
@@ -317,6 +329,7 @@ export class InvitationPageComponent implements OnInit {
   code = '';
   phone = '';
   owner = false;
+  giftBanner = false;
   guestView = false;
   loading = true;
   saving = false;
@@ -345,6 +358,7 @@ export class InvitationPageComponent implements OnInit {
   ngOnInit(): void {
     this.code = (this.route.snapshot.paramMap.get('code') || '').toUpperCase();
     this.phone = this.route.snapshot.queryParamMap.get('phone') || this.findPhoneInHistory(this.code);
+    this.giftBanner = this.route.snapshot.queryParamMap.get('gift') === '1';
     this.owner = !!this.phone;
     this.accentPicker = this.themeDefaultAccent();
     if (!this.code) { this.error = 'Invitation introuvable.'; this.loading = false; return; }

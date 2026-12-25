@@ -294,8 +294,8 @@ def recommend_suppliers(payload: dict, db: Session = Depends(get_db)):
                 used.add(item['offer_id'])
         if balanced and (not packs or {i['offer_id'] for i in balanced} != {i['offer_id'] for i in packs[0]['items']}):
             packs.append(make_pack(
-                'Pack ?quilibr?',
-                'Le meilleur rapport qualit?/prix: un choix coh?rent dans plusieurs cat?gories.',
+                'Pack Equilibre',
+                'Le meilleur rapport qualite/prix: un choix coherent dans plusieurs categories.',
                 balanced,
             ))
 
@@ -315,13 +315,13 @@ def recommend_suppliers(payload: dict, db: Session = Depends(get_db)):
         if premium and all({i['offer_id'] for i in premium} != {i['offer_id'] for i in p['items']} for p in packs):
             packs.append(make_pack(
                 'Pack Premium',
-                'Le maximum possible avec votre budget, en gardant une s?lection coh?rente.',
+                'Le maximum possible avec votre budget, en gardant une selection coherente.',
                 premium,
             ))
 
         # Ensure at least one pack exists
         if not packs and cheapest_by_cat:
-            packs.append(make_pack('Pack Essentiel', 'S?lection adapt?e ? votre budget.', [cheapest_by_cat[0]]))
+            packs.append(make_pack('Pack Essentiel', 'Selection adaptee a votre budget.', [cheapest_by_cat[0]]))
 
     return {
         'budget': budget,

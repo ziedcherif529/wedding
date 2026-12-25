@@ -22,59 +22,59 @@ interface ThemeToken {
 }
 
 const THEME_LIST: ThemeToken[] = [
- { id: 'disney', label: 'Conte de fées', tagline: 'Magie & étoiles', color: '#1d3b8b', accent2: '#d4af37', paper: '#f7f9ff', ink: '#15224a', muted: '#5a6691', line: '#d7def5', wash: '#e8eeff', motif: '✦', eyebrow: 'Il était une fois…' },
- { id: 'romantic', label: 'Romantique', tagline: 'Roses & bougies', color: '#9b2c4e', accent2: '#d98aa0', paper: '#fff7f8', ink: '#3b1c27', muted: '#8b6070', line: '#f1d6de', wash: '#fde9ee', motif: '♥', eyebrow: 'Notre histoire d’amour' },
- { id: 'traditional', label: 'Traditionnel', tagline: 'Zellige & héritage', color: '#9c4a2f', accent2: '#c9a227', paper: '#fcf7ec', ink: '#3b2418', muted: '#7c604c', line: '#e4d3b5', wash: '#f4e7cf', motif: '❖', eyebrow: 'Mariage traditionnel' },
- { id: 'turkish', label: 'Ottoman / Turc', tagline: 'Iznik & tulipes', color: '#0f5c5c', accent2: '#c9a227', paper: '#f7fbfa', ink: '#123333', muted: '#5b7c78', line: '#c8ded9', wash: '#e4f1ee', motif: '❀', eyebrow: 'Nikah & célébration' },
- { id: 'arabic', label: 'Arabe / Orient', tagline: 'Arabesques & lanternes', color: '#0f5c43', accent2: '#c9a227', paper: '#fdfaf2', ink: '#1c3329', muted: '#5f7566', line: '#dce6d4', wash: '#eef4e7', motif: '☾', eyebrow: 'فرح · Frah' },
- { id: 'floral', label: 'Floral', tagline: 'Jardin & pétales', color: '#5c7f63', accent2: '#c47d8e', paper: '#fffaf7', ink: '#2f3d31', muted: '#7a8779', line: '#e1e8db', wash: '#f3f7ef', motif: '❀', eyebrow: 'Jardin des amoureux' },
- { id: 'classic', label: 'Classique', tagline: 'Élégance intemporelle', color: '#1f4d3a', accent2: '#b8860b', paper: '#fffdf8', ink: '#1c1917', muted: '#6b6258', line: '#e8dfd0', wash: '#f6f1e6', motif: '✦', eyebrow: 'Invitation' },
- { id: 'gold', label: 'Art Déco doré', tagline: 'Or & géométrie', color: '#b8860b', accent2: '#8a6508', paper: '#fffdf6', ink: '#2b2210', muted: '#7a6537', line: '#ead9ac', wash: '#fbf4df', motif: '✧', eyebrow: 'Invitation' },
- { id: 'midnight', label: 'Nuit étoilée', tagline: 'Bleu nuit & or', color: '#c9a227', accent2: '#7c9cd6', paper: '#1f293b', ink: '#f5efe2', muted: '#c3bda9', line: '#3b475c', wash: '#1b2434', motif: '✦', eyebrow: 'Sous les étoiles', dark: true },
- { id: 'royal', label: 'Royal', tagline: 'Bordeaux & couronne', color: '#d4af37', accent2: '#8b1e3f', paper: '#2b0c16', ink: '#f7ecd2', muted: '#dfc9a6', line: '#6b3a49', wash: '#3c1220', motif: '♛', eyebrow: 'Célébration royale', dark: true },
- { id: 'minimal', label: 'Minimaliste', tagline: 'Lignes pures', color: '#334155', accent2: '#94a3b8', paper: '#ffffff', ink: '#111827', muted: '#6b7280', line: '#e5e7eb', wash: '#f1f3f5', motif: '—', eyebrow: 'Invitation' },
- { id: 'rustic', label: 'Bohème rustique', tagline: 'Lin & nature', color: '#a9743a', accent2: '#6b8c6e', paper: '#fcf6ec', ink: '#3d2c1e', muted: '#7a6350', line: '#dcc8ad', wash: '#f4eadb', motif: '❧', eyebrow: 'Invitation' },
- { id: 'modern', label: 'Moderne', tagline: 'Grandes lignes', color: '#2563eb', accent2: '#0ea5e9', paper: '#ffffff', ink: '#101828', muted: '#667085', line: '#d0d5dd', wash: '#eceff4', motif: '◆', eyebrow: 'Invitation' },
- { id: 'botanical', label: 'Botanique', tagline: 'Feuilles & vert doux', color: '#3f6f4f', accent2: '#8ba888', paper: '#fcfff9', ink: '#1b3326', muted: '#607b65', line: '#d5e4d2', wash: '#eef5ee', motif: '❧', eyebrow: 'Invitation' },
- { id: 'blush', label: 'Rose poudré', tagline: 'Douceur romantique', color: '#b76e79', accent2: '#d9a3ad', paper: '#fffafc', ink: '#3b2028', muted: '#8b6770', line: '#f0d7dd', wash: '#fdf0f1', motif: '❀', eyebrow: 'Invitation' },
-];
+  { id: 'disney', label: 'Conte de fees', tagline: 'Magie et etoiles', color: '#1d3b8b', accent2: '#d4af37', paper: '#f7f9ff', ink: '#15224a', muted: '#5a6691', line: '#d7def5', wash: '#e8eeff', motif: '*', eyebrow: 'Il etait une fois...' },
+  { id: 'romantic', label: 'Romantique', tagline: 'Roses et bougies', color: '#9b2c4e', accent2: '#d98aa0', paper: '#fff7f8', ink: '#3b1c27', muted: '#8b6070', line: '#f1d6de', wash: '#fde9ee', motif: '<3', eyebrow: 'Notre histoire d amour' },
+  { id: 'traditional', label: 'Traditionnel', tagline: 'Zellige et heritage', color: '#9c4a2f', accent2: '#c9a227', paper: '#fcf7ec', ink: '#3b2418', muted: '#7c604c', line: '#e4d3b5', wash: '#f4e7cf', motif: '+', eyebrow: 'Mariage traditionnel' },
+  { id: 'turkish', label: 'Ottoman / Turc', tagline: 'Iznik et tulipes', color: '#0f5c5c', accent2: '#c9a227', paper: '#f7fbfa', ink: '#123333', muted: '#5b7c78', line: '#c8ded9', wash: '#e4f1ee', motif: '*', eyebrow: 'Nikah et celebration' },
+  { id: 'arabic', label: 'Arabe / Orient', tagline: 'Arabesques et lanternes', color: '#0f5c43', accent2: '#c9a227', paper: '#fdfaf2', ink: '#1c3329', muted: '#5f7566', line: '#dce6d4', wash: '#eef4e7', motif: 'o', eyebrow: 'Farah - Celebration' },
+  { id: 'floral', label: 'Floral', tagline: 'Jardin et petales', color: '#5c7f63', accent2: '#c47d8e', paper: '#fffaf7', ink: '#2f3d31', muted: '#7a8779', line: '#e1e8db', wash: '#f3f7ef', motif: '*', eyebrow: 'Jardin des amoureux' },
+  { id: 'classic', label: 'Classique', tagline: 'Elegance intemporelle', color: '#1f4d3a', accent2: '#b8860b', paper: '#fffdf8', ink: '#1c1917', muted: '#6b6258', line: '#e8dfd0', wash: '#f6f1e6', motif: '*', eyebrow: 'Invitation' },
+  { id: 'gold', label: 'Art Deco dore', tagline: 'Or et geometrie', color: '#b8860b', accent2: '#8a6508', paper: '#fffdf6', ink: '#2b2210', muted: '#7a6537', line: '#ead9ac', wash: '#fbf4df', motif: '+', eyebrow: 'Invitation' },
+  { id: 'midnight', label: 'Nuit etoilee', tagline: 'Bleu nuit et or', color: '#c9a227', accent2: '#7c9cd6', paper: '#1f293b', ink: '#f5efe2', muted: '#c3bda9', line: '#3b475c', wash: '#1b2434', motif: '*', eyebrow: 'Sous les etoiles', dark: true },
+  { id: 'royal', label: 'Royal', tagline: 'Bordeaux et couronne', color: '#d4af37', accent2: '#8b1e3f', paper: '#2b0c16', ink: '#f7ecd2', muted: '#dfc9a6', line: '#6b3a49', wash: '#3c1220', motif: '+', eyebrow: 'Celebration royale', dark: true },
+  { id: 'minimal', label: 'Minimaliste', tagline: 'Lignes pures', color: '#334155', accent2: '#94a3b8', paper: '#ffffff', ink: '#111827', muted: '#6b7280', line: '#e5e7eb', wash: '#f1f3f5', motif: '-', eyebrow: 'Invitation' },
+  { id: 'rustic', label: 'Boheme rustique', tagline: 'Lin et nature', color: '#a9743a', accent2: '#6b8c6e', paper: '#fcf6ec', ink: '#3d2c1e', muted: '#7a6350', line: '#dcc8ad', wash: '#f4eadb', motif: '~', eyebrow: 'Invitation' },
+  { id: 'modern', label: 'Moderne', tagline: 'Grandes lignes', color: '#2563eb', accent2: '#0ea5e9', paper: '#ffffff', ink: '#101828', muted: '#667085', line: '#d0d5dd', wash: '#eceff4', motif: '<>', eyebrow: 'Invitation' },
+  { id: 'botanical', label: 'Botanique', tagline: 'Feuilles et vert doux', color: '#3f6f4f', accent2: '#8ba888', paper: '#fcfff9', ink: '#1b3326', muted: '#607b65', line: '#d5e4d2', wash: '#eef5ee', motif: '~', eyebrow: 'Invitation' },
+  { id: 'blush', label: 'Rose poudre', tagline: 'Douceur romantique', color: '#b76e79', accent2: '#d9a3ad', paper: '#fffafc', ink: '#3b2028', muted: '#8b6770', line: '#f0d7dd', wash: '#fdf0f1', motif: '*', eyebrow: 'Invitation' },
+ ];
 
 const FORMAT_LIST = [
- { id: 'card', label: 'Carte digitale', desc: 'Une carte élégante, prête à partager et imprimer' },
- { id: 'video', label: 'Vidéo animée', desc: 'Séquence cinématique animée avec vos photos et textes' },
- { id: 'website', label: 'Site web', desc: 'Mini-site complet avec programme,RSVP et feuille de réponses' },
-];
+  { id: 'card', label: 'Carte digitale', desc: 'Une carte elegante, prete a partager et imprimer' },
+  { id: 'video', label: 'Video animee', desc: 'Sequence cinematique animee avec vos photos et textes' },
+  { id: 'website', label: 'Site web', desc: 'Mini-site complet avec programme, RSVP et feuille de reponses' },
+ ];
 
 const DEFAULT_CONFIG: InvitationConfig = {
- title: 'Notre mariage',
- partner_one: '',
- partner_two: '',
- event_date: '',
- event_time: '17:00',
- venue: '',
- address: '',
- dress_code: 'Tenue de soirée',
- message: 'Nous avons le plaisir de vous inviter à célébrer notre union. Votre présence sera notre plus beau cadeau.',
- theme: 'disney',
- format: 'card',
- model: 'classic',
- font: 'serif',
- frame: 'double',
- ornament: 'flourish',
- accent: '',
- photo_data: '',
- background_image_data: '',
- music_data: '',
- playful: false,
- welcome_message: "T7adher... hedhi invitation mta3 3ersi! ?",
- rsvp_contact: '',
- show_rsvp: true,
- show_countdown: true,
- program: [
-  { time: '17:00', label: 'Accueil & cocktail' },
-  { time: '18:30', label: 'Cérémonie' },
-  { time: '20:00', label: 'Dîner & soirée' },
- ],
+  title: 'Notre mariage',
+  partner_one: '',
+  partner_two: '',
+  event_date: '',
+  event_time: '17:00',
+  venue: '',
+  address: '',
+  dress_code: 'Tenue de soiree',
+  message: 'Nous avons le plaisir de vous inviter a celebrer notre union. Votre presence sera notre plus beau cadeau.',
+  theme: 'disney',
+  format: 'card',
+  model: 'classic',
+  font: 'serif',
+  frame: 'double',
+  ornament: 'flourish',
+  accent: '',
+  photo_data: '',
+  background_image_data: '',
+  music_data: '',
+  playful: false,
+  welcome_message: "T7adher... hedhi invitation mta3 3ersi !",
+  rsvp_contact: '',
+  show_rsvp: true,
+  show_countdown: true,
+  program: [
+    { time: '17:00', label: 'Accueil & cocktail' },
+    { time: '18:30', label: 'Ceremonie' },
+    { time: '20:00', label: 'Diner & soiree' },
+  ],
 };
 
 @Component({
@@ -91,56 +91,56 @@ const DEFAULT_CONFIG: InvitationConfig = {
    [style.background-size]="config.background_image_data ? 'cover' : null"
    [style.background-position]="config.background_image_data ? 'center' : null">
    <div class="ambient" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
-   <audio #bgAudio *ngIf="config.music_data" [attr.src]="musicPlaying ? config.music_data : null" preload="none" loop></audio>
+   <audio #bgAudio *ngIf="config.music_data" preload="none" loop></audio>
    <button type="button" class="music-fab" *ngIf="config.music_data" (click)="toggleMusic(bgAudio)">
-    {{ musicPlaying ? '? Musique' : '? Lancer la musique' }}
+    {{ musicPlaying ? 'Pause musique' : 'Lancer la musique' }}
    </button>
 
    <div class="fun-overlay" *ngIf="showWelcomePopup && config.playful">
     <div class="fun-card">
      <div class="fun-motif">{{ theme.motif }}</div>
-     <p class="fun-eyebrow">Alerte mhemma ?</p>
+     <p class="fun-eyebrow">Alerte mhemma  </p>
      <h2>{{ config.welcome_message || "T7adher... hedhi invitation mta3 3ersi!" }}</h2>
-     <p class="muted">Bch t7dhar wala? Jawbek ybadel kol chay...</p>
+     <p class="muted">Bch t7dhar wala  Jawbek ybadel kol chay...</p>
      <div class="fun-actions">
-      <button type="button" class="btn primary" (click)="acceptInvite(bgAudio)">Wala, nemchi ! ?</button>
+      <button type="button" class="btn primary" (click)="acceptInvite(bgAudio)">Wala, nemchi !  </button>
       <button type="button" class="btn soft no-run" [ngStyle]="noStyle" (mouseenter)="dodgeNo()" (click)="declineInvite()">Le, manemchich</button>
      </div>
-     <p class="fun-note" *ngIf="noDodges > 0">El bouton "Le" mahouch m9ana3... jarreb marra okhra ? ({{ noDodges }})</p>
+     <p class="fun-note" *ngIf="noDodges > 0">El bouton "Le" mahouch m9ana3... jarreb marra okhra   ({{ noDodges }})</p>
     </div>
    </div>
 
    <div class="fun-overlay" *ngIf="showTricked">
     <div class="fun-card tricked">
-     <div class="fun-motif big">?</div>
+     <div class="fun-motif big"> </div>
      <p class="fun-eyebrow">Gotcha / Mtghachech</p>
-     <h2>Hahaha! Ma tnajjemch t9oul "le" ?</h2>
+     <h2>Hahaha! Ma tnajjemch t9oul "le"  </h2>
      <p class="muted">Hedhi invitation mta3 3ersi... el far7a ma tkammelch ble bik!</p>
      <div class="fun-actions">
-      <button type="button" class="btn primary" (click)="showTricked=false; showWelcomePopup=false; acceptInvite(bgAudio)">Ok ok, nemchi ?</button>
+      <button type="button" class="btn primary" (click)="showTricked=false; showWelcomePopup=false; acceptInvite(bgAudio)">Ok ok, nemchi  </button>
      </div>
     </div>
    </div>
 
    <div class="gift-banner" *ngIf="giftBanner && owner && !guestView">
-    <div class="gift-emoji">✦</div>
+    <div class="gift-emoji"></div>
     <div>
-     <strong>Votre cadeau e-wed est prêt : une e-invitation personnalisée offerte avec votre commande !</strong>
-     <p>Choisissez le format (carte, vidéo ou site web) et le thème, personnalisez, enregistrez, puis partagez le lien.</p>
+     <strong>Votre cadeau e-wed est pret : une e-invitation personnalisee offerte avec votre commande !</strong>
+     <p>Choisissez le format (carte, video ou site web) et le theme, personnalisez, enregistrez, puis partagez le lien.</p>
     </div>
    </div>
 
    <div class="owner-bar" *ngIf="owner && !guestView">
     <div>
-     <p class="eyebrow">Cadeau inclus avec votre commande · {{ code }}</p>
-     <h1>Votre invitation digitale signée e-wed</h1>
-     <p class="sub">3 formats · {{ themes.length }} thèmes cohérents · feuille de réponses automatique.</p>
+     <p class="eyebrow">Cadeau inclus avec votre commande  {{ code }}</p>
+     <h1>Votre invitation digitale signee e-wed</h1>
+     <p class="sub">3 formats  {{ themes.length }} themes coherents  feuille de reponses automatique.</p>
     </div>
         <div class="bar-actions">
-     <button type="button" class="btn soft" (click)="copyLink()">{{ copied ? 'Lien copi? !' : 'Copier le lien' }}</button>
+     <button type="button" class="btn soft" (click)="copyLink()">{{ copied ? 'Lien copie !' : 'Copier le lien' }}</button>
      <a class="btn soft link-btn" [href]="publicLink()" target="_blank" rel="noopener">Ouvrir le site</a>
-     <button type="button" class="btn soft" (click)="guestView = true">Aper?u invit?</button>
-     <button type="button" class="btn soft" (click)="exportResponses()">Feuille de r?ponses (Excel)</button>
+     <button type="button" class="btn soft" (click)="guestView = true">Aper u invit </button>
+     <button type="button" class="btn soft" (click)="exportResponses()">Feuille de reponses (Excel)</button>
      <button type="button" class="btn soft" (click)="print()">Imprimer / PDF</button>
      <button type="button" class="btn primary" (click)="save()" [disabled]="saving">{{ saving ? 'Enregistrement...' : 'Enregistrer' }}</button>
     </div>
@@ -149,34 +149,34 @@ const DEFAULT_CONFIG: InvitationConfig = {
    <p class="error" *ngIf="error">{{ error }}</p>
    <p class="saved" *ngIf="saved">{{ saved }}</p>
    <div class="link-box" *ngIf="owner && !guestView">
-    <label>Lien de votre invitation (? partager)</label>
+    <label>Lien de votre invitation (  partager)</label>
     <div class="link-row">
      <input [value]="publicLink()" readonly (click)="$any($event.target).select()" />
-     <button type="button" class="btn soft" (click)="copyLink()">{{ copied ? 'Copi? !' : 'Copier' }}</button>
+     <button type="button" class="btn soft" (click)="copyLink()">{{ copied ? 'Copie !' : 'Copier' }}</button>
      <a class="btn primary link-btn" [href]="publicLink()" target="_blank" rel="noopener">Ouvrir</a>
     </div>
-    <p class="muted">Ce lien ouvre votre invitation (format {{ activeFormat === 'video' ? 'vid?o anim?e' : activeFormat === 'website' ? 'site web' : 'carte' }}). Enregistrez avant de partager.</p>
+    <p class="muted">Ce lien ouvre votre invitation (format {{ activeFormat === 'video' ? 'video animee' : activeFormat === 'website' ? 'site web' : 'carte' }}). Enregistrez avant de partager.</p>
    </div>
 
    <div class="layout" *ngIf="!loading">
     <section class="editor panel" *ngIf="owner && !guestView">
      <div class="editor-head">
-      <h2>Création guidée</h2>
-      <p class="muted">Tout se met à jour en direct dans l'aperçu.</p>
+      <h2>Creation guidee</h2>
+      <p class="muted">Tout se met a jour en direct dans l'apercu.</p>
      </div>
 
-     <div class="field"><label>1 · Format de l'invitation</label>
+     <div class="field"><label>1  Format de l'invitation</label>
       <div class="formats">
        <button type="button" *ngFor="let f of formats" class="format-card" [class.active]="activeFormat === f.id"
         (click)="config.format = f.id">
-        <span class="f-icon">{{ f.id === 'card' ? '✉' : f.id === 'video' ? '▶' : '◈' }}</span>
+        <span class="f-icon">{{ f.id === 'card' ? '' : f.id === 'video' ? '' : '' }}</span>
         <strong>{{ f.label }}</strong>
         <small>{{ f.desc }}</small>
        </button>
       </div>
      </div>
 
-     <div class="field"><label>2 · Thème ({{ themes.length }} univers)</label>
+     <div class="field"><label>2  Theme ({{ themes.length }} univers)</label>
       <div class="models">
        <button type="button" *ngFor="let t of themes" class="model-card" [class.active]="activeTheme === t.id"
         [attr.data-model]="t.id" (click)="setTheme(t.id)" [title]="t.tagline">
@@ -189,7 +189,7 @@ const DEFAULT_CONFIG: InvitationConfig = {
       </div>
      </div>
 
-     <div class="field"><label>3 · Style du texte</label>
+     <div class="field"><label>3  Style du texte</label>
       <div class="pills">
        <button type="button" *ngFor="let f of fonts" class="pill" [class.active]="config.font === f.id"
         [attr.data-font]="f.id" (click)="config.font = f.id">{{ f.label }}</button>
@@ -211,18 +211,18 @@ const DEFAULT_CONFIG: InvitationConfig = {
       </div>
      </div>
 
-     <div class="field"><label>Couleur d'accent personnalisée (facultatif)</label>
+     <div class="field"><label>Couleur d'accent personnalisee (facultatif)</label>
       <div class="color-row">
        <input type="color" [(ngModel)]="accentPicker" (ngModelChange)="config.accent = accentPicker" />
        <input type="text" [(ngModel)]="config.accent" placeholder="Ex: #b8860b" maxlength="30" />
-       <button type="button" class="btn soft small" (click)="config.accent = ''; accentPicker = theme.color">Réinitialiser</button>
+       <button type="button" class="btn soft small" (click)="config.accent = ''; accentPicker = theme.color">Reinitialiser</button>
       </div>
      </div>
 
      <div class="grid2">
       <div class="field"><label>Photo de couverture</label>
        <div class="photo-row">
-        <img *ngIf="config.photo_data" [src]="config.photo_data" alt="Aper?u" class="photo-thumb" />
+        <img *ngIf="config.photo_data" [src]="config.photo_data" alt="Aper u" class="photo-thumb" />
         <input type="file" accept="image/*" (change)="onPhoto($event)" />
         <button type="button" *ngIf="config.photo_data" class="btn soft small" (click)="config.photo_data = ''">Retirer</button>
        </div>
@@ -246,16 +246,16 @@ const DEFAULT_CONFIG: InvitationConfig = {
 
      <div class="field playful-box">
       <label class="check"><input type="checkbox" [(ngModel)]="config.playful" /> Activer le mode fun (site web)</label>
-      <p class="muted">Popup de bienvenue, bouton "Non" qui s'enfuit, et page "mtghachech" ?</p>
+      <p class="muted">Popup de bienvenue, bouton "Non" qui s'enfuit, et page "mtghachech"  </p>
       <input *ngIf="config.playful" [(ngModel)]="config.welcome_message" maxlength="240" placeholder="Message du popup de bienvenue" />
      </div>
 
      <div class="grid2">
       <div class="field"><label>Titre</label><input [(ngModel)]="config.title" maxlength="160" /></div>
       <div class="field"><label>Heure</label><input [(ngModel)]="config.event_time" maxlength="40" placeholder="17:00" /></div>
-      <div class="field"><label>Prénom / nom 1</label><input [(ngModel)]="config.partner_one" maxlength="120" /></div>
-      <div class="field"><label>Prénom / nom 2</label><input [(ngModel)]="config.partner_two" maxlength="120" /></div>
-      <div class="field"><label>Date de l'événement</label><input type="date" [(ngModel)]="config.event_date" /></div>
+      <div class="field"><label>Prenom / nom 1</label><input [(ngModel)]="config.partner_one" maxlength="120" /></div>
+      <div class="field"><label>Prenom / nom 2</label><input [(ngModel)]="config.partner_two" maxlength="120" /></div>
+      <div class="field"><label>Date de l'evenement</label><input type="date" [(ngModel)]="config.event_date" /></div>
       <div class="field"><label>Lieu</label><input [(ngModel)]="config.venue" maxlength="200" /></div>
       <div class="field span2"><label>Adresse</label><input [(ngModel)]="config.address" maxlength="300" /></div>
       <div class="field span2"><label>Dress code</label><input [(ngModel)]="config.dress_code" maxlength="160" /></div>
@@ -267,30 +267,30 @@ const DEFAULT_CONFIG: InvitationConfig = {
       <label>Programme</label>
       <div class="program-edit" *ngFor="let row of config.program; let i = index">
        <input [(ngModel)]="row.time" placeholder="18:30" maxlength="30" />
-       <input [(ngModel)]="row.label" placeholder="Cérémonie" maxlength="120" />
-       <button type="button" class="btn soft small" (click)="removeProgram(i)">×</button>
+       <input [(ngModel)]="row.label" placeholder="Ceremonie" maxlength="120" />
+       <button type="button" class="btn soft small" (click)="removeProgram(i)"></button>
       </div>
-      <button type="button" class="btn soft small" (click)="addProgram()">+ Ajouter une étape</button>
+      <button type="button" class="btn soft small" (click)="addProgram()">+ Ajouter une etape</button>
      </div>
 
      <div class="grid2">
       <div class="field"><label>Contact RSVP</label><input [(ngModel)]="config.rsvp_contact" maxlength="80" /></div>
       <div class="field toggles">
        <label class="check"><input type="checkbox" [(ngModel)]="config.show_rsvp" /> Afficher la confirmation (site web)</label>
-       <label class="check"><input type="checkbox" [(ngModel)]="config.show_countdown" /> Afficher le compte à rebours</label>
+       <label class="check"><input type="checkbox" [(ngModel)]="config.show_countdown" /> Afficher le compte a rebours</label>
        <label class="check"><input type="checkbox" [(ngModel)]="published" /> Invitation publique</label>
       </div>
      </div>
 
      <div class="sheet" *ngIf="rsvps.length">
       <div class="sheet-head">
-       <h3>Feuille de réponses ({{ summary.total }})</h3>
-       <button type="button" class="btn soft small" (click)="exportResponses()">Télécharger Excel / CSV</button>
+       <h3>Feuille de reponses ({{ summary.total }})</h3>
+       <button type="button" class="btn soft small" (click)="exportResponses()">Telecharger Excel / CSV</button>
       </div>
-      <p class="totals">{{ summary.yes }} oui · {{ summary.no }} non · {{ summary.attending_people }} personne(s) attendue(s)</p>
+      <p class="totals">{{ summary.yes }} oui  {{ summary.no }} non  {{ summary.attending_people }} personne(s) attendue(s)</p>
       <div class="sheet-row" *ngFor="let r of rsvps">
        <strong>{{ r.name }}</strong>
-       <span>{{ r.attending ? 'Participe (' + r.guests + ')' : 'Ne participe pas' }}</span>
+       <span>{{ r.attending ? ('Participe (' + r.guests + ')') : 'Ne participe pas' }}</span>
        <em *ngIf="r.message">{{ r.message }}</em>
       </div>
      </div>
@@ -314,9 +314,9 @@ const DEFAULT_CONFIG: InvitationConfig = {
         <p class="invite-eyebrow">{{ theme.eyebrow }}</p>
         <h2 class="invite-title">{{ config.title || 'Notre mariage' }}</h2>
         <div class="couple">
-         <span>{{ config.partner_one || 'Prénom 1' }}</span>
+         <span>{{ config.partner_one || 'Prenom 1' }}</span>
          <em>&amp;</em>
-         <span>{{ config.partner_two || 'Prénom 2' }}</span>
+         <span>{{ config.partner_two || 'Prenom 2' }}</span>
         </div>
         <div class="ornament" aria-hidden="true">{{ ornamentText }}</div>
 
@@ -346,11 +346,11 @@ const DEFAULT_CONFIG: InvitationConfig = {
 
         <p class="dress" *ngIf="config.dress_code"><strong>Dress code :</strong> {{ config.dress_code }}</p>
         <div class="site-note" *ngIf="config.show_rsvp || config.rsvp_contact">
-         <strong *ngIf="config.show_rsvp">confirmation de pr?sence :</strong>
+         <strong *ngIf="config.show_rsvp">confirmation de presence :</strong>
          <span *ngIf="config.show_rsvp"> via le lien du site web (format site web).</span>
          <span *ngIf="config.rsvp_contact"> Contact : {{ config.rsvp_contact }}</span>
         </div>
-        <div class="invite-foot"><span>Offert par</span><strong>e-wed</strong><span>✦</span></div>
+        <div class="invite-foot"><span>Offert par</span><strong>e-wed</strong><span></span></div>
        </div>
       </div>
 
@@ -363,18 +363,18 @@ const DEFAULT_CONFIG: InvitationConfig = {
           <div class="scene-motif">{{ theme.motif }}</div>
           <p class="scene-eyebrow">{{ theme.eyebrow }}</p>
           <h2 class="scene-title">{{ config.title || 'Notre mariage' }}</h2>
-          <div class="scene-couple">{{ config.partner_one || 'Prénom 1' }} <em>&amp;</em> {{ config.partner_two || 'Prénom 2' }}</div>
+          <div class="scene-couple">{{ config.partner_one || 'Prenom 1' }} <em>&amp;</em> {{ config.partner_two || 'Prenom 2' }}</div>
          </div>
          <div *ngIf="videoScene === 1" class="scene-in">
           <div class="scene-motif">{{ theme.motif }}</div>
           <p class="scene-eyebrow">Le grand jour</p>
-          <h2 class="scene-big">{{ prettyDate(config.event_date) || 'Date à confirmer' }}</h2>
-          <p class="scene-sub">{{ config.event_time }} <span *ngIf="daysLeft != null">· J-{{ daysLeft }}</span></p>
+          <h2 class="scene-big">{{ prettyDate(config.event_date) || 'Date a confirmer' }}</h2>
+          <p class="scene-sub">{{ config.event_time }} <span *ngIf="daysLeft != null"> J-{{ daysLeft }}</span></p>
          </div>
          <div *ngIf="videoScene === 2" class="scene-in">
           <div class="scene-motif">{{ theme.motif }}</div>
           <p class="scene-eyebrow">Nous nous retrouvons</p>
-          <h2 class="scene-big">{{ config.venue || 'Lieu à confirmer' }}</h2>
+          <h2 class="scene-big">{{ config.venue || 'Lieu a confirmer' }}</h2>
           <p class="scene-sub">{{ config.address }}</p>
          </div>
          <div *ngIf="videoScene === 3" class="scene-in">
@@ -390,21 +390,21 @@ const DEFAULT_CONFIG: InvitationConfig = {
          </div>
          <div *ngIf="videoScene === 5" class="scene-in">
           <div class="scene-motif">{{ theme.motif }}</div>
-          <h2 class="scene-title">Nous serions honorés de vous compter parmi nous</h2>
+          <h2 class="scene-title">Nous serions honores de vous compter parmi nous</h2>
           <p class="scene-sub" *ngIf="config.rsvp_contact">Contact : {{ config.rsvp_contact }}</p>
-          <p class="scene-sub" *ngIf="config.show_rsvp">confirmation de pr?sence sur le lien du site web.</p>
+          <p class="scene-sub" *ngIf="config.show_rsvp">confirmation de presence sur le lien du site web.</p>
          </div>
         </div>
         <div class="stage-controls">
-         <button type="button" (click)="toggleVideo()" [title]="videoPlaying ? 'Pause' : 'Lecture'">{{ videoPlaying ? '❚❚' : '▶' }}</button>
+         <button type="button" (click)="toggleVideo()" [title]="videoPlaying ? 'Pause' : 'Lecture'">{{ videoPlaying ? 'Pause' : 'Lire' }}</button>
          <div class="stage-dots">
           <button type="button" *ngFor="let s of videoScenes; let i = index" [class.active]="videoScene === i" (click)="goScene(i)"></button>
          </div>
-         <button type="button" (click)="fullscreen($event)" title="Plein écran">⛶</button>
+         <button type="button" (click)="fullscreen($event)" title="Plein ecran"></button>
         </div>
         <div class="stage-progress"><i [style.width.%]="videoProgress"></i></div>
        </div>
-       <p class="video-hint">Format vidéo animée · {{ videoScenes.length }} scènes · lecture automatique</p>
+       <p class="video-hint">Format video animee  {{ videoScenes.length }} scenes  lecture automatique</p>
       </div>
 
       <div class="site-view" *ngIf="activeFormat === 'website'">
@@ -418,8 +418,8 @@ const DEFAULT_CONFIG: InvitationConfig = {
          <img *ngIf="config.photo_data" [src]="config.photo_data" alt="Couverture" class="site-photo" loading="lazy" decoding="async" />
          <p class="site-eyebrow">{{ theme.eyebrow }}</p>
          <h2>{{ config.title || 'Notre mariage' }}</h2>
-         <div class="site-couple">{{ config.partner_one || 'Prénom 1' }} <em>&amp;</em> {{ config.partner_two || 'Prénom 2' }}</div>
-         <p class="site-date">{{ prettyDate(config.event_date) }} <span *ngIf="config.event_time">· {{ config.event_time }}</span></p>
+         <div class="site-couple">{{ config.partner_one || 'Prenom 1' }} <em>&amp;</em> {{ config.partner_two || 'Prenom 2' }}</div>
+         <p class="site-date">{{ prettyDate(config.event_date) }} <span *ngIf="config.event_time"> {{ config.event_time }}</span></p>
          <div class="countdown" *ngIf="config.show_countdown && daysLeft != null">J-{{ daysLeft }} avant le grand jour</div>
         </section>
         <section class="site-section">
@@ -435,18 +435,18 @@ const DEFAULT_CONFIG: InvitationConfig = {
          </div>
         </section>
         <section class="site-section" id="site-lieu">
-         <h3>Lieu &amp; accès</h3>
+         <h3>Lieu &amp; acces</h3>
          <p class="site-venue">{{ config.venue }}</p>
          <p class="address">{{ config.address }}</p>
          <p class="dress" *ngIf="config.dress_code"><strong>Dress code :</strong> {{ config.dress_code }}</p>
         </section>
         <section class="site-section" id="site-rsvp" *ngIf="config.show_rsvp">
-         <h3>Confirmez votre présence</h3>
+         <h3>Confirmez votre presence</h3>
          <p class="site-venue" *ngIf="config.rsvp_contact">Contact : {{ config.rsvp_contact }}</p>
          <ng-container *ngTemplateOutlet="rsvpGuest"></ng-container>
          <div class="site-summary" *ngIf="summary.total">
-          <strong>{{ summary.yes }} confirmation(s) · {{ summary.attending_people }} personne(s) attendue(s)</strong>
-          <div class="site-chips"><span *ngFor="let r of rsvps.slice(0, 12)">{{ r.name }} {{ r.attending ? '✓' : '—' }}</span></div>
+          <strong>{{ summary.yes }} confirmation(s)  {{ summary.attending_people }} personne(s) attendue(s)</strong>
+          <div class="site-chips"><span *ngFor="let r of rsvps.slice(0, 12)">{{ r.name }} {{ r.attending ? '(oui)' : '(non)' }}</span></div>
          </div>
         </section>
         <footer class="site-foot">Invitation offerte par <strong>e-wed</strong> {{ theme.motif }}</footer>
@@ -456,29 +456,29 @@ const DEFAULT_CONFIG: InvitationConfig = {
 
           <div class="guest-actions" *ngIf="guestView">
       <button type="button" class="btn soft" (click)="print()">Imprimer / Enregistrer en PDF</button>
-      <button type="button" class="btn soft" *ngIf="owner" (click)="guestView = false">Retour ? la personnalisation</button>
-      <button type="button" class="btn soft" (click)="copyLink()">{{ copied ? 'Lien copi? !' : 'Copier le lien du site' }}</button>
+      <button type="button" class="btn soft" *ngIf="owner" (click)="guestView = false">Retour a la personnalisation</button>
+      <button type="button" class="btn soft" (click)="copyLink()">{{ copied ? 'Lien copie !' : 'Copier le lien du site' }}</button>
       <button type="button" class="btn soft" (click)="share()">Partager l'invitation</button>
      </div>
-     <p class="gift-note" *ngIf="owner && !guestView">Cadeau e-wed : votre invitation est incluse et illimit?e pour chaque commande.</p>
+     <p class="gift-note" *ngIf="owner && !guestView">Cadeau e-wed : votre invitation est incluse et illimitee pour chaque commande.</p>
     </section>
    </div>
   </main>
 
   <ng-template #rsvpGuest>
    <div class="rsvp-guest" *ngIf="guestView && config.show_rsvp">
-    <h3>Confirmer votre pr?sence</h3>
-    <p class="muted" *ngIf="summary.total">{{ summary.yes }} confirmation(s) ? {{ summary.attending_people }} personne(s) attendue(s)</p>
-    <p class="success" *ngIf="rsvpDone">Merci ! Votre r?ponse a bien ?t? enregistr?e.</p>
+    <h3>Confirmer votre presence</h3>
+    <p class="muted" *ngIf="summary.total">{{ summary.yes }} confirmation(s)   {{ summary.attending_people }} personne(s) attendue(s)</p>
+    <p class="success" *ngIf="rsvpDone">Merci ! Votre reponse a bien ete enregistree.</p>
     <div class="rsvp-form" *ngIf="!rsvpDone">
      <input [(ngModel)]="guest.name" placeholder="Votre nom" maxlength="120" />
      <div class="choice">
       <button type="button" [class.active]="guest.attending" (click)="guest.attending = true">Je participe</button>
-      <button type="button" [class.active]="!guest.attending" (click)="guest.attending = false">D?sol?, absent(e)</button>
+      <button type="button" [class.active]="!guest.attending" (click)="guest.attending = false">Desole, absent(e)</button>
      </div>
      <input type="number" min="1" max="30" *ngIf="guest.attending" [(ngModel)]="guest.guests" />
      <textarea rows="2" [(ngModel)]="guest.message" placeholder="Un petit mot (facultatif)" maxlength="400"></textarea>
-     <button type="button" class="btn primary" (click)="sendRsvp()" [disabled]="rsvpSending">{{ rsvpSending ? 'Envoi...' : 'Envoyer ma r?ponse' }}</button>
+     <button type="button" class="btn primary" (click)="sendRsvp()" [disabled]="rsvpSending">{{ rsvpSending ? 'Envoi...' : 'Envoyer ma reponse' }}</button>
     </div>
    </div>
   </ng-template>
@@ -569,7 +569,7 @@ const DEFAULT_CONFIG: InvitationConfig = {
   .invite::after { content:''; position:absolute; inset:18px; border:1px solid var(--accent); border-radius:10px; pointer-events:none; opacity:.3; }
   .rendered[data-frame="simple"] .invite::after { display:none; }
   .rendered[data-frame="ornate"] .invite::before { border-style:double; border-width:3px; }
-  .rendered[data-frame="ornate"] .invite::after { content:'❧'; inset:auto; top:14px; left:16px; width:30px; height:30px; border:0; opacity:.8; font-size:1.3rem; color:var(--accent); }
+  .rendered[data-frame="ornate"] .invite::after { content:''; inset:auto; top:14px; left:16px; width:30px; height:30px; border:0; opacity:.8; font-size:1.3rem; color:var(--accent); }
   .rendered[data-frame="none"] .invite::before, .rendered[data-frame="none"] .invite::after { display:none; }
   .motif-bg { position:absolute; inset:0; pointer-events:none; opacity:.14; background-size:34px 34px; }
   .rendered[data-theme="traditional"] .motif-bg { background-image:repeating-conic-gradient(var(--accent) 0% 25%, transparent 0% 50%); }
@@ -723,7 +723,7 @@ export class InvitationPageComponent implements OnInit, OnDestroy {
  themes = THEME_LIST;
  formats = FORMAT_LIST;
  fonts = [
-  { id: 'serif', label: 'Sérif' },
+  { id: 'serif', label: 'Serif' },
   { id: 'script', label: 'Manuscrite' },
   { id: 'classic', label: 'Classique' },
   { id: 'sans', label: 'Moderne' },
@@ -731,12 +731,12 @@ export class InvitationPageComponent implements OnInit, OnDestroy {
  frames = [
   { id: 'double', label: 'Double' },
   { id: 'simple', label: 'Simple' },
-  { id: 'ornate', label: 'Orné' },
+  { id: 'ornate', label: 'Orne' },
   { id: 'none', label: 'Sans cadre' },
  ];
  ornaments = [
   { id: 'flourish', label: 'Volutes' },
-  { id: 'stars', label: 'Étoiles' },
+  { id: 'stars', label: 'Etoiles' },
   { id: 'leaf', label: 'Feuilles' },
   { id: 'minimal', label: 'Trait fin' },
  ];
@@ -775,6 +775,7 @@ export class InvitationPageComponent implements OnInit, OnDestroy {
 
  toggleVideo(): void { this.videoPlaying = !this.videoPlaying; }
  goScene(i: number): void { this.videoScene = i; this.videoProgress = 0; }
+ scrollTo(event: Event, id: string): void { event.preventDefault(); document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
  fullscreen(event: Event): void {
   const el = (event.currentTarget as HTMLElement).closest('.stage');
   if (el && (el as any).requestFullscreen) (el as any).requestFullscreen().catch(() => {});
@@ -783,18 +784,18 @@ export class InvitationPageComponent implements OnInit, OnDestroy {
  private findPhoneInHistory(code: string): string {
   try {
    const list: { code: string; phone: string }[] = JSON.parse(localStorage.getItem('ewed_tracking') || '[]');
-   return list.find(h => h.code.toUpperCase() === code.toUpperCase())?.phone || '';
+   return list.find(h => h.code.toUpperCase() === code.toUpperCase()) .phone || '';
   } catch { return ''; }
  }
 
  private apply(r: InvitationResponse, owner: boolean): void {
-  this.config = { ...DEFAULT_CONFIG, ...r.config, program: (r.config?.program || []).map(p => ({ ...p })) };
+  this.config = { ...DEFAULT_CONFIG, ...r.config, program: (r.config .program || []).map(p => ({ ...p })) };
   this.published = r.is_published !== false;
   this.accentPicker = this.config.accent || this.theme.color;
   this.rsvps = r.rsvps || [];
   this.summary = r.rsvp_summary || this.summary;
-  if (r.booking?.customer_name && !this.config.partner_one) this.config.partner_one = r.booking.customer_name;
-  if (r.booking?.booking_date && !this.config.event_date) this.config.event_date = r.booking.booking_date;
+  if (r.booking .customer_name && !this.config.partner_one) this.config.partner_one = r.booking.customer_name;
+  if (r.booking .booking_date && !this.config.event_date) this.config.event_date = r.booking.booking_date;
   if (owner) this.guestView = false;
   if (!owner && this.config.playful) this.showWelcomePopup = true;
  }
@@ -802,14 +803,14 @@ export class InvitationPageComponent implements OnInit, OnDestroy {
  private loadOwner(): void {
   this.api.getOrderInvitation(this.code, this.phone).subscribe({
    next: (r) => { this.apply(r, true); this.loading = false; },
-   error: () => { this.error = 'Commande introuvable. Vérifiez votre code et votre téléphone.'; this.loading = false; },
+   error: () => { this.error = 'Commande introuvable. Verifiez votre code et votre telephone.'; this.loading = false; },
   });
  }
 
  private loadPublic(): void {
   this.api.getPublicInvitation(this.code).subscribe({
    next: (r) => { this.apply(r, false); this.guestView = true; this.loading = false; },
-   error: () => { this.error = 'Cette invitation est introuvable ou non publiée.'; this.loading = false; },
+   error: () => { this.error = 'Cette invitation est introuvable ou non publiee.'; this.loading = false; },
   });
  }
 
@@ -822,7 +823,7 @@ export class InvitationPageComponent implements OnInit, OnDestroy {
  }
 
  get activeFormat(): string {
-  return ['card', 'video', 'website'].includes(this.config.format || '') ? this.config.format! : 'card';
+  return ['card', 'video', 'website'].includes(this.config.format || '') ? (this.config.format as any) : 'card';
  }
 
  get effectiveAccent(): string {
@@ -837,10 +838,10 @@ export class InvitationPageComponent implements OnInit, OnDestroy {
 
  get ornamentText(): string {
   switch (this.config.ornament || 'flourish') {
-   case 'stars': return '✦ ─── ✧ ─── ✦';
-   case 'leaf': return '❧ ─── ❀ ─── ❧';
-   case 'minimal': return '──────────';
-   default: return `${this.theme.motif} ─── ${this.theme.motif} ─── ${this.theme.motif}`;
+   case 'stars': return '* * *';
+   case 'leaf': return '~ ~ ~';
+   case 'minimal': return '';
+   default: return `${this.theme.motif}  ${this.theme.motif}  ${this.theme.motif}`;
   }
  }
 
@@ -897,14 +898,14 @@ export class InvitationPageComponent implements OnInit, OnDestroy {
   reader.readAsDataURL(file);
  }
 
- toggleMusic(audio?: HTMLAudioElement | null): void {
+ toggleMusic(audio : HTMLAudioElement | null): void {
   if (!audio || !this.config.music_data) return;
   if (this.musicPlaying) { audio.pause(); this.musicPlaying = false; return; }
   if (!audio.src) { audio.src = this.config.music_data; audio.load(); }
   audio.play().then(() => this.musicPlaying = true).catch(() => { this.error = 'Cliquez encore pour lancer la musique.'; });
  }
 
- acceptInvite(audio?: HTMLAudioElement | null): void {
+ acceptInvite(audio : HTMLAudioElement | null): void {
   this.showWelcomePopup = false;
   this.showTricked = false;
   this.noDodges = 0;
@@ -932,8 +933,8 @@ export class InvitationPageComponent implements OnInit, OnDestroy {
  save(): void {
   this.saving = true; this.saved = ''; this.error = '';
   this.api.saveOrderInvitation(this.code, this.phone, this.config, this.published).subscribe({
-   next: (r) => { this.apply(r, true); this.saving = false; this.saved = 'Invitation enregistrée ! Partagez maintenant votre lien.'; },
-   error: (e) => { this.saving = false; this.error = e?.error?.detail || 'Enregistrement impossible.'; },
+   next: (r) => { this.apply(r, true); this.saving = false; this.saved = 'Invitation enregistree ! Partagez maintenant votre lien.'; },
+   error: (e) => { this.saving = false; this.error = e .error .detail || 'Enregistrement impossible.'; },
   });
  }
 
@@ -956,7 +957,7 @@ export class InvitationPageComponent implements OnInit, OnDestroy {
  }
 
  copyLink(): void {
-  navigator.clipboard?.writeText(this.publicLink()).then(() => {
+  navigator.clipboard.writeText(this.publicLink()).then(() => {
    this.copied = true;
    setTimeout(() => this.copied = false, 2500);
   }).catch(() => { this.copied = false; });
@@ -975,7 +976,7 @@ export class InvitationPageComponent implements OnInit, OnDestroy {
   this.error = ''; this.rsvpSending = true;
   this.api.submitRsvp(this.code, { ...this.guest, name: this.guest.name.trim() }).subscribe({
    next: (r) => { this.rsvps = r.rsvps; this.summary = r.rsvp_summary; this.rsvpDone = true; this.rsvpSending = false; },
-   error: (e) => { this.rsvpSending = false; this.error = e?.error?.detail || 'Envoi impossible.'; },
+   error: (e) => { this.rsvpSending = false; this.error = e .error .detail || 'Envoi impossible.'; },
   });
  }
 }

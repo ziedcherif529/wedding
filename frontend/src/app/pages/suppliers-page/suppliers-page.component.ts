@@ -1,4 +1,4 @@
-﻿import { CommonModule } from '@angular/common';
+import { CommonModule } from '@angular/common';
 import { Component, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, RouterLink } from '@angular/router';
@@ -18,13 +18,13 @@ import { RecommendationResponse, SmartLifeApiService, SupplierOffer, SupplierPub
       <section class="hero">
         <p class="eyebrow">Catalogue e-wed</p>
         <h1>Trouvez les bonnes offres pour votre mariage</h1>
-        <p class="sub">Choisissez une catégorie, comparez les offres par personne, et trouvez ce qui correspond à votre budget.</p>
+        <p class="sub">Choisissez une categorie, comparez les offres par personne, et trouvez ce qui correspond a votre budget.</p>
         <p class="cart-msg" *ngIf="cartMessage">{{ cartMessage }}</p>
       </section>
 
       <section class="panel">
         <div class="panel-head">
-          <div><p class="eyebrow">Catégories</p><h2>Parcourir par catégorie</h2></div>
+          <div><p class="eyebrow">Categories</p><h2>Parcourir par categorie</h2></div>
           <button class="ghost" *ngIf="selectedCategory" (click)="selectCategory('')">Voir tout</button>
         </div>
         <div class="cat-grid">
@@ -39,33 +39,33 @@ import { RecommendationResponse, SmartLifeApiService, SupplierOffer, SupplierPub
         <div class="panel-head">
           <div>
             <p class="eyebrow">Recommandation budget</p>
-            <h2>Que puis-je avoir avec mon budget ?</h2>
+            <h2>Que puis-je avoir avec mon budget  </h2>
           </div>
         </div>
         <div class="reco-form">
           <label>Budget total (TND)<input type="number" min="0" [(ngModel)]="budget" placeholder="Ex: 15000"></label>
-          <label>Nombre d'invités<input type="number" min="1" [(ngModel)]="guests" placeholder="Ex: 200"></label>
+          <label>Nombre d'invites<input type="number" min="1" [(ngModel)]="guests" placeholder="Ex: 200"></label>
           <button class="primary" (click)="recommend()" [disabled]="loadingReco">{{ loadingReco ? 'Calcul...' : 'Voir les recommandations' }}</button>
         </div>
         <p class="notice error" *ngIf="recoError">{{ recoError }}</p>
         <div *ngIf="reco" class="reco-result">
-          <p class="reco-summary"><strong>{{ reco.total_matches }}</strong> offre(s) compatibles pour <strong>{{ reco.guests }}</strong> invit?s avec <strong>{{ reco.budget | number:'1.0-2' }} TND</strong>.</p>
+          <p class="reco-summary"><strong>{{ reco.total_matches }}</strong> offre(s) compatibles pour <strong>{{ reco.guests }}</strong> invites avec <strong>{{ reco.budget | number:'1.0-2' }} TND</strong>.</p>
 
-          <div class="packs" *ngIf="reco.packs?.length">
+          <div class="packs" *ngIf="reco.packs .length">
             <div class="packs-head">
               <div>
-                <p class="eyebrow">Compositions pr?tes</p>
-                <h3>Packs recommand?s (du plus malin au plus complet)</h3>
-                <p class="muted">Chaque pack combine plusieurs cat?gories et prestataires, sans d?passer votre budget.</p>
+                <p class="eyebrow">Compositions pretes</p>
+                <h3>Packs recommandes (du plus malin au plus complet)</h3>
+                <p class="muted">Chaque pack combine plusieurs categories et prestataires, sans depasser votre budget.</p>
               </div>
             </div>
             <div class="pack-grid">
               <article class="pack-card" *ngFor="let p of reco.packs; let i = index" [class.featured]="i===1">
                 <div class="pack-top">
-                  <span class="pack-badge">{{ i===0 ? 'Le moins cher' : i===1 ? 'Meilleur ?quilibre' : 'Le plus complet' }}</span>
+                  <span class="pack-badge">{{ i===0 ? 'Le moins cher' : i===1 ? 'Meilleur eequilibre' : 'Le plus complet' }}</span>
                   <h4>{{ p.name }}</h4>
                   <p class="pack-total">{{ p.total | number:'1.0-2' }} TND</p>
-                  <p class="small">Reste {{ p.remaining_budget | number:'1.0-2' }} TND ? {{ p.categories_count }} cat?gorie(s)</p>
+                  <p class="small">Reste {{ p.remaining_budget | number:'1.0-2' }} TND - {{ p.categories_count }} categorie(s)</p>
                 </div>
                 <p class="desc">{{ p.description }}</p>
                 <ul class="pack-items">
@@ -73,7 +73,7 @@ import { RecommendationResponse, SmartLifeApiService, SupplierOffer, SupplierPub
                     <span class="pack-cat">{{ it.category }}</span>
                     <div class="pack-item-main">
                       <strong>{{ it.offer_title }}</strong>
-                      <small>{{ it.company_name }}<span *ngIf="it.city"> ? {{ it.city }}</span></small>
+                      <small>{{ it.company_name }}<span *ngIf="it.city"> - {{ it.city }}</span></small>
                     </div>
                     <span class="pack-price">{{ it.estimated_total | number:'1.0-2' }} TND</span>
                   </li>
@@ -89,14 +89,14 @@ import { RecommendationResponse, SmartLifeApiService, SupplierOffer, SupplierPub
               <article class="offer" *ngFor="let m of reco!.by_category[cat]">
                 <div class="offer-top"><span class="pill">{{ m.category }}</span><strong>{{ m.estimated_total | number:'1.0-2' }} TND</strong></div>
                 <h4>{{ m.offer_title }}</h4>
-                <p class="muted">{{ m.company_name }} <span *ngIf="m.city">? {{ m.city }}</span></p>
-                <p class="small">{{ m.price_per_person | number:'1.0-2' }} TND / personne ? reste {{ m.remaining_budget | number:'1.0-2' }} TND</p>
+                <p class="muted">{{ m.company_name }} <span *ngIf="m.city">- {{ m.city }}</span></p>
+                <p class="small">{{ m.price_per_person | number:'1.0-2' }} TND / personne - reste {{ m.remaining_budget | number:'1.0-2' }} TND</p>
                 <p class="desc" *ngIf="m.offer_description">{{ m.offer_description }}</p>
-                <button type="button" class="add" (click)="addRecommendation(m)">Ajouter ? ma commande</button>
+                <button type="button" class="add" (click)="addRecommendation(m)">Ajouter - ma commande</button>
               </article>
             </div>
           </div>
-          <p class="empty" *ngIf="reco.total_matches === 0">Aucune offre ne correspond ? ce budget pour ce nombre d'invit?s. Essayez d'augmenter le budget ou de r?duire le nombre d'invit?s.</p>
+          <p class="empty" *ngIf="reco.total_matches === 0">Aucune offre ne correspond - ce budget pour ce nombre d'invites. Essayez d'augmenter le budget ou de r duire le nombre d'invites.</p>
         </div>      </section>
 
       <section class="panel">
@@ -104,7 +104,7 @@ import { RecommendationResponse, SmartLifeApiService, SupplierOffer, SupplierPub
           <div><p class="eyebrow">Catalogue</p><h2>{{ selectedCategory || 'Toutes les offres' }}</h2></div>
           <div class="filters">
             <select [(ngModel)]="selectedCategory" (change)="loadSuppliers()">
-              <option value="">Toutes les catégories</option>
+              <option value="">Toutes les categories</option>
               <option *ngFor="let c of categories" [value]="c.name">{{ c.name }}</option>
             </select>
           </div>
@@ -117,7 +117,7 @@ import { RecommendationResponse, SmartLifeApiService, SupplierOffer, SupplierPub
               <div>
                 <span class="pill">{{ s.category }}</span>
                 <h3>{{ s.company_name }}</h3>
-                <p class="muted">{{ s.city || 'Tunisie' }} <span *ngIf="s.phone">· {{ s.phone }}</span></p>
+                <p class="muted">{{ s.city || 'Tunisie' }} <span *ngIf="s.phone"> {{ s.phone }}</span></p>
               </div>
             </div>
             <p class="desc" *ngIf="s.description">{{ s.description }}</p>
@@ -125,18 +125,18 @@ import { RecommendationResponse, SmartLifeApiService, SupplierOffer, SupplierPub
               <div class="offer mini" *ngFor="let o of s.offers">
                 <img class="offer-photo" *ngIf="o.images?.length" [src]="imageSrc(o.images![0].url)" [alt]="o.title" />
                 <div class="offer-top"><strong><a [routerLink]="['/offers', o.id]">{{ o.title }}</a></strong><span class="price">{{ o.price_per_person | number:'1.0-2' }} TND / pers.</span></div>
-                <p class="small">Min {{ o.min_guests }} invités<span *ngIf="o.max_guests"> · Max {{ o.max_guests }}</span><span *ngIf="o.availability_mode && o.availability_mode!=='none'"> • Calendrier / date</span></p>
+                <p class="small">Min {{ o.min_guests }} invites<span *ngIf="o.max_guests">  Max {{ o.max_guests }}</span><span *ngIf="o.availability_mode && o.availability_mode!=='none'">  Calendrier / date</span></p>
                 <p class="desc" *ngIf="o.description">{{ o.description }}</p>
                 <div class="offer-actions">
                   <a class="detail" [routerLink]="['/offers', o.id]">Voir l'offre &amp; choisir une date</a>
-                  <button type="button" class="add" (click)="addOffer(s, o)">Ajouter à ma commande</button>
+                  <button type="button" class="add" (click)="addOffer(s, o)">Ajouter a ma commande</button>
                 </div>
               </div>
             </div>
-            <p class="empty" *ngIf="!s.offers.length">Aucune offre publiée pour le moment.</p>
+            <p class="empty" *ngIf="!s.offers.length">Aucune offre publiee pour le moment.</p>
           </article>
         </div>
-        <p class="empty" *ngIf="!loading && !suppliers.length">Aucune offre dans cette catégorie.</p>
+        <p class="empty" *ngIf="!loading && !suppliers.length">Aucune offre dans cette categorie.</p>
       </section>
     </div>
   `,
@@ -281,7 +281,7 @@ export class SuppliersPageComponent implements OnInit {
   recommend(): void {
     this.recoError = '';
     if (!this.budget || this.budget <= 0 || !this.guests || this.guests < 1) {
-      this.recoError = "Indiquez un budget et un nombre d'invités valides.";
+      this.recoError = "Indiquez un budget et un nombre d'invites valides.";
       return;
     }
     this.loadingReco = true;
@@ -297,12 +297,12 @@ export class SuppliersPageComponent implements OnInit {
 
   addRecommendation(item: SupplierRecommendation): void {
     this.addRecoItem(item);
-    this.cartMessage = 'Ajout? ? votre commande.';
+    this.cartMessage = 'Ajoute a votre commande.';
   }
 
   addPack(items: SupplierRecommendation[]): void {
     items.forEach(i => this.addRecoItem(i));
-    this.cartMessage = `Pack ajout? (${items.length} services) ? votre commande.`;
+    this.cartMessage = `Pack ajoute (${items.length} services) a votre commande.`;
   }
 
   private addRecoItem(item: SupplierRecommendation): void {
@@ -316,10 +316,10 @@ export class SuppliersPageComponent implements OnInit {
       pricePerPerson: item.price_per_person,
       guests: this.guests || 1,
       city: item.city,
-      availabilityMode: (found?.o.availability_mode as any) || 'none',
+      availabilityMode: (found .o.availability_mode as any) || 'none',
       dailyCapacity: found?.o.daily_capacity ?? null,
     });
-    this.cartMessage = 'Ajouté à votre commande.';
+    this.cartMessage = 'Ajoute a votre commande.';
   }
 
   addOffer(supplier: SupplierPublic, offer: SupplierOffer): void {
@@ -335,7 +335,7 @@ export class SuppliersPageComponent implements OnInit {
       availabilityMode: offer.availability_mode || 'none',
       dailyCapacity: offer.daily_capacity ?? null,
     });
-    this.cartMessage = 'Ajouté à votre commande.';
+    this.cartMessage = 'Ajoute a votre commande.';
   }
 
 }

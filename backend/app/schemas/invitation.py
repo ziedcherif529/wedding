@@ -24,7 +24,7 @@ class InvitationConfig(BaseModel):
     background_image_data: str = Field(default='', max_length=4_000_000)
     music_data: str = Field(default='', max_length=6_000_000)
     playful: bool = False
-    welcome_message: str = Field(default='T7adher... hedhi invitation mta3 3ersi! 😄', max_length=240)
+    welcome_message: str = Field(default='T7adher... hedhi invitation mta3 3ersi!', max_length=240)
     rsvp_contact: str = Field(default='', max_length=80)
     show_rsvp: bool = True
     show_countdown: bool = True

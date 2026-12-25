@@ -28,8 +28,8 @@ ORNAMENTS = {'flourish', 'stars', 'leaf', 'minimal'}
 
 DEFAULT_PROGRAM = [
     {'time': '17:00', 'label': 'Accueil & cocktail'},
-    {'time': '18:30', 'label': 'Cérémonie'},
-    {'time': '20:00', 'label': 'Dîner & soirée'},
+    {'time': '18:30', 'label': 'Ceremonie'},
+    {'time': '20:00', 'label': 'Diner & soiree'},
 ]
 
 
@@ -44,8 +44,8 @@ def default_invitation_config(booking: OfferBooking, offer: SupplierOffer | None
         'event_time': '17:00',
         'venue': (offer.title if offer else '')[:200],
         'address': '',
-        'dress_code': 'Tenue de soirée',
-        'message': 'Nous avons le plaisir de vous inviter à célébrer notre union. Votre présence sera notre plus beau cadeau.',
+        'dress_code': 'Tenue de soiree',
+        'message': 'Nous avons le plaisir de vous inviter a celebrer notre union. Votre presence sera notre plus beau cadeau.',
         'theme': 'classic',
         'format': 'card',
         'model': 'classic',
@@ -57,7 +57,7 @@ def default_invitation_config(booking: OfferBooking, offer: SupplierOffer | None
         'background_image_data': '',
         'music_data': '',
         'playful': False,
-        'welcome_message': 'T7adher... hedhi invitation mta3 3ersi! 😄',
+        'welcome_message': 'T7adher... hedhi invitation mta3 3ersi!',
         'rsvp_contact': booking.customer_phone or '',
         'show_rsvp': True,
         'show_countdown': True,
@@ -193,7 +193,7 @@ def export_invitation_responses(code: str, phone: str, db: Session = Depends(get
     summary = _rsvp_summary(rsvps)
     buf = io.StringIO()
     writer = csv.writer(buf)
-    writer.writerow(['Invitation', 'Code de suivi', 'Nom', 'Présence', 'Personnes', 'Message', 'Date de réponse'])
+    writer.writerow(['Invitation', 'Code de suivi', 'Nom', 'Presence', 'Personnes', 'Message', 'Date de reponse'])
     for r in rsvps:
         writer.writerow([
             inv.config.get('title', 'Notre mariage') if isinstance(inv.config, dict) else 'Notre mariage',

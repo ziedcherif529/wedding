@@ -24,7 +24,7 @@ def login(payload: LoginRequest, response: Response, db: Session = Depends(get_d
     if not user or not verify_password(payload.password, user.password_hash):
         raise HTTPException(status_code=401, detail='Incorrect email or password')
     if user.role not in ('ADMIN', 'SUPPLIER'):
-        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail='Espace réservé aux administrateurs et prestataires')
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail='Espace reserve aux administrateurs et prestataires')
     access_token = create_access_token(user.email)
     refresh_token = create_refresh_token(user.email)
     db.add(RefreshToken(id=str(uuid.uuid4()), user_id=user.id, token_hash=refresh_token, expires_at=datetime.now(timezone.utc) + timedelta(days=7)))

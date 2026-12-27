@@ -1,5 +1,6 @@
 ﻿from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.middleware.gzip import GZipMiddleware
 
 from app.api.v1.router import api_router
 from app.core.config import get_settings
@@ -8,6 +9,7 @@ from app.core.database import Base, engine
 settings = get_settings()
 app = FastAPI(title=settings.APP_NAME, version='0.1.0', docs_url='/docs', redoc_url='/redoc')
 
+app.add_middleware(GZipMiddleware, minimum_size=500)
 app.add_middleware(
     CORSMiddleware,
     allow_origins=[origin.strip() for origin in settings.CORS_ORIGINS.split(',') if origin.strip()],

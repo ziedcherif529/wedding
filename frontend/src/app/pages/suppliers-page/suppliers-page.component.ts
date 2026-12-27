@@ -241,35 +241,35 @@ export class SuppliersPageComponent implements OnInit {
   loadSuppliers(): void {
     this.loading = true;
     this.error = '';
-    this.api.getSuppliers(this.selectedCategory || undefined).subscribe({
+    const req$ = this.selectedCategory
+      ? this.api.getSuppliers(this.selectedCategory)
+      : this.api.getSuppliers();
+
+    req$.subscribe({
       next: (s) => {
         this.suppliers = s;
-        this.loading = false;
         if (!this.selectedCategory) {
           this.allSuppliers = s;
-          this.buildCategoryCounts();
+          this.mergeCategories();
+          this.loading = false;
+        } else if (this.allSuppliers.length) {
+          this.mergeCategories();
+          this.loading = false;
         } else {
-          this.api.getSupplierCategories().subscribe({ next: (cats) => this.mergeCategories(cats) });
-          if (!this.allSuppliers.length) {
-            this.api.getSuppliers().subscribe({ next: (all) => { this.allSuppliers = all; this.buildCategoryCounts(); } });
-          } else { this.buildCategoryCounts(); }
+          this.api.getSuppliers().subscribe({
+            next: (all) => { this.allSuppliers = all; this.mergeCategories(); this.loading = false; },
+            error: () => { this.mergeCategories(); this.loading = false; }
+          });
         }
       },
       error: () => { this.error = 'Impossible de charger les prestataires.'; this.loading = false; }
     });
   }
 
-  buildCategoryCounts(): void {
-    this.api.getSupplierCategories().subscribe({
-      next: (cats) => this.mergeCategories(cats),
-      error: () => this.mergeCategories([])
-    });
-  }
-
-  mergeCategories(cats: string[]): void {
+  mergeCategories(): void {
     const counts: Record<string, number> = {};
     for (const s of this.allSuppliers) counts[s.category] = (counts[s.category] || 0) + 1;
-    const names = Array.from(new Set([...cats, ...Object.keys(counts)])).sort((a, b) => a.localeCompare(b));
+    const names = Object.keys(counts).sort((a, b) => a.localeCompare(b));
     this.categories = names.map((name) => ({ name, count: counts[name] || 0 }));
   }
 

@@ -7,7 +7,7 @@ from datetime import date, timedelta
 
 from fastapi import APIRouter, Depends, File, HTTPException, Response, UploadFile, status
 from sqlalchemy import func
-from sqlalchemy.orm import Session, joinedload
+from sqlalchemy.orm import Session, joinedload, selectinload
 
 from app.core.database import get_db
 from app.core.security import get_current_user, hash_password
@@ -100,8 +100,8 @@ def get_my_profile(db: Session, user: User) -> SupplierProfile:
 
 def _offer_view(db: Session, offer: SupplierOffer) -> dict:
     supplier = offer.supplier
-    images = db.query(OfferImage).filter(OfferImage.offer_id == offer.id).order_by(OfferImage.created_at.asc()).all()
-    blocked = db.query(OfferBlockedDate).filter(OfferBlockedDate.offer_id == offer.id).order_by(OfferBlockedDate.blocked_date.asc()).all()
+    images = sorted(offer.images, key=lambda i: (i.created_at, i.id))
+    blocked = sorted(offer.blocked_dates, key=lambda b: b.blocked_date)
     return {
         'id': offer.id,
         'supplier_id': offer.supplier_id,
@@ -191,8 +191,14 @@ def admin_delete_category(category_id: str, db: Session = Depends(get_db), _: Us
 
 
 @router.get('/suppliers', response_model=list[SupplierPublicResponse])
-def list_suppliers(category: str | None = None, db: Session = Depends(get_db)):
-    q = db.query(SupplierProfile).options(joinedload(SupplierProfile.offers).joinedload(SupplierOffer.supplier)).filter(SupplierProfile.is_active == True)  # noqa: E712
+def list_suppliers(response: Response, category: str | None = None, db: Session = Depends(get_db)):
+    q = (db.query(SupplierProfile)
+         .options(
+             selectinload(SupplierProfile.offers).selectinload(SupplierOffer.images),
+             selectinload(SupplierProfile.offers).selectinload(SupplierOffer.blocked_dates),
+             selectinload(SupplierProfile.offers).joinedload(SupplierOffer.supplier),
+         )
+         .filter(SupplierProfile.is_active == True))  # noqa: E712
     if category:
         q = q.filter(SupplierProfile.category == category)
     suppliers = q.order_by(SupplierProfile.category.asc(), SupplierProfile.company_name.asc()).all()
@@ -206,6 +212,7 @@ def list_suppliers(category: str | None = None, db: Session = Depends(get_db)):
             deposit_percent=s.deposit_percent, cancellation_policy=s.cancellation_policy,
             offers=[SupplierOfferResponse.model_validate(_offer_view(db, o)) for o in active_offers],
         ))
+    response.headers['Cache-Control'] = 'public, max-age=60'
     return result
 
 

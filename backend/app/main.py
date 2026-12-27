@@ -123,44 +123,6 @@ except Exception:
 Base.metadata.create_all(bind=engine)
 
 
-def _ensure_invitation_fk():
-    from sqlalchemy import text
-    if engine.dialect.name != 'sqlite':
-        return
-    with engine.begin() as conn:
-        row = conn.execute(text("SELECT sql FROM sqlite_master WHERE type='table' AND name='order_invitations'")).first()
-        if not row or 'offer_bookings_old' not in (row[0] or ''):
-            return
-        conn.execute(text('PRAGMA foreign_keys=off'))
-        conn.execute(text('ALTER TABLE order_invitations RENAME TO order_invitations_old'))
-        conn.execute(text('''
-            CREATE TABLE order_invitations (
-                id VARCHAR NOT NULL,
-                booking_id VARCHAR NOT NULL,
-                tracking_code VARCHAR NOT NULL,
-                config JSON NOT NULL,
-                rsvps JSON NOT NULL,
-                is_published BOOLEAN NOT NULL,
-                created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
-                updated_at DATETIME DEFAULT CURRENT_TIMESTAMP,
-                PRIMARY KEY (id),
-                FOREIGN KEY(booking_id) REFERENCES offer_bookings (id) ON DELETE CASCADE
-            )
-        '''))
-        conn.execute(text('INSERT INTO order_invitations SELECT * FROM order_invitations_old'))
-        conn.execute(text('DROP TABLE order_invitations_old'))
-        conn.execute(text('CREATE INDEX IF NOT EXISTS ix_order_invitations_id ON order_invitations (id)'))
-        conn.execute(text('CREATE INDEX IF NOT EXISTS ix_order_invitations_tracking_code ON order_invitations (tracking_code)'))
-        conn.execute(text('CREATE UNIQUE INDEX IF NOT EXISTS ix_order_invitations_booking_id ON order_invitations (booking_id)'))
-        conn.execute(text('PRAGMA foreign_keys=on'))
-
-
-try:
-    _ensure_invitation_fk()
-except Exception:
-    pass
-
-
 def _ensure_supplier_profile_columns():
     from sqlalchemy import text
     cols = {

@@ -3,6 +3,7 @@ import { Component, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
+import { InvitationPromoComponent } from '../../components/invitation-promo/invitation-promo.component';
 import { PublicNavComponent } from '../../components/public-nav/public-nav.component';
 import { CartService } from '../../services/cart.service';
 import { OfferBooking, SmartLifeApiService } from '../../services/smartlife-api.service';
@@ -10,7 +11,7 @@ import { OfferBooking, SmartLifeApiService } from '../../services/smartlife-api.
 @Component({
   selector: 'app-order-page',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink, PublicNavComponent],
+  imports: [CommonModule, FormsModule, RouterLink, PublicNavComponent, InvitationPromoComponent],
   template: `
     <app-public-nav></app-public-nav>
     <main class="page">
@@ -61,27 +62,16 @@ import { OfferBooking, SmartLifeApiService } from '../../services/smartlife-api.
           <strong>{{ cart.total() | number:'1.0-2' }} TND</strong>
         </div>
 
-        <div class="gift-intro">
-          <span class="gift-badge">Cadeau e-wed</span>
-          <div>
-            <strong>Une e-invitation personnalisée offerte avec chaque commande</strong>
-            <p>Dès la confirmation, vous accéderez directement à votre studio d'invitation : noms, date, lieu, thème, photo, programme et lien à partager avec vos invités.</p>
-          </div>
-        </div>
+        <app-invitation-promo [total]="confirmedTotal || cart.total()" [confirmed]="!!confirmedTotal"></app-invitation-promo>
 
         <p class="notice error" *ngIf="error">{{ error }}</p>
         <p class="success" *ngIf="submitted">{{ submitted }}</p>
-        <div class="gift-banner" *ngIf="created.length">
-          <strong>Cadeau e-wed inclus :</strong> personnalisez votre e-invitation digitale pour chaque commande.
-          <a *ngFor="let b of created" class="gift-link" [routerLink]="['/invitation', b.tracking_code]" [queryParams]="{phone: customerPhone}">Créer l'invitation · {{ b.offer_title || b.tracking_code }}</a>
-        </div>
         <div class="track-list" *ngIf="created.length">
           <div class="track-item" *ngFor="let b of created">
             <strong>{{ b.offer_title || 'Commande' }}</strong>
             <span>Code: {{ b.tracking_code }}</span>
             <span>Statut: {{ b.status || 'new' }}</span>
             <a [routerLink]="['/suivi-commande']" [queryParams]="{code:b.tracking_code, phone: customerPhone}">Suivre</a>
-            <a [routerLink]="['/invitation', b.tracking_code]" [queryParams]="{phone: customerPhone}">Invitation cadeau</a>
           </div>
         </div>
         <div class="actions">
@@ -136,12 +126,6 @@ import { OfferBooking, SmartLifeApiService } from '../../services/smartlife-api.
     .track-list { margin-top:1rem; display:grid; gap:.5rem; }
     .track-item { display:flex; gap:.75rem; flex-wrap:wrap; align-items:center; padding:.75rem 1rem; border:1px solid #dbe6d6; background:#f8fbf7; border-radius:12px; font-size:.88rem; }
     .track-item a { color:#1f4d3a; font-weight:700; }
-    .gift-banner { margin-top:1rem; padding:1rem 1.2rem; border:1px solid #e7d8b5; background:linear-gradient(120deg,#fdf8ec,#f5f9f2); border-radius:14px; font-size:.9rem; display:grid; gap:.5rem; }
-    .gift-link { display:inline-block; color:#1f4d3a; font-weight:750; text-decoration:underline; }
-    .gift-intro { margin-top:1.25rem; padding:1rem 1.2rem; border:1px solid #e6cf94; background:linear-gradient(120deg,#fdf6e4,#f7fbf5); border-radius:14px; display:flex; gap:1rem; align-items:center; }
-    .gift-badge { flex:none; background:#7c5608; color:#fff; padding:.4rem .7rem; border-radius:999px; font-size:.74rem; font-weight:800; letter-spacing:.04em; }
-    .gift-intro strong { display:block; color:#1c1917; font-size:.94rem; }
-    .gift-intro p { margin:.25rem 0 0; color:#57534e; font-size:.83rem; line-height:1.5; }
     .empty-state { text-align:center; padding:3rem 1.5rem; }
     .empty-state h2 { font-size:1.4rem; }
     .empty-state p { color:#64748b; }
@@ -156,6 +140,7 @@ export class OrderPageComponent implements OnInit {
   customerPhone = '';
   availability: Record<string, string> = {};
   created: OfferBooking[] = [];
+  confirmedTotal = 0;
 
   constructor(public cart: CartService, private api: SmartLifeApiService, private router: Router) {}
 
@@ -189,6 +174,7 @@ export class OrderPageComponent implements OnInit {
     const missing = bookable.find(i => !i.bookingDate);
     if (missing) { this.error = `Choisissez une date pour "${missing.offerTitle}".`; return; }
     this.sending = true;
+    this.confirmedTotal = this.cart.total();
     let ok = 0; const errors: string[] = []; this.created = [];
     for (const item of items) {
       try {
@@ -208,12 +194,9 @@ export class OrderPageComponent implements OnInit {
     this.sending = false;
     if (ok) {
       this.cart.clear();
-      if (this.created.length === 1 && !errors.length) {
-        const b = this.created[0];
-        this.router.navigate(['/invitation', b.tracking_code], { queryParams: { phone, gift: '1' } });
-        return;
-      }
       this.submitted = `${ok} commande(s) envoyée(s). Conservez le code de suivi.`;
+    } else {
+      this.confirmedTotal = 0;
     }
     if (errors.length) this.error = errors.join(' | ');
   }

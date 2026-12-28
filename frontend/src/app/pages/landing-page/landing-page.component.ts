@@ -2,12 +2,13 @@ import { CommonModule } from '@angular/common';
 import { Component } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
+import { InvitationPromoComponent } from '../../components/invitation-promo/invitation-promo.component';
 import { PublicNavComponent } from '../../components/public-nav/public-nav.component';
 
 @Component({
   selector: 'app-landing-page',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink, PublicNavComponent],
+  imports: [CommonModule, FormsModule, RouterLink, PublicNavComponent, InvitationPromoComponent],
   template: `
     <div class="page">
       <app-public-nav></app-public-nav>
@@ -71,6 +72,32 @@ import { PublicNavComponent } from '../../components/public-nav/public-nav.compo
             <span class="cat-icon">{{ c.icon }}</span>
             <span class="cat-name">{{ c.name }}</span>
           </a>
+        </div>
+      </section>
+
+      <section class="gift-offer">
+        <div class="gift-copy">
+          <p class="kicker">Cadeau e-wed</p>
+          <h2>Une invitation digitale offerte selon votre commande</h2>
+          <p class="lead dark">Confirmez votre commande et recevez votre invitation en cadeau. Plus votre total est eleve, plus le format est premium.</p>
+          <a routerLink="/commande" class="btn solid">Voir mon offre</a>
+        </div>
+        <div class="gift-tiers">
+          <div class="gift-tier">
+            <span class="gift-amount">1 500 TND+</span>
+            <strong>Carte</strong>
+            <p>Invitation carte digitale offerte.</p>
+          </div>
+          <div class="gift-tier featured">
+            <span class="gift-amount">3 000 TND+</span>
+            <strong>Video</strong>
+            <p>Invitation video offerte.</p>
+          </div>
+          <div class="gift-tier">
+            <span class="gift-amount">4 500 TND+</span>
+            <strong>Site web</strong>
+            <p>Invitation site web offerte.</p>
+          </div>
         </div>
       </section>
 
@@ -170,6 +197,15 @@ import { PublicNavComponent } from '../../components/public-nav/public-nav.compo
     .cat:hover { transform:translateY(-3px); box-shadow:0 10px 30px rgba(28,25,23,.06); }
     .cat-icon { display:block; font-size:1rem; margin-bottom:.7rem; font-family: Inter, system-ui, sans-serif; color:#1f4d3a; font-weight:800; }
     .cat-name { font-family: Inter, system-ui, sans-serif; font-size:.84rem; color:#44403c; font-weight:500; line-height:1.4; }
+    .gift-offer { display:grid; grid-template-columns:1fr 1.1fr; gap:2rem; padding-top:4rem; padding-bottom:4rem; border-top:1px solid #e7e0d6; align-items:center; }
+    .gift-copy h2 { margin:0 0 .8rem; font-size:clamp(1.8rem,3.5vw,3rem); line-height:1.08; letter-spacing:-.03em; }
+    .gift-copy .lead { margin-bottom:1.2rem; }
+    .gift-tiers { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:1rem; }
+    .gift-tier { background:#fff; border:1px solid #e7e0d6; border-radius:20px; padding:1.25rem; box-shadow:0 8px 24px rgba(28,25,23,.04); }
+    .gift-tier.featured { border-color:#d8c389; background:linear-gradient(180deg,#fffdf6,#fbf4df); }
+    .gift-amount { display:inline-block; font-family:Inter,system-ui,sans-serif; font-size:.72rem; font-weight:800; letter-spacing:.08em; color:#7c5608; margin-bottom:.7rem; }
+    .gift-tier strong { display:block; font-family:Inter,system-ui,sans-serif; font-size:1.2rem; color:#1c1917; margin-bottom:.35rem; }
+    .gift-tier p { margin:0; color:#57534e; font-family:Inter,system-ui,sans-serif; font-size:.88rem; line-height:1.6; }
     .how { display:grid; grid-template-columns:.9fr 1.1fr; gap:3rem; padding-top:4.5rem; padding-bottom:4.5rem; border-top:1px solid #e7e0d6; border-bottom:1px solid #e7e0d6; align-items:start; }
     .how h2 { text-align:left; margin-bottom:1rem; }
     .steps { display:grid; gap:1.5rem; }
@@ -183,12 +219,12 @@ import { PublicNavComponent } from '../../components/public-nav/public-nav.compo
     .cta-band .kicker { margin-bottom:.75rem; }
     .footer { padding-top:2rem; padding-bottom:2.5rem; display:flex; justify-content:space-between; align-items:center; gap:1rem; border-top:1px solid #e7e0d6; }
     .footer p { margin:0; font-family: Inter, system-ui, sans-serif; color:#78716c; font-size:.9rem; }
-    @media (max-width: 1000px) { .cat-grid { grid-template-columns:repeat(3, minmax(0,1fr)); } }
+    @media (max-width: 1000px) { .cat-grid { grid-template-columns:repeat(3, minmax(0,1fr)); } .gift-tiers { grid-template-columns:1fr; } }
     @media (max-width: 860px) {
-      .hero, .how { grid-template-columns:1fr; }
+      .hero, .how, .gift-offer { grid-template-columns:1fr; }
       .planner-card { max-width:none; margin-left:0; }
-      .cta-band { flex-direction:column; align-items:flex-start; padding:2rem; }
-      .links a:not(.btn) { display:none; }
+      .cta-band { flex-direction:column; align-items:flex-start; margin:0 4vw 3rem; padding:2rem; }
+      .nav { flex-wrap:wrap; }
     }
     @media (max-width: 560px) { .cat-grid { grid-template-columns:repeat(2, minmax(0,1fr)); } .trust { gap:1rem; } .sep { display:none; } .footer { flex-direction:column; align-items:flex-start; } }
   `]

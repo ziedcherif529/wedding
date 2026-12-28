@@ -14,19 +14,19 @@ import { Component, Input } from '@angular/core';
       <div class="tiers">
         <div class="tier" [class.on]="tier() === 'site'" [class.won]="confirmed && tier() === 'site'">
           <strong>Site web</strong>
-          <span>Plus de 4 500 TND</span>
+          <span>4 500 TND et plus</span>
         </div>
         <div class="tier" [class.on]="tier() === 'video'" [class.won]="confirmed && tier() === 'video'">
           <strong>Video</strong>
-          <span>Plus de 3 000 TND</span>
+          <span>3 000 TND et plus</span>
         </div>
         <div class="tier" [class.on]="tier() === 'carte'" [class.won]="confirmed && tier() === 'carte'">
           <strong>Carte</strong>
-          <span>Plus de 1 500 TND</span>
+          <span>1 500 TND et plus</span>
         </div>
       </div>
       <p class="level" *ngIf="confirmed && tier()">Vous beneficiez de l'invitation <strong>{{ label() }}</strong>.</p>
-      <p class="level" *ngIf="confirmed && !tier()">Ajoutez plus de 1 500 TND a votre commande pour recevoir une invitation carte offerte.</p>
+      <p class="level" *ngIf="confirmed && !tier()">Atteignez 1 500 TND pour recevoir une invitation carte offerte.</p>
     </div>
   `,
   styles: [`
@@ -50,9 +50,9 @@ export class InvitationPromoComponent {
   @Input() confirmed = false;
 
   tier(): 'carte' | 'video' | 'site' | '' {
-    if (this.total > 4500) return 'site';
-    if (this.total > 3000) return 'video';
-    if (this.total > 1500) return 'carte';
+    if (this.total >= 4500) return 'site';
+    if (this.total >= 3000) return 'video';
+    if (this.total >= 1500) return 'carte';
     return '';
   }
 

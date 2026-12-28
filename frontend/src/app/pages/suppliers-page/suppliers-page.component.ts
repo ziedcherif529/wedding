@@ -96,7 +96,7 @@ import { RecommendationResponse, SmartLifeApiService, SupplierOffer, SupplierPub
               </article>
             </div>
           </div>
-          <p class="empty" *ngIf="reco.total_matches === 0">Aucune offre ne correspond - ce budget pour ce nombre d'invites. Essayez d'augmenter le budget ou de r duire le nombre d'invites.</p>
+          <p class="empty" *ngIf="reco.total_matches === 0">Aucune offre ne correspond a ce budget pour ce nombre d'invites. Essayez d'augmenter le budget ou de reduire le nombre d'invites.</p>
         </div>      </section>
 
       <section class="panel">
@@ -123,7 +123,7 @@ import { RecommendationResponse, SmartLifeApiService, SupplierOffer, SupplierPub
             <p class="desc" *ngIf="s.description">{{ s.description }}</p>
             <div class="offers" *ngIf="s.offers.length">
               <div class="offer mini" *ngFor="let o of s.offers">
-                <img class="offer-photo" *ngIf="o.images?.length" [src]="imageSrc(o.images![0].url)" [alt]="o.title" />
+                <img class="offer-photo" *ngIf="o.images?.length" [src]="imageSrc(o.images![0].url)" [alt]="o.title" loading="lazy" decoding="async" />
                 <div class="offer-top"><strong><a [routerLink]="['/offers', o.id]">{{ o.title }}</a></strong><span class="price">{{ o.price_per_person | number:'1.0-2' }} TND / pers.</span></div>
                 <p class="small">Min {{ o.min_guests }} invites<span *ngIf="o.max_guests">  Max {{ o.max_guests }}</span><span *ngIf="o.availability_mode && o.availability_mode!=='none'">  Calendrier / date</span></p>
                 <p class="desc" *ngIf="o.description">{{ o.description }}</p>

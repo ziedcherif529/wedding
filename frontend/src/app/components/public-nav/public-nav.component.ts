@@ -44,8 +44,8 @@ export class PublicNavComponent {
     { label: 'Bijoux & or', name: 'Bijoux & or' },
     { label: 'Salle / espace', name: 'Salle / espace' },
     { label: 'Serveurs', name: 'Serveurs' },
-    { label: 'Hlou & salé', name: 'Hlou & salé' },
-    { label: 'Photo & vidéo', name: 'Photo & vidéo' },
+    { label: 'Hlou & sale', name: 'Hlou & sale' },
+    { label: 'Photo & video', name: 'Photo & video' },
   ];
 
   constructor(public cart: CartService) {}

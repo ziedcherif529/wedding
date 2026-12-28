@@ -157,8 +157,10 @@ def ensure_categories(db: Session) -> list[str]:
 
 
 @router.get('/suppliers/categories')
-def list_categories(db: Session = Depends(get_db)):
-    return ensure_categories(db)
+def list_categories(response: Response, db: Session = Depends(get_db)):
+    result = ensure_categories(db)
+    response.headers['Cache-Control'] = 'public, max-age=60'
+    return result
 
 
 @router.post('/admin/suppliers/categories', status_code=status.HTTP_201_CREATED)
@@ -223,7 +225,13 @@ def recommend_suppliers(payload: dict, db: Session = Depends(get_db)):
     if budget <= 0:
         raise HTTPException(status_code=400, detail='Budget must be greater than 0')
 
-    suppliers = db.query(SupplierProfile).options(joinedload(SupplierProfile.offers)).filter(SupplierProfile.is_active == True).all()  # noqa: E712
+    suppliers = (db.query(SupplierProfile)
+                 .options(
+                     selectinload(SupplierProfile.offers).selectinload(SupplierOffer.images),
+                     selectinload(SupplierProfile.offers).selectinload(SupplierOffer.blocked_dates),
+                     selectinload(SupplierProfile.offers).joinedload(SupplierOffer.supplier),
+                 )
+                 .filter(SupplierProfile.is_active == True).all())  # noqa: E712
     recommendations = []
     for s in suppliers:
         for o in s.offers:
@@ -475,7 +483,7 @@ def supplier_update_me(payload: dict, db: Session = Depends(get_db), current_use
 @router.get('/supplier/offers', response_model=list[SupplierOfferResponse])
 def supplier_list_offers(db: Session = Depends(get_db), current_user: User = Depends(require_supplier)):
     profile = get_my_profile(db, current_user)
-    offers = db.query(SupplierOffer).options(joinedload(SupplierOffer.supplier)).filter(SupplierOffer.supplier_id == profile.id).order_by(SupplierOffer.created_at.desc()).all()
+    offers = db.query(SupplierOffer).options(joinedload(SupplierOffer.supplier), selectinload(SupplierOffer.images), selectinload(SupplierOffer.blocked_dates)).filter(SupplierOffer.supplier_id == profile.id).order_by(SupplierOffer.created_at.desc()).all()
     return [SupplierOfferResponse.model_validate(_offer_view(db, o)) for o in offers]
 
 
@@ -492,7 +500,7 @@ def supplier_create_offer(payload: SupplierOfferCreate, db: Session = Depends(ge
     db.add(offer)
     db.commit()
     db.refresh(offer)
-    offer = db.query(SupplierOffer).options(joinedload(SupplierOffer.supplier)).filter(SupplierOffer.id == offer.id).first()
+    offer = db.query(SupplierOffer).options(joinedload(SupplierOffer.supplier), selectinload(SupplierOffer.images), selectinload(SupplierOffer.blocked_dates)).filter(SupplierOffer.id == offer.id).first()
     return SupplierOfferResponse.model_validate(_offer_view(db, offer))
 
 
@@ -513,7 +521,7 @@ def supplier_update_offer(offer_id: str, payload: SupplierOfferUpdate, db: Sessi
         setattr(offer, k, v)
     db.commit()
     db.refresh(offer)
-    offer = db.query(SupplierOffer).options(joinedload(SupplierOffer.supplier)).filter(SupplierOffer.id == offer.id).first()
+    offer = db.query(SupplierOffer).options(joinedload(SupplierOffer.supplier), selectinload(SupplierOffer.images), selectinload(SupplierOffer.blocked_dates)).filter(SupplierOffer.id == offer.id).first()
     return SupplierOfferResponse.model_validate(_offer_view(db, offer))
 
 
@@ -530,7 +538,7 @@ def supplier_delete_offer(offer_id: str, db: Session = Depends(get_db), current_
 
 @router.get('/suppliers/offers/{offer_id}', response_model=SupplierOfferResponse)
 def public_offer_detail(offer_id: str, db: Session = Depends(get_db)):
-    offer = db.query(SupplierOffer).options(joinedload(SupplierOffer.supplier)).filter(SupplierOffer.id == offer_id, SupplierOffer.is_active == True).first()  # noqa: E712
+    offer = db.query(SupplierOffer).options(joinedload(SupplierOffer.supplier), selectinload(SupplierOffer.images), selectinload(SupplierOffer.blocked_dates)).filter(SupplierOffer.id == offer_id, SupplierOffer.is_active == True).first()  # noqa: E712
     if not offer:
         raise HTTPException(status_code=404, detail='Offer not found')
     return SupplierOfferResponse.model_validate(_offer_view(db, offer))
@@ -726,7 +734,7 @@ def offer_availability(offer_id: str, start: date, end: date, db: Session = Depe
 
 @router.post('/suppliers/offers/{offer_id}/bookings', response_model=OfferBookingResponse, status_code=status.HTTP_201_CREATED)
 def create_offer_booking(offer_id: str, payload: OfferBookingCreate, db: Session = Depends(get_db)):
-    offer = db.query(SupplierOffer).options(joinedload(SupplierOffer.supplier)).filter(SupplierOffer.id == offer_id, SupplierOffer.is_active == True).first()  # noqa: E712
+    offer = db.query(SupplierOffer).options(joinedload(SupplierOffer.supplier), selectinload(SupplierOffer.images), selectinload(SupplierOffer.blocked_dates)).filter(SupplierOffer.id == offer_id, SupplierOffer.is_active == True).first()  # noqa: E712
     if not offer:
         raise HTTPException(status_code=404, detail='Offer not found')
     if offer.availability_mode in ('calendar', 'stock'):

@@ -1,4 +1,4 @@
-﻿import { CommonModule } from '@angular/common';
+import { CommonModule } from '@angular/common';
 import { Component } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
@@ -15,18 +15,18 @@ import { PublicNavComponent } from '../../components/public-nav/public-nav.compo
       <section class="hero">
         <div class="hero-left">
           <p class="kicker">Planification de mariage en Tunisie</p>
-          <h1>Le mariage de vos rêves,<br><span class="accent">au bon prix.</span></h1>
-          <p class="lead">e-wed réunit les meilleurs prestataires, calcule ce que votre budget peut offrir par invité, et vous aide à organiser chaque détail sans stress.</p>
+          <h1>Le mariage de vos reves,<br><span class="accent">au bon prix.</span></h1>
+          <p class="lead">e-wed reunit les meilleurs prestataires, calcule ce que votre budget peut offrir par invite, et vous aide a organiser chaque detail sans stress.</p>
           <div class="hero-actions">
-            <a routerLink="/suppliers" class="btn solid">Explorer les catégories</a>
+            <a routerLink="/suppliers" class="btn solid">Explorer les categories</a>
             <a routerLink="/commande" class="btn ghost">Voir ma commande</a>
           </div>
           <div class="trust">
-            <div class="trust-item"><strong>+10</strong><span>catégories</span></div>
+            <div class="trust-item"><strong>+10</strong><span>categories</span></div>
             <div class="sep"></div>
             <div class="trust-item"><strong>TND</strong><span>prix par personne</span></div>
             <div class="sep"></div>
-            <div class="trust-item"><strong>100%</strong><span>personnalisé</span></div>
+            <div class="trust-item"><strong>100%</strong><span>personnalise</span></div>
           </div>
         </div>
 
@@ -45,7 +45,7 @@ import { PublicNavComponent } from '../../components/public-nav/public-nav.compo
               </div>
             </div>
             <div class="field">
-              <label>Nombre d'invités</label>
+              <label>Nombre d'invites</label>
               <div class="input-wrap">
                 <input type="number" [(ngModel)]="guests" min="1" placeholder="200">
                 <span class="unit">pers.</span>
@@ -53,10 +53,10 @@ import { PublicNavComponent } from '../../components/public-nav/public-nav.compo
             </div>
             <div class="result" *ngIf="budget && guests">
               <div class="result-row">
-                <span>Budget par invité</span>
+                <span>Budget par invite</span>
                 <strong>{{ (budget / guests) | number:'1.0-2' }} TND</strong>
               </div>
-              <p class="result-note">Découvrez les offres compatibles dans chaque catégorie.</p>
+              <p class="result-note">Decouvrez les offres compatibles dans chaque categorie.</p>
             </div>
             <button class="btn solid full" (click)="goSearch()">Voir les offres compatibles</button>
           </div>
@@ -65,7 +65,7 @@ import { PublicNavComponent } from '../../components/public-nav/public-nav.compo
 
       <section class="categories">
         <p class="kicker center">Tout pour votre jour J</p>
-        <h2>Choisissez votre catégorie</h2>
+        <h2>Choisissez votre categorie</h2>
         <div class="cat-grid">
           <a class="cat" *ngFor="let c of categories" [routerLink]="['/suppliers']" [queryParams]="{ category: c.name }">
             <span class="cat-icon">{{ c.icon }}</span>
@@ -76,23 +76,23 @@ import { PublicNavComponent } from '../../components/public-nav/public-nav.compo
 
       <section class="how">
         <div class="how-left">
-          <p class="kicker">Comment ça marche</p>
-          <h2>Trois étapes. Zéro confusion.</h2>
-          <p class="lead dark">Une expérience pensée pour les couples tunisiens qui veulent organiser leur mariage avec clarté.</p>
+          <p class="kicker">Comment ca marche</p>
+          <h2>Trois etapes. Zero confusion.</h2>
+          <p class="lead dark">Une experience pensee pour les couples tunisiens qui veulent organiser leur mariage avec clarte.</p>
         </div>
         <div class="steps">
           <div class="step">
             <div class="step-num">01</div>
             <div>
-              <h3>Définissez votre budget</h3>
-              <p>Indiquez votre budget total et le nombre d'invités. On calcule ce qui est réaliste pour vous.</p>
+              <h3>Definissez votre budget</h3>
+              <p>Indiquez votre budget total et le nombre d'invites. On calcule ce qui est realiste pour vous.</p>
             </div>
           </div>
           <div class="step">
             <div class="step-num">02</div>
             <div>
               <h3>Comparez les offres</h3>
-              <p>Parcourez les offres par catégorie : maquillage, bijoux & or, salle, serveurs, hlou & salé, photo & vidéo.</p>
+              <p>Parcourez les offres par categorie : maquillage, bijoux & or, salle, serveurs, hlou & sale, photo & video.</p>
             </div>
           </div>
           <div class="step">
@@ -107,15 +107,15 @@ import { PublicNavComponent } from '../../components/public-nav/public-nav.compo
 
       <section class="cta-band">
         <div>
-          <p class="kicker">Prêt à commencer ?</p>
-          <h2>Votre mariage mérite une organisation à la hauteur.</h2>
+          <p class="kicker">Pret a commencer ?</p>
+          <h2>Votre mariage merite une organisation a la hauteur.</h2>
         </div>
-        <a routerLink="/suppliers" class="btn solid light">Découvrir les catégories</a>
+        <a routerLink="/suppliers" class="btn solid light">Decouvrir les categories</a>
       </section>
 
       <footer class="footer">
         <div class="brand"><span class="brand-mark">eW</span><span class="brand-name">e-wed</span></div>
-        <p>Planifiez mieux. Célébrez plus.</p>
+        <p>Planifiez mieux. Celebrez plus.</p>
       </footer>
     </div>
   `,
@@ -201,9 +201,9 @@ export class LandingPageComponent {
     { icon: '02', name: 'Bijoux & or' },
     { icon: '03', name: 'Salle / espace' },
     { icon: '04', name: 'Serveurs' },
-    { icon: '05', name: 'Hlou & salé' },
-    { icon: '06', name: 'Photo & vidéo' },
-    { icon: '07', name: 'Décoration' },
+    { icon: '05', name: 'Hlou & sale' },
+    { icon: '06', name: 'Photo & video' },
+    { icon: '07', name: 'Decoration' },
     { icon: '08', name: 'Fleuriste' },
     { icon: '09', name: 'Hammam & soins' },
     { icon: '10', name: 'Remise en forme' },

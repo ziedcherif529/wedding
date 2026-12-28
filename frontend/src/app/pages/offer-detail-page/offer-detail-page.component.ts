@@ -22,16 +22,16 @@ interface DayCell {
   template: `
     <app-public-nav></app-public-nav>
     <main class="page" *ngIf="offer; else loadingTpl">
-      <div class="breadcrumb"><a routerLink="/suppliers">Prestataires</a> <span>›</span> {{ offer.supplier_category || 'Offre' }} <span>›</span> {{ offer.title }}</div>
+      <div class="breadcrumb"><a routerLink="/suppliers">Prestataires</a> <span>&rsaquo;</span> {{ offer.supplier_category || 'Offre' }} <span>&rsaquo;</span> {{ offer.title }}</div>
       <div class="layout">
         <section class="gallery">
           <div class="main-image">
-            <img *ngIf="activeImage" [src]="imageSrc(activeImage.url)" [alt]="offer.title" />
-            <div *ngIf="!activeImage" class="placeholder">Photos à venir</div>
+            <img *ngIf="activeImage" [src]="imageSrc(activeImage.url)" [alt]="offer.title" [attr.loading]="offer.images?.length && offer.images![0].id !== activeImage.id ? 'lazy' : 'eager'" decoding="async" />
+            <div *ngIf="!activeImage" class="placeholder">Photos a venir</div>
           </div>
           <div class="thumbs" *ngIf="(offer.images || []).length > 1">
             <button type="button" class="thumb" *ngFor="let img of offer.images" [class.active]="activeImage?.id===img.id" (click)="activeImage=img">
-              <img [src]="imageSrc(img.url)" [alt]="offer.title" />
+              <img [src]="imageSrc(img.url)" [alt]="offer.title" loading="lazy" decoding="async" />
             </button>
           </div>
         </section>
@@ -39,10 +39,10 @@ interface DayCell {
         <section class="details">
           <span class="pill">{{ offer.supplier_category }}</span>
           <h1>{{ offer.title }}</h1>
-          <p class="supplier">{{ offer.supplier_name }}<span *ngIf="offer.supplier_city"> • {{ offer.supplier_city }}</span></p>
+          <p class="supplier">{{ offer.supplier_name }}<span *ngIf="offer.supplier_city">  {{ offer.supplier_city }}</span></p>
           <p class="price">{{ offer.price_per_person | number:'1.0-2' }} TND / personne</p>
           <p class="desc" *ngIf="offer.description">{{ offer.description }}</p>
-          <p class="muted" *ngIf="offer.min_guests">Minimum {{ offer.min_guests }} invité(s)<span *ngIf="offer.max_guests"> • maximum {{ offer.max_guests }}</span></p>
+          <p class="muted" *ngIf="offer.min_guests">Minimum {{ offer.min_guests }} invite(s)<span *ngIf="offer.max_guests"> &middot; maximum {{ offer.max_guests }}</span></p>
 
           <div class="trust">
             <p *ngIf="offer.deposit_percent!=null"><strong>Acompte:</strong> {{ offer.deposit_percent }}%</p>
@@ -53,9 +53,9 @@ interface DayCell {
 
           <div class="calendar" *ngIf="bookable">
             <div class="cal-head">
-              <button type="button" class="nav" (click)="prevMonth()">‹</button>
+              <button type="button" class="nav" (click)="prevMonth()">&lsaquo;</button>
               <strong>{{ monthLabel }}</strong>
-              <button type="button" class="nav" (click)="nextMonth()">›</button>
+              <button type="button" class="nav" (click)="nextMonth()">&rsaquo;</button>
             </div>
             <p class="legend"><span class="dot ok"></span> Disponible <span class="dot no"></span> Indisponible (rouge)</p>
             <div class="cal-grid">
@@ -64,26 +64,26 @@ interface DayCell {
               <button type="button" class="cal-day" *ngFor="let c of calCells"
                 [class.unavailable]="!c.available" [class.selected]="selectedDate===c.date"
                 [disabled]="!c.available" [attr.data-date]="c.date"
-                [title]="(c.available ? ('Disponible' + (c.remaining != null ? ' · Restant: ' + c.remaining : '')) : 'Indisponible') + (c.requested ? ' · ' + c.requested + ' demande(s)' : '')"
+                [title]="(c.available ? ('Disponible' + (c.remaining != null ? ' &middot; Restant: ' + c.remaining : '')) : 'Indisponible') + (c.requested ? ' &middot; ' + c.requested + ' demande(s)' : '')"
                 (click)="selectDate(c)"><span>{{ c.day }}</span><small *ngIf="c.requested" class="req">{{ c.requested }}</small></button>
             </div>
-            <p class="hint" *ngIf="selectedDate">Date choisie : <strong>{{ selectedDate }}</strong> <span *ngIf="selectedRemaining != null">· Restant ce jour : {{ selectedRemaining }}</span> <span *ngIf="selectedRequested>0">· {{ selectedRequested }} autre(s) demande(s) sur cette date</span></p>
+            <p class="hint" *ngIf="selectedDate">Date choisie : <strong>{{ selectedDate }}</strong> <span *ngIf="selectedRemaining != null"> &middot; Restant ce jour : {{ selectedRemaining }}</span> <span *ngIf="selectedRequested>0"> &middot; {{ selectedRequested }} autre(s) demande(s) sur cette date</span></p>
             <p class="hint" *ngIf="!selectedDate">Choisissez une date disponible pour continuer.</p>
           </div>
 
           <div class="config">
-            <label>Quantité / invités
+            <label>Quantite / invites
               <input type="number" min="1" [attr.max]="maxAllowed" [(ngModel)]="quantity" (ngModelChange)="clampQuantity()" />
             </label>
             <div class="total">
-              <span>Total estimé</span>
+              <span>Total estime</span>
               <strong>{{ offer.price_per_person * quantity | number:'1.0-2' }} TND</strong>
             </div>
           </div>
 
           <p class="error" *ngIf="error">{{ error }}</p>
-          <button type="button" class="add-btn" [disabled]="bookable && !selectedDate" (click)="addToCart()">Ajouter à ma commande</button>
-          <p class="muted small">Vous pourrez renseigner votre nom et téléphone à l'étape suivante.</p>
+          <button type="button" class="add-btn" [disabled]="bookable && !selectedDate" (click)="addToCart()">Ajouter a ma commande</button>
+          <p class="muted small">Vous pourrez renseigner votre nom et telephone a l'etape suivante.</p>
         </section>
       </div>
     </main>

@@ -1,7 +1,7 @@
-﻿import { CommonModule } from '@angular/common';
+import { CommonModule } from '@angular/common';
 import { Component, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { Router, RouterLink } from '@angular/router';
+import { RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 import { InvitationPromoComponent } from '../../components/invitation-promo/invitation-promo.component';
 import { PublicNavComponent } from '../../components/public-nav/public-nav.component';
@@ -17,8 +17,8 @@ import { OfferBooking, SmartLifeApiService } from '../../services/smartlife-api.
     <main class="page">
       <section class="hero">
         <p class="eyebrow">Sans compte</p>
-        <h1>Ma commande personnalisée</h1>
-        <p class="sub">Composez votre sélection, changez le nombre d'invités, choisissez une date si le prestataire l'exige, puis envoyez la demande.</p>
+        <h1>Ma commande personnalisee</h1>
+        <p class="sub">Composez votre selection, changez le nombre d'invites, choisissez une date si le prestataire l'exige, puis envoyez la demande.</p>
       </section>
 
       <section class="panel" *ngIf="cart.count(); else empty">
@@ -27,18 +27,18 @@ import { OfferBooking, SmartLifeApiService } from '../../services/smartlife-api.
             <div class="item-main">
               <span class="pill">{{ item.category }}</span>
               <h2><a [routerLink]="['/offers', item.offerId]">{{ item.offerTitle }}</a></h2>
-              <p class="muted">{{ item.supplierName }} <span *ngIf="item.city">• {{ item.city }}</span></p>
+              <p class="muted">{{ item.supplierName }} <span *ngIf="item.city"> &middot; {{ item.city }}</span></p>
               <p class="muted" *ngIf="item.availabilityMode && item.availabilityMode!=='none'">
-                <span *ngIf="item.availabilityMode==='stock'">Quantité limitée par jour</span>
-                <span *ngIf="item.availabilityMode==='calendar'">Date de réservation requise</span>
-                <span *ngIf="item.dailyCapacity"> • {{ item.dailyCapacity }}/jour</span>
+                <span *ngIf="item.availabilityMode==='stock'">Quantite limitee par jour</span>
+                <span *ngIf="item.availabilityMode==='calendar'">Date de reservation requise</span>
+                <span *ngIf="item.dailyCapacity"> &middot; {{ item.dailyCapacity }}/jour</span>
               </p>
             </div>
             <div class="item-side">
               <label *ngIf="item.availabilityMode && item.availabilityMode!=='none'">Date
                 <input type="date" [(ngModel)]="item.bookingDate" (ngModelChange)="onDateChange(item)" />
               </label>
-              <label>{{ item.availabilityMode==='stock' ? 'Quantité' : 'Invités / Qté' }}
+              <label>{{ item.availabilityMode==='stock' ? 'Quantite' : 'Invites / Qte' }}
                 <input type="number" min="1" [attr.max]="item.dailyCapacity || null" [(ngModel)]="item.guests" (ngModelChange)="cart.setGuests(item.key, item.guests)" />
               </label>
               <p class="unit">{{ item.pricePerPerson | number:'1.0-2' }} TND / pers.</p>
@@ -51,13 +51,13 @@ import { OfferBooking, SmartLifeApiService } from '../../services/smartlife-api.
 
         <div class="contact">
           <label>Nom *<input [(ngModel)]="customerName" placeholder="Votre nom" required></label>
-          <label>Téléphone *<input [(ngModel)]="customerPhone" placeholder="Ex: 22 222 222" required></label>
+          <label>Telephone *<input [(ngModel)]="customerPhone" placeholder="Ex: 22 222 222" required></label>
         </div>
 
         <div class="summary">
           <div>
-            <p class="label">Total estimé</p>
-            <p class="note">Prix indicatif. Les réservations avec date/quantité sont vérifiées à l'envoi.</p>
+            <p class="label">Total estime</p>
+            <p class="note">Prix indicatif. Les reservations avec date/quantite sont verifiees a l'envoi.</p>
           </div>
           <strong>{{ cart.total() | number:'1.0-2' }} TND</strong>
         </div>
@@ -76,15 +76,15 @@ import { OfferBooking, SmartLifeApiService } from '../../services/smartlife-api.
         </div>
         <div class="actions">
           <button type="button" class="ghost" (click)="cart.clear()" [disabled]="sending">Tout effacer</button>
-          <button type="button" class="primary" (click)="submit()" [disabled]="sending">{{ sending ? 'Envoi...' : 'Confirmer / réserver les dates' }}</button>
+          <button type="button" class="primary" (click)="submit()" [disabled]="sending">{{ sending ? 'Envoi...' : 'Confirmer / reserver les dates' }}</button>
         </div>
       </section>
 
       <ng-template #empty>
         <section class="panel empty-state">
-          <h2>Votre sélection est vide</h2>
-          <p>Choisissez une catégorie, puis ajoutez des offres à votre commande.</p>
-          <a routerLink="/suppliers" class="primary link">Voir les catégories</a>
+          <h2>Votre selection est vide</h2>
+          <p>Choisissez une categorie, puis ajoutez des offres a votre commande.</p>
+          <a routerLink="/suppliers" class="primary link">Voir les categories</a>
         </section>
       </ng-template>
     </main>
@@ -142,7 +142,7 @@ export class OrderPageComponent implements OnInit {
   created: OfferBooking[] = [];
   confirmedTotal = 0;
 
-  constructor(public cart: CartService, private api: SmartLifeApiService, private router: Router) {}
+  constructor(public cart: CartService, private api: SmartLifeApiService) {}
 
   ngOnInit(): void {
     this.cart.items().filter(i => i.bookingDate).forEach(i => this.onDateChange(i));
@@ -155,7 +155,7 @@ export class OrderPageComponent implements OnInit {
       const days = await firstValueFrom(this.api.getOfferAvailability(item.offerId, item.bookingDate, item.bookingDate));
       const d = days?.[0];
       if (!d) return;
-      const demandes = d.requested_count && d.requested_count > 0 ? ` · ${d.requested_count} autre(s) demande(s) sur cette date` : '';
+      const demandes = d.requested_count && d.requested_count > 0 ? `  ${d.requested_count} autre(s) demande(s) sur cette date` : '';
       this.availability[item.key] = !d.is_available ? 'Date indisponible, choisissez une autre date.' : ((d.remaining_quantity == null ? 'Date disponible.' : `Restant ce jour: ${d.remaining_quantity}`) + demandes);
     } catch {
       this.availability[item.key] = '';
@@ -169,7 +169,7 @@ export class OrderPageComponent implements OnInit {
     const name = this.customerName.trim();
     const phone = this.customerPhone.trim();
     if (!name) { this.error = 'Indiquez votre nom.'; return; }
-    if (!phone) { this.error = 'Indiquez votre numéro de téléphone.'; return; }
+    if (!phone) { this.error = 'Indiquez votre numero de telephone.'; return; }
     const bookable = items.filter(i => i.availabilityMode && i.availabilityMode !== 'none');
     const missing = bookable.find(i => !i.bookingDate);
     if (missing) { this.error = `Choisissez une date pour "${missing.offerTitle}".`; return; }
@@ -194,7 +194,7 @@ export class OrderPageComponent implements OnInit {
     this.sending = false;
     if (ok) {
       this.cart.clear();
-      this.submitted = `${ok} commande(s) envoyée(s). Conservez le code de suivi.`;
+      this.submitted = `${ok} commande(s) envoyee(s). Conservez le code de suivi.`;
     } else {
       this.confirmedTotal = 0;
     }

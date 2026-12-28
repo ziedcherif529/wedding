@@ -16,17 +16,17 @@ import { OfferBooking, SmartLifeApiService } from '../../services/smartlife-api.
       <section class="hero">
         <p class="eyebrow">Suivi</p>
         <h1>Suivre ma commande</h1>
-        <p class="sub">Entrez votre code de suivi et le numéro de téléphone utilisé lors de la commande.</p>
+        <p class="sub">Entrez votre code de suivi et le numero de telephone utilise lors de la commande.</p>
       </section>
       <section class="panel">
         <div class="form">
           <label>Code de suivi<input [(ngModel)]="code" placeholder="EW-XXXXXXXX"></label>
-          <label>Téléphone<input [(ngModel)]="phone" placeholder="Votre numéro"></label>
+          <label>Telephone<input [(ngModel)]="phone" placeholder="Votre numero"></label>
           <button class="primary" type="button" (click)="track()" [disabled]="loading">{{ loading ? 'Recherche...' : 'Voir le statut' }}</button>
         </div>
         <p class="error" *ngIf="error">{{ error }}</p>
         <div class="history" *ngIf="history.length">
-          <p class="muted">Mes codes récents:</p>
+          <p class="muted">Mes codes recents:</p>
           <button type="button" class="chip" *ngFor="let h of history" (click)="code=h.code; phone=h.phone; track()">{{ h.code }}</button>
         </div>
         <div class="result" *ngIf="booking">
@@ -35,7 +35,7 @@ import { OfferBooking, SmartLifeApiService } from '../../services/smartlife-api.
           <div class="row"><span>Prestation</span><strong>{{ booking.offer_title }}</strong></div>
           <div class="row"><span>Prestataire</span><strong>{{ booking.supplier_name }}</strong></div>
           <div class="row"><span>Date</span><strong>{{ booking.booking_date || 'Sans date' }}</strong></div>
-          <div class="row"><span>Quantité</span><strong>{{ booking.quantity }}</strong></div>
+          <div class="row"><span>Quantite</span><strong>{{ booking.quantity }}</strong></div>
           <div class="row" *ngIf="booking.supplier_note"><span>Message prestataire</span><strong>{{ booking.supplier_note }}</strong></div>
           <p class="muted" *ngIf="booking.supplier_whatsapp">Contact prestataire: {{ booking.supplier_whatsapp }}</p>
           <app-invitation-promo [total]="0" [confirmed]="false"></app-invitation-promo>
@@ -93,11 +93,11 @@ export class OrderTrackingPageComponent implements OnInit {
   }
 
   statusLabel(s?: string): string {
-    return ({ new: 'Nouvelle', confirmed: 'Confirmée', refused: 'Refusée', completed: 'Terminée', cancelled: 'Annulée' } as any)[s || 'new'] || s || 'Nouvelle';
+    return ({ new: 'Nouvelle', confirmed: 'Confirmee', refused: 'Refusee', completed: 'Terminee', cancelled: 'Annulee' } as any)[s || 'new'] || s || 'Nouvelle';
   }
 
   track(): void {
-    if (!this.code.trim() || !this.phone.trim()) { this.error = 'Code et téléphone requis.'; return; }
+    if (!this.code.trim() || !this.phone.trim()) { this.error = 'Code et telephone requis.'; return; }
     this.loading = true; this.error = ''; this.booking = null;
     this.api.trackOrder(this.code.trim(), this.phone.trim()).subscribe({
       next: (b) => {

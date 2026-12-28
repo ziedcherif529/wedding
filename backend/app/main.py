@@ -190,3 +190,8 @@ app.include_router(api_router)
 def root():
     return {'app': settings.APP_NAME, 'status': 'running'}
 
+
+@app.get('/api/health')
+def health():
+    return {'status': 'ok'}
+

@@ -7,10 +7,14 @@
   --forest-tint: #eef4ea;
   --gold: #8a6a3d;
   --gold-bright: #b98d47;
+  --gold-soft: #f7eed8;
+  --gold-tint: #fbf5e7;
+  --gold-line: #ead8ad;
   --cream: #fbf8f4;
   --line: #e8e1d6;
-  --font-sans: 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, Roboto, Helvetica, Arial, sans-serif;
-  --font-serif: Georgia, 'Times New Roman', serif;
+  --shadow-soft: 0 18px 48px rgba(28, 25, 23, 0.06);
+  --font-sans: 'Plus Jakarta Sans', 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, Roboto, Helvetica, Arial, sans-serif;
+  --font-serif: 'Cormorant Garamond', Georgia, 'Times New Roman', serif;
 }
 
 html { scroll-behavior: smooth; }
@@ -36,6 +40,15 @@ button, a {
   -webkit-tap-highlight-color: transparent;
 }
 
-::selection { background: #cfe0c8; color: var(--forest-deep); }
+::selection { background: #d9e8d3; color: var(--forest-deep); }
 
 :focus-visible { outline: 2px solid var(--gold-bright); outline-offset: 2px; }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

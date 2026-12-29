@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, OnInit } from '@angular/core';
+import { Component, OnDestroy, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { environment } from '../../../environments/environment';
@@ -16,21 +16,22 @@ import { RecommendationResponse, SmartLifeApiService, SupplierOffer, SupplierPub
       <app-public-nav></app-public-nav>
 
       <section class="hero">
-        <p class="eyebrow">Catalogue e-wed</p>
-        <h1>Trouvez les bonnes offres pour votre mariage</h1>
-        <p class="sub">Choisissez une categorie, comparez les offres par personne, et trouvez ce qui correspond a votre budget.</p>
-        <p class="cart-msg" *ngIf="cartMessage">{{ cartMessage }}</p>
+        <div class="hero-inner">
+          <p class="eyebrow">Catalogue e-wed</p>
+          <h1>Trouvez les meilleures offres pour votre mariage</h1>
+          <p class="sub">Choisissez une catégorie, comparez les prix par personne et composez une sélection adaptée à votre budget.</p>
+        </div>
       </section>
 
       <section class="panel">
         <div class="panel-head">
-          <div><p class="eyebrow">Categories</p><h2>Parcourir par categorie</h2></div>
-          <button class="ghost" *ngIf="selectedCategory" (click)="selectCategory('')">Voir tout</button>
+          <div><p class="eyebrow">Catégories</p><h2>Parcourir par catégorie</h2></div>
+          <button type="button" class="ghost" *ngIf="selectedCategory" (click)="selectCategory('')">Voir tout le catalogue</button>
         </div>
         <div class="cat-grid">
-          <button class="cat-card" *ngFor="let c of categories" [class.active]="selectedCategory === c.name" (click)="selectCategory(c.name)">
-            <span class="cat-name">{{ c.name }}</span>
-            <span class="cat-count">{{ c.count }} offre(s)</span>
+          <button type="button" class="cat-card" *ngFor="let c of categories" [class.active]="selectedCategory === c.name" (click)="selectCategory(c.name)">
+            <span class="cat-name">{{ catLabel(c.name) }}</span>
+            <span class="cat-count">{{ c.count }} {{ c.count > 1 ? 'prestataires' : 'prestataire' }}</span>
           </button>
         </div>
       </section>
@@ -44,36 +45,36 @@ import { RecommendationResponse, SmartLifeApiService, SupplierOffer, SupplierPub
         </div>
         <div class="reco-form">
           <label>Budget total (TND)<input type="number" min="0" [(ngModel)]="budget" placeholder="Ex: 15000"></label>
-          <label>Nombre d'invites<input type="number" min="1" [(ngModel)]="guests" placeholder="Ex: 200"></label>
-          <button class="primary" (click)="recommend()" [disabled]="loadingReco">{{ loadingReco ? 'Calcul...' : 'Voir les recommandations' }}</button>
+          <label>Nombre d'invités<input type="number" min="1" [(ngModel)]="guests" placeholder="Ex: 200"></label>
+          <button type="button" class="primary" (click)="recommend()" [disabled]="loadingReco">{{ loadingReco ? 'Calcul en cours…' : 'Voir les recommandations' }}</button>
         </div>
         <p class="notice error" *ngIf="recoError">{{ recoError }}</p>
         <div *ngIf="reco" class="reco-result">
-          <p class="reco-summary"><strong>{{ reco.total_matches }}</strong> offre(s) compatibles pour <strong>{{ reco.guests }}</strong> invites avec <strong>{{ reco.budget | number:'1.0-2' }} TND</strong>.</p>
+          <p class="reco-summary"><strong>{{ reco.total_matches }}</strong> offre(s) compatible(s) pour <strong>{{ reco.guests }}</strong> invités avec <strong>{{ reco.budget | number:'1.0-2' }} TND</strong>.</p>
 
-          <div class="packs" *ngIf="reco.packs .length">
+          <div class="packs" *ngIf="reco.packs && reco.packs.length">
             <div class="packs-head">
               <div>
-                <p class="eyebrow">Compositions pretes</p>
-                <h3>Packs recommandes (du plus malin au plus complet)</h3>
-                <p class="muted">Chaque pack combine plusieurs categories et prestataires, sans depasser votre budget.</p>
+                <p class="eyebrow">Compositions prêtes</p>
+                <h3>Packs recommandés, du plus malin au plus complet</h3>
+                <p class="muted">Chaque pack combine plusieurs catégories et prestataires, sans dépasser votre budget.</p>
               </div>
             </div>
             <div class="pack-grid">
               <article class="pack-card" *ngFor="let p of reco.packs; let i = index" [class.featured]="i===1">
                 <div class="pack-top">
-                  <span class="pack-badge">{{ i===0 ? 'Le moins cher' : i===1 ? 'Meilleur equilibre' : 'Le plus complet' }}</span>
+                  <span class="pack-badge">{{ i===0 ? 'Le moins cher' : i===1 ? 'Meilleur équilibre' : 'Le plus complet' }}</span>
                   <h4>{{ p.name }}</h4>
                   <p class="pack-total">{{ p.total | number:'1.0-2' }} TND</p>
-                  <p class="small">Reste {{ p.remaining_budget | number:'1.0-2' }} TND - {{ p.categories_count }} categorie(s)</p>
+                  <p class="small">Reste {{ p.remaining_budget | number:'1.0-2' }} TND &middot; {{ p.categories_count }} catégorie(s)</p>
                 </div>
                 <p class="desc">{{ p.description }}</p>
                 <ul class="pack-items">
                   <li *ngFor="let it of p.items">
-                    <span class="pack-cat">{{ it.category }}</span>
+                    <span class="pack-cat">{{ catLabel(it.category) }}</span>
                     <div class="pack-item-main">
                       <strong>{{ it.offer_title }}</strong>
-                      <small>{{ it.company_name }}<span *ngIf="it.city"> - {{ it.city }}</span></small>
+                      <small>{{ it.company_name }}<span *ngIf="it.city"> &middot; {{ it.city }}</span></small>
                     </div>
                     <span class="pack-price">{{ it.estimated_total | number:'1.0-2' }} TND</span>
                   </li>
@@ -84,131 +85,81 @@ import { RecommendationResponse, SmartLifeApiService, SupplierOffer, SupplierPub
           </div>
 
           <div class="reco-group" *ngFor="let cat of recoCategories()">
-            <h3>{{ cat }}</h3>
+            <h3>{{ catLabel(cat) }}</h3>
             <div class="offers">
               <article class="offer" *ngFor="let m of reco!.by_category[cat]">
-                <div class="offer-top"><span class="pill">{{ m.category }}</span><strong>{{ m.estimated_total | number:'1.0-2' }} TND</strong></div>
+                <div class="offer-top"><span class="pill">{{ catLabel(m.category) }}</span><strong>{{ m.estimated_total | number:'1.0-2' }} TND</strong></div>
                 <h4>{{ m.offer_title }}</h4>
-                <p class="muted">{{ m.company_name }} <span *ngIf="m.city">- {{ m.city }}</span></p>
-                <p class="small">{{ m.price_per_person | number:'1.0-2' }} TND / personne - reste {{ m.remaining_budget | number:'1.0-2' }} TND</p>
+                <p class="muted">{{ m.company_name }} <span *ngIf="m.city">&middot; {{ m.city }}</span></p>
+                <p class="small">{{ m.price_per_person | number:'1.0-2' }} TND / personne &middot; reste {{ m.remaining_budget | number:'1.0-2' }} TND</p>
                 <p class="desc" *ngIf="m.offer_description">{{ m.offer_description }}</p>
-                <button type="button" class="add" (click)="addRecommendation(m)">Ajouter - ma commande</button>
+                <button type="button" class="add" (click)="addRecommendation(m)">+ Ajouter à ma commande</button>
               </article>
             </div>
           </div>
-          <p class="empty" *ngIf="reco.total_matches === 0">Aucune offre ne correspond a ce budget pour ce nombre d'invites. Essayez d'augmenter le budget ou de reduire le nombre d'invites.</p>
-        </div>      </section>
+          <p class="empty" *ngIf="reco.total_matches === 0">Aucune offre ne correspond à ce budget pour ce nombre d'invités. Essayez d'augmenter le budget ou de réduire le nombre d'invités.</p>
+        </div>
+      </section>
 
-      <section class="panel">
+      <section class="panel" id="catalogue">
         <div class="panel-head row">
-          <div><p class="eyebrow">Catalogue</p><h2>{{ selectedCategory || 'Toutes les offres' }}</h2></div>
+          <div><p class="eyebrow">Catalogue</p><h2>{{ selectedCategory ? catLabel(selectedCategory) : 'Toutes les offres' }}</h2></div>
           <div class="filters">
-            <select [(ngModel)]="selectedCategory" (change)="loadSuppliers()">
-              <option value="">Toutes les categories</option>
-              <option *ngFor="let c of categories" [value]="c.name">{{ c.name }}</option>
+            <select [(ngModel)]="selectedCategory" (change)="loadSuppliers()" aria-label="Filtrer par catégorie">
+              <option value="">Toutes les catégories</option>
+              <option *ngFor="let c of categories" [value]="c.name">{{ catLabel(c.name) }}</option>
             </select>
           </div>
         </div>
-        <p class="notice" *ngIf="loading">Chargement...</p>
+        <p class="notice" *ngIf="loading">Chargement des prestataires…</p>
         <p class="notice error" *ngIf="error">{{ error }}</p>
-        <div class="supplier-grid">
+        <div class="supplier-grid" *ngIf="!loading">
           <article class="supplier-card" *ngFor="let s of suppliers">
             <div class="supplier-head">
               <div>
-                <span class="pill">{{ s.category }}</span>
+                <span class="pill">{{ catLabel(s.category) }}</span>
                 <h3>{{ s.company_name }}</h3>
-                <p class="muted">{{ s.city || 'Tunisie' }} <span *ngIf="s.phone"> {{ s.phone }}</span></p>
+                <p class="muted">{{ s.city || 'Tunisie' }}<span *ngIf="s.phone"> &middot; {{ s.phone }}</span></p>
               </div>
             </div>
             <p class="desc" *ngIf="s.description">{{ s.description }}</p>
             <div class="offers" *ngIf="s.offers.length">
               <div class="offer mini" *ngFor="let o of s.offers">
-                <img class="offer-photo" *ngIf="o.images?.length" [src]="imageSrc(o.images![0].url)" [alt]="o.title" loading="lazy" decoding="async" />
+                <a class="photo-link" *ngIf="o.images?.length" [routerLink]="['/offers', o.id]">
+                  <img class="offer-photo" [src]="imageSrc(o.images![0].url)" [alt]="o.title" loading="lazy" decoding="async" />
+                </a>
                 <div class="offer-top"><strong><a [routerLink]="['/offers', o.id]">{{ o.title }}</a></strong><span class="price">{{ o.price_per_person | number:'1.0-2' }} TND / pers.</span></div>
-                <p class="small">Min {{ o.min_guests }} invites<span *ngIf="o.max_guests">  Max {{ o.max_guests }}</span><span *ngIf="o.availability_mode && o.availability_mode!=='none'">  Calendrier / date</span></p>
+                <p class="small">Min {{ o.min_guests }} invités<span *ngIf="o.max_guests"> &middot; Max {{ o.max_guests }}</span><span *ngIf="o.availability_mode && o.availability_mode!=='none'"> &middot; Réservation par date</span></p>
                 <p class="desc" *ngIf="o.description">{{ o.description }}</p>
                 <div class="offer-actions">
-                  <a class="detail" [routerLink]="['/offers', o.id]">Voir l'offre &amp; choisir une date</a>
-                  <button type="button" class="add" (click)="addOffer(s, o)">Ajouter a ma commande</button>
+                  <a class="detail" [routerLink]="['/offers', o.id]">Voir l'offre &amp; choisir une date &rarr;</a>
+                  <button type="button" class="add" (click)="addOffer(s, o)">+ Ajouter à ma commande</button>
                 </div>
               </div>
             </div>
-            <p class="empty" *ngIf="!s.offers.length">Aucune offre publiee pour le moment.</p>
+            <p class="empty" *ngIf="!s.offers.length">Aucune offre publiée pour le moment.</p>
           </article>
         </div>
-        <p class="empty" *ngIf="!loading && !suppliers.length">Aucune offre dans cette categorie.</p>
+        <div class="empty-block" *ngIf="!loading && !error && !suppliers.length">
+          <p class="empty-title">{{ selectedCategory ? 'Aucune offre dans cette catégorie pour le moment.' : 'Aucune offre disponible pour le moment.' }}</p>
+          <p class="empty-sub">Découvrez les autres catégories déjà disponibles sur e-wed.</p>
+          <button type="button" class="primary" *ngIf="selectedCategory" (click)="selectCategory('')">Voir toutes les offres</button>
+        </div>
       </section>
+
+      <div class="toast" *ngIf="cartMessage" role="status" aria-live="polite">
+        <div class="toast-body">
+          <strong>Commande mise à jour</strong>
+          <span>{{ cartMessage }}</span>
+        </div>
+        <a routerLink="/commande">Voir ma commande &rarr;</a>
+        <button type="button" class="toast-close" (click)="cartMessage = ''" aria-label="Fermer la notification">&times;</button>
+      </div>
     </div>
   `,
-  styles: [`
-    :host { display:block; }
-    .page { min-height:100vh; background:var(--cream); color:var(--ink); font-family:var(--font-sans); }
-    .hero { padding:3rem 6vw 1rem; max-width:1100px; }
-    .eyebrow { color:var(--gold); text-transform:uppercase; font-size:.72rem; font-weight:800; letter-spacing:.14em; margin:0 0 .45rem; }
-    h1 { margin:0 0 .6rem; font-size:clamp(1.9rem,4vw,3.2rem); letter-spacing:-.04em; max-width:820px; font-family:var(--font-serif); color:var(--ink); }
-    .sub { color:var(--muted); max-width:760px; margin:0; line-height:1.75; }
-    .panel { background:#fff; border:1px solid var(--line); border-radius:22px; box-shadow:0 12px 34px rgba(28,25,23,.045); padding:1.5rem; margin:1.25rem 6vw; }
-    .panel-head { margin-bottom:1rem; display:flex; justify-content:space-between; gap:1rem; align-items:flex-start; flex-wrap:wrap; }
-    .panel-head.row { align-items:end; }
-    h2 { margin:0; font-size:1.35rem; letter-spacing:-.03em; font-family: Georgia, 'Times New Roman', serif; } h3 { margin:.2rem 0; font-size:1.05rem; } h4 { margin:.35rem 0 .2rem; font-size:1rem; }
-    .cat-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(180px,1fr)); gap:.9rem; }
-    .cat-card { text-align:left; padding:1.05rem; border-radius:16px; border:1px solid var(--line); background:#fcfaf7; cursor:pointer; transition:transform .16s, border-color .16s, box-shadow .16s; }
-    .cat-card:hover { transform:translateY(-3px); border-color:#b7c7ad; box-shadow:0 8px 22px rgba(31,77,58,.08); }
-    .cat-card.active { background:var(--forest-tint); border-color:#7c9a6d; box-shadow:0 0 0 2px rgba(124,154,109,.15); }
-    .cat-name { display:block; font-weight:700; color:var(--ink); font-size:.92rem; margin-bottom:.35rem; }
-    .cat-count { display:block; font-size:.76rem; color:var(--soft); }
-    .reco-form { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:1rem; align-items:end; }
-    label { display:grid; gap:.35rem; font-weight:600; font-size:.9rem; color:#374151; }
-    input, select { padding:.8rem .9rem; border:1px solid #d8d3ca; border-radius:12px; font:inherit; background:#fff; transition:border-color .15s, box-shadow .15s; }
-    input:focus, select:focus { outline:none; border-color:var(--forest); box-shadow:0 0 0 3px rgba(31,77,58,.10); }
-    .primary { padding:.85rem 1.1rem; border:0; border-radius:12px; background:linear-gradient(135deg,#2f6a52,#1f4d3a); color:#fff; font-weight:700; cursor:pointer; box-shadow:0 6px 18px rgba(31,77,58,.18); transition:transform .15s, box-shadow .15s; }
-    .primary:hover { transform:translateY(-1px); box-shadow:0 10px 24px rgba(31,77,58,.24); }
-    .primary:disabled { opacity:.7; cursor:wait; }
-    .ghost { background:#f5f3ef; border:1px solid var(--line); color:#44403c; padding:.65rem .9rem; border-radius:10px; cursor:pointer; font-weight:600; }
-    .ghost:hover { background:#ece7df; }
-    .add { margin-top:.75rem; padding:.55rem .85rem; border:1px solid #b7c7ad; background:var(--forest-tint); color:var(--forest); border-radius:10px; cursor:pointer; font:inherit; font-weight:700; font-size:.8rem; transition:background .15s, transform .15s; }
-    .add:hover { background:#e4efe0; transform:translateY(-1px); }
-    .cart-msg { color:#166534; font-size:.85rem; margin:.75rem 0 0; }
-    .reco-summary { margin:1rem 0; color:#334155; }
-    .reco-group { margin-top:1.2rem; }
-    .offers { display:grid; grid-template-columns:repeat(auto-fill,minmax(240px,1fr)); gap:1rem; margin-top:.75rem; }
-    .offer { border:1px solid var(--line); border-radius:16px; padding:1rem; background:#fcfaf7; transition:border-color .15s, box-shadow .15s; }
-    .offer:hover { border-color:#c9d8c2; box-shadow:0 8px 22px rgba(28,25,23,.05); }
-    .offer.mini { background:#faf8f4; }
-    .offer-photo { width:100%; height:140px; object-fit:cover; border-radius:12px; margin-bottom:.6rem; }
-    .offer-top strong a { color:var(--ink); text-decoration:none; }
-    .offer-top strong a:hover { color:var(--forest); text-decoration:underline; }
-    .offer-actions { display:flex; flex-direction:column; gap:.45rem; align-items:flex-start; }
-    .detail { font-size:.8rem; font-weight:700; color:var(--forest); text-decoration:none; margin-top:.75rem; }
-    .detail:hover { text-decoration:underline; }
-    .offer-top { display:flex; justify-content:space-between; gap:.75rem; align-items:flex-start; }
-    .pill { display:inline-block; background:var(--forest-tint); color:var(--forest); padding:.25rem .65rem; border-radius:999px; font-size:.72rem; font-weight:700; }
-    .muted { color:#64748b; margin:.2rem 0; font-size:.88rem; } .small { color:#475569; font-size:.82rem; margin:.25rem 0; }
-    .desc { color:#4b5563; font-size:.88rem; margin:.45rem 0 0; white-space:pre-line; }
-    .price { color:var(--forest); font-weight:700; font-size:.85rem; white-space:nowrap; }
-    .packs { margin:1rem 0 1.5rem; padding:1.25rem; border:1px solid var(--line); border-radius:18px; background:#faf8f3; }
-    .packs-head h3 { margin:.2rem 0 .35rem; font-size:1.2rem; }
-    .pack-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:1rem; margin-top:1rem; }
-    .pack-card { background:#fff; border:1px solid var(--line); border-radius:18px; padding:1.15rem; display:flex; flex-direction:column; gap:.75rem; box-shadow:0 8px 24px rgba(28,25,23,.04); transition:transform .16s, box-shadow .16s; }
-    .pack-card:hover { transform:translateY(-3px); box-shadow:0 14px 32px rgba(31,77,58,.10); }
-    .pack-card.featured { border-color:#b7c7ad; box-shadow:0 10px 28px rgba(31,77,58,.10); }
-    .pack-badge { display:inline-block; font-size:.72rem; font-weight:800; color:#7c5608; background:#fdf4dc; border:1px solid #ecd89a; border-radius:999px; padding:.25rem .65rem; margin-bottom:.5rem; }
-    .pack-card h4 { margin:0; font-size:1.05rem; }
-    .pack-total { margin:.3rem 0 0; font-size:1.5rem; font-weight:800; color:var(--forest); }
-    .pack-items { list-style:none; padding:0; margin:0; display:grid; gap:.55rem; }
-    .pack-items li { display:grid; grid-template-columns:auto 1fr auto; gap:.6rem; align-items:start; padding-top:.55rem; border-top:1px dashed var(--line); }
-    .pack-cat { font-size:.68rem; font-weight:800; color:var(--forest); background:var(--forest-tint); padding:.2rem .5rem; border-radius:999px; white-space:nowrap; }
-    .pack-item-main strong { display:block; font-size:.86rem; color:var(--ink); }
-    .pack-item-main small { color:var(--soft); font-size:.75rem; }
-    .pack-price { font-weight:700; font-size:.8rem; color:#44403c; white-space:nowrap; }
-    .primary.full { width:100%; margin-top:auto; }
-    .supplier-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:1rem; }
-    .supplier-card { border:1px solid var(--line); border-radius:18px; padding:1.15rem; background:#fff; box-shadow:0 4px 16px rgba(28,25,23,.025); }
-    .notice { color:#475569; } .error { color:#b91c1c; } .empty { color:#64748b; padding:.75rem 0; }
-    @media (max-width: 800px) { .reco-form { grid-template-columns:1fr; } .panel { margin:1rem 4vw; } .hero { padding:2rem 4vw 1rem; } }
-  `]
+  styles: [`:host{display:block}.page{min-height:100vh;background:var(--cream);color:var(--ink);font-family:var(--font-sans);padding-bottom:4rem;position:relative}.hero{padding:3.2rem 6vw 1.2rem;position:relative;overflow:hidden}.hero::before{content:'';position:absolute;top:-180px;right:-80px;width:620px;height:520px;border-radius:50%;background:radial-gradient(circle,rgba(185,141,71,.13),transparent 65%);pointer-events:none}.hero-inner{max-width:1200px;position:relative}.eyebrow{color:var(--gold);text-transform:uppercase;font-size:.72rem;font-weight:800;letter-spacing:.15em;margin:0 0 .5rem}h1{margin:0 0 .7rem;font-size:clamp(2.3rem,4.4vw,3.8rem);line-height:1.08;font-weight:600;letter-spacing:-.02em;max-width:860px;font-family:var(--font-serif);color:var(--ink)}.sub{color:var(--muted);max-width:720px;margin:0;line-height:1.75;font-size:1rem}.panel{background:#fff;border:1px solid var(--line);border-radius:26px;box-shadow:0 16px 44px rgba(28,25,23,.04);padding:1.8rem;margin:1.4rem 6vw 0}.panel-head{margin-bottom:1.2rem;display:flex;justify-content:space-between;gap:1rem;align-items:flex-start;flex-wrap:wrap}.panel-head.row{align-items:end}h2{margin:0;font-size:clamp(1.6rem,2.6vw,2.1rem);font-weight:600;letter-spacing:-.015em;font-family:var(--font-serif)}h3{margin:.35rem 0 .2rem;font-family:var(--font-serif);font-size:1.3rem;font-weight:600}h4{margin:.35rem 0 .2rem;font-size:1rem}.cat-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:.85rem}.cat-card{text-align:left;padding:1.05rem 1.1rem;border-radius:16px;border:1px solid var(--line);background:#fcfaf7;cursor:pointer;font:inherit;transition:transform .2s,border-color .2s,box-shadow .2s,background .2s}.cat-card:hover{transform:translateY(-3px);border-color:#b7c7ad;box-shadow:0 10px 24px rgba(31,77,58,.08);background:#fff}.cat-card.active{background:linear-gradient(135deg,#285b45,#173b2c);border-color:#173b2c;box-shadow:0 12px 26px rgba(23,59,44,.2)}.cat-card.active .cat-name{color:#fff}.cat-card.active .cat-count{color:rgba(247,238,216,.85)}.cat-name{display:block;font-weight:700;color:var(--ink);font-size:.94rem;margin-bottom:.3rem}.cat-count{display:block;font-size:.77rem;color:var(--soft)}.reco-form{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem;align-items:end}label{display:grid;gap:.4rem;font-weight:600;font-size:.88rem;color:#3f3b36}input,select{padding:.85rem 1rem;border:1px solid #d8d3ca;border-radius:12px;font:inherit;background:#fcfaf7;transition:border-color .18s,box-shadow .18s,background .18s;color:var(--ink)}input:focus,select:focus{outline:none;border-color:var(--forest);background:#fff;box-shadow:0 0 0 4px rgba(31,77,58,.10)}select{cursor:pointer}.primary{padding:.88rem 1.2rem;border:0;border-radius:999px;background:linear-gradient(135deg,#2f6a52,#173b2c);color:#fff;font-weight:700;cursor:pointer;box-shadow:0 10px 24px rgba(31,77,58,.2);transition:transform .18s,box-shadow .18s}.primary:hover:not(:disabled){transform:translateY(-2px);box-shadow:0 14px 28px rgba(31,77,58,.26)}.primary:disabled{opacity:.7;cursor:wait}.ghost{background:#f7f4ee;border:1px solid var(--line);color:#44403c;padding:.62rem 1rem;border-radius:999px;cursor:pointer;font:inherit;font-weight:600;font-size:.85rem;transition:background .18s,border-color .18s}.ghost:hover{background:#efeae1;border-color:#d6cfc2}.add{margin-top:.85rem;padding:.58rem .95rem;border:1px solid #bfd0b7;background:var(--forest-tint);color:var(--forest);border-radius:999px;cursor:pointer;font:inherit;font-weight:700;font-size:.8rem;transition:background .18s,transform .18s,box-shadow .18s}.add:hover{background:var(--forest);border-color:var(--forest);color:#fff;transform:translateY(-1px);box-shadow:0 8px 18px rgba(31,77,58,.16)}.reco-result{margin-top:.5rem}.reco-summary{margin:1.15rem 0 .5rem;color:#334155;background:#f7faf5;border:1px solid #e1ebdc;padding:.85rem 1.1rem;border-radius:14px;font-size:.92rem}.reco-group{margin-top:1.5rem}.offers{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:1rem;margin-top:.75rem}.offer{border:1px solid var(--line);border-radius:18px;padding:1.1rem;background:#fcfaf7;transition:border-color .2s,box-shadow .2s,transform .2s}.offer:hover{border-color:#c9d8c2;box-shadow:0 12px 26px rgba(28,25,23,.06);transform:translateY(-2px);background:#fff}.offer.mini{background:#fcfaf7;display:flex;flex-direction:column}.offer.mini .offer-actions{margin-top:auto}.photo-link{display:block;border-radius:12px;overflow:hidden;margin-bottom:.75rem;background:#f3efe8}.offer-photo{width:100%;height:155px;object-fit:cover;display:block;border-radius:12px;transition:transform .45s cubic-bezier(.2,.7,.2,1)}.photo-link:hover .offer-photo{transform:scale(1.05)}.offer-top strong a{color:var(--ink);text-decoration:none}.offer-top strong a:hover{color:var(--forest)}.offer-actions{display:flex;flex-direction:column;gap:.4rem;align-items:flex-start}.detail{font-size:.8rem;font-weight:700;color:var(--forest);text-decoration:none;margin-top:.65rem;transition:color .18s}.detail:hover{color:var(--forest-deep);text-decoration:underline}.offer-top{display:flex;justify-content:space-between;gap:.65rem;align-items:flex-start;flex-wrap:wrap}.pill{display:inline-block;background:var(--forest-tint);color:var(--forest);padding:.25rem .7rem;border-radius:999px;font-size:.72rem;font-weight:700}.muted{color:#6b7280;margin:.25rem 0;font-size:.87rem}.small{color:#57534e;font-size:.8rem;margin:.3rem 0;line-height:1.55}.desc{color:#4b5563;font-size:.86rem;margin:.45rem 0 0;line-height:1.6;white-space:pre-line;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}.price{color:var(--forest);font-weight:800;font-size:.85rem;white-space:nowrap}.packs{margin:1.2rem 0 1.6rem;padding:1.5rem;border:1px solid var(--gold-line);border-radius:22px;background:linear-gradient(135deg,#fdfaf2,#f6faf4)}.packs-head h3{margin:.2rem 0 .35rem;font-size:1.4rem}.pack-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:1.1rem;margin-top:1.2rem}.pack-card{background:#fff;border:1px solid var(--line);border-radius:20px;padding:1.25rem;display:flex;flex-direction:column;gap:.8rem;box-shadow:0 10px 28px rgba(28,25,23,.04);transition:transform .2s,box-shadow .2s}.pack-card:hover{transform:translateY(-4px);box-shadow:0 18px 38px rgba(31,77,58,.1)}.pack-card.featured{border:1.5px solid var(--forest);box-shadow:0 16px 38px rgba(31,77,58,.12);position:relative}.pack-badge{display:inline-block;font-size:.7rem;font-weight:800;color:#7c5608;background:#fdf4dc;border:1px solid #ecd89a;border-radius:999px;padding:.25rem .65rem;margin-bottom:.5rem}.pack-card.featured .pack-badge{background:var(--forest);color:#fff;border-color:var(--forest)}.pack-card h4{margin:0;font-family:var(--font-serif);font-size:1.35rem;font-weight:600}.pack-total{margin:.2rem 0 0;font-family:var(--font-serif);font-size:2rem;font-weight:700;color:var(--forest);line-height:1.1}.pack-items{list-style:none;padding:0;margin:0;display:grid;gap:.55rem}.pack-items li{display:grid;grid-template-columns:auto 1fr auto;gap:.6rem;align-items:start;padding-top:.6rem;border-top:1px dashed var(--line)}.pack-cat{font-size:.67rem;font-weight:800;color:var(--forest);background:var(--forest-tint);padding:.2rem .5rem;border-radius:999px;white-space:nowrap}.pack-item-main strong{display:block;font-size:.85rem;color:var(--ink);line-height:1.35}.pack-item-main small{color:var(--soft);font-size:.74rem}.pack-price{font-weight:700;font-size:.8rem;color:#44403c;white-space:nowrap}.primary.full{width:100%;margin-top:auto;border-radius:12px}.supplier-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:1.1rem}.supplier-card{border:1px solid var(--line);border-radius:22px;padding:1.25rem;background:#fff;box-shadow:0 6px 20px rgba(28,25,23,.03);transition:transform .2s,box-shadow .2s,border-color .2s;display:flex;flex-direction:column}.supplier-card:hover{transform:translateY(-3px);border-color:#cbd8c4;box-shadow:0 16px 36px rgba(31,77,58,.08)}.supplier-card>.offers{grid-template-columns:1fr}.notice{color:#475569}.error{color:#b91c1c}.empty{color:#64748b;padding:.5rem 0;font-size:.88rem}.empty-block{text-align:center;padding:2.4rem 1rem 1.5rem;background:#fcfaf7;border:1px dashed var(--line);border-radius:20px}.empty-title{margin:0 0 .35rem;font-family:var(--font-serif);font-size:1.35rem;font-weight:600;color:var(--ink)}.empty-sub{margin:0 0 1.1rem;color:var(--soft);font-size:.88rem}.toast{position:fixed;right:22px;bottom:22px;z-index:80;display:flex;align-items:center;gap:1rem;background:#173b2c;color:#f8f5ef;padding:1rem 1.2rem;border-radius:18px;box-shadow:0 20px 50px rgba(23,59,44,.32);border:1px solid rgba(232,201,138,.28);max-width:calc(100vw - 32px);animation:toastIn .25s cubic-bezier(.2,.7,.2,1)}.toast-body{display:grid;gap:.15rem}.toast-body strong{font-size:.86rem;color:#f2d59b}.toast-body span{font-size:.85rem;color:#eef4ea}.toast a{color:#fff;font-weight:700;font-size:.84rem;text-decoration:none;white-space:nowrap;background:rgba(255,255,255,.12);padding:.5rem .85rem;border-radius:999px;transition:background .18s}.toast a:hover{background:rgba(255,255,255,.22)}.toast-close{background:transparent;border:0;color:rgba(255,255,255,.65);font-size:1.2rem;cursor:pointer;padding:0 .1rem;line-height:1}.toast-close:hover{color:#fff}@keyframes toastIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}@media (max-width:800px){.reco-form{grid-template-columns:1fr}.panel{margin:1.1rem 4vw 0;padding:1.25rem;border-radius:22px}.hero{padding:2.2rem 4vw 1rem}.toast{left:16px;right:16px;bottom:16px;flex-wrap:wrap;justify-content:space-between}}`]
 })
-export class SuppliersPageComponent implements OnInit {
+export class SuppliersPageComponent implements OnInit, OnDestroy {
   categories: { name: string; count: number }[] = [];
   suppliers: SupplierPublic[] = [];
   allSuppliers: SupplierPublic[] = [];
@@ -221,6 +172,7 @@ export class SuppliersPageComponent implements OnInit {
   loadingReco = false;
   recoError = '';
   cartMessage = '';
+  private toastTimer: ReturnType<typeof setTimeout> | null = null;
 
   constructor(private api: SmartLifeApiService, private route: ActivatedRoute, public cart: CartService) {}
 
@@ -234,6 +186,10 @@ export class SuppliersPageComponent implements OnInit {
       if (this.budget) this.recommend();
       this.loadSuppliers();
     });
+  }
+
+  ngOnDestroy(): void {
+    if (this.toastTimer) clearTimeout(this.toastTimer);
   }
 
   loadSuppliers(): void {
@@ -268,7 +224,18 @@ export class SuppliersPageComponent implements OnInit {
     const counts: Record<string, number> = {};
     for (const s of this.allSuppliers) counts[s.category] = (counts[s.category] || 0) + 1;
     const names = Object.keys(counts).sort((a, b) => a.localeCompare(b));
+    if (this.selectedCategory && !names.includes(this.selectedCategory)) names.push(this.selectedCategory);
     this.categories = names.map((name) => ({ name, count: counts[name] || 0 }));
+  }
+
+  catLabel(name?: string | null): string {
+    const labels: Record<string, string> = {
+      'Decoration': 'Décoration',
+      'Hlou & sale': 'Hlou & salé',
+      'Photo & video': 'Photo & vidéo',
+      'Troupe musicale / DJ': 'DJ & musique',
+    };
+    return (name && labels[name]) || name || '';
   }
 
   selectCategory(name: string): void {
@@ -279,7 +246,7 @@ export class SuppliersPageComponent implements OnInit {
   recommend(): void {
     this.recoError = '';
     if (!this.budget || this.budget <= 0 || !this.guests || this.guests < 1) {
-      this.recoError = "Indiquez un budget et un nombre d'invites valides.";
+      this.recoError = "Indiquez un budget et un nombre d'invités valides.";
       return;
     }
     this.loadingReco = true;
@@ -295,16 +262,16 @@ export class SuppliersPageComponent implements OnInit {
 
   addRecommendation(item: SupplierRecommendation): void {
     this.addRecoItem(item);
-    this.cartMessage = 'Ajoute a votre commande.';
+    this.flashCart('Offre ajoutée à votre commande.');
   }
 
   addPack(items: SupplierRecommendation[]): void {
-    items.forEach(i => this.addRecoItem(i));
-    this.cartMessage = `Pack ajoute (${items.length} services) a votre commande.`;
+    items.forEach((i) => this.addRecoItem(i));
+    this.flashCart(`Pack ajouté (${items.length} services) à votre commande.`);
   }
 
   private addRecoItem(item: SupplierRecommendation): void {
-    const found = this.allSuppliers.flatMap(s => s.offers.map(o => ({ s, o }))).find(x => x.o.id === item.offer_id);
+    const found = this.allSuppliers.flatMap((s) => s.offers.map((o) => ({ s, o }))).find((x) => x.o.id === item.offer_id);
     this.cart.add({
       offerId: item.offer_id,
       supplierId: item.supplier_id,
@@ -314,10 +281,9 @@ export class SuppliersPageComponent implements OnInit {
       pricePerPerson: item.price_per_person,
       guests: this.guests || 1,
       city: item.city,
-      availabilityMode: (found .o.availability_mode as any) || 'none',
+      availabilityMode: (found?.o.availability_mode as 'none' | 'calendar' | 'stock' | undefined) || 'none',
       dailyCapacity: found?.o.daily_capacity ?? null,
     });
-    this.cartMessage = 'Ajoute a votre commande.';
   }
 
   addOffer(supplier: SupplierPublic, offer: SupplierOffer): void {
@@ -333,8 +299,12 @@ export class SuppliersPageComponent implements OnInit {
       availabilityMode: offer.availability_mode || 'none',
       dailyCapacity: offer.daily_capacity ?? null,
     });
-    this.cartMessage = 'Ajoute a votre commande.';
+    this.flashCart(`« ${offer.title} » a été ajouté à votre commande.`);
   }
 
+  private flashCart(message: string): void {
+    this.cartMessage = message;
+    if (this.toastTimer) clearTimeout(this.toastTimer);
+    this.toastTimer = setTimeout(() => { this.cartMessage = ''; this.toastTimer = null; }, 4500);
+  }
 }
-

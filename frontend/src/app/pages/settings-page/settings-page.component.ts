@@ -10,16 +10,16 @@ import { AuthService, UserProfile } from '../../services/auth.service';
   template: `
     <main class="page">
       <header class="heading">
-        <div><p class="eyebrow">Compte</p><h1>ParamÃ¨tres</h1><p class="subtitle">Informations de votre profil e-wed.</p></div>
-        <button type="button" class="logout" (click)="logout()">DÃ©connexion</button>
+        <div><p class="eyebrow">Compte</p><h1>Paramètres</h1><p class="subtitle">Informations de votre profil e-wed.</p></div>
+        <button type="button" class="logout" (click)="logout()">Déconnexion</button>
       </header>
-      <p class="notice" *ngIf="loading">Chargement du profilâ€¦</p>
+      <p class="notice" *ngIf="loading">Chargement du profil…</p>
       <p class="notice error" *ngIf="error">{{ error }}</p>
       <section class="panel" *ngIf="profile">
         <div class="row"><span>Nom complet</span><strong>{{ profile.full_name }}</strong></div>
         <div class="row"><span>Adresse e-mail</span><strong>{{ profile.email }}</strong></div>
-        <div class="row"><span>RÃ´le du compte</span><strong>{{ profile.role }}</strong></div>
-        <div class="row"><span>E-mail vÃ©rifiÃ©</span><strong>{{ profile.is_verified ? 'Oui' : 'Non' }}</strong></div>
+        <div class="row"><span>Rôle du compte</span><strong>{{ profile.role }}</strong></div>
+        <div class="row"><span>E-mail vérifié</span><strong>{{ profile.is_verified ? 'Oui' : 'Non' }}</strong></div>
       </section>
       <a class="back" routerLink="/dashboard">Retour au tableau de bord</a>
     </main>

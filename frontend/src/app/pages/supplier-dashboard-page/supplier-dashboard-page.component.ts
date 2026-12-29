@@ -46,7 +46,7 @@ interface CalendarCell {
           <div class="form">
             <label>WhatsApp<input [(ngModel)]="profileForm.whatsapp" placeholder="+216 ..."></label>
             <label>Villes desservies<input [(ngModel)]="profileForm.service_cities" placeholder="Tunis, Sousse..."></label>
-            <label>D?lai minimum (jours)<input type="number" min="0" [(ngModel)]="profileForm.min_notice_days"></label>
+            <label>Délai minimum (jours)<input type="number" min="0" [(ngModel)]="profileForm.min_notice_days"></label>
             <label>Acompte %<input type="number" min="0" max="100" [(ngModel)]="profileForm.deposit_percent"></label>
             <label class="wide">Politique d'annulation<textarea rows="2" [(ngModel)]="profileForm.cancellation_policy" placeholder="Ex: acompte non remboursable..."></textarea></label>
           </div>
@@ -153,22 +153,22 @@ interface CalendarCell {
         </section>
 
                 <section class="panel">
-          <div class="panel-head"><h2>Commandes re?ues</h2><span class="count">{{ orders.length }}</span><button class="ghost small" (click)="loadOrders()">Rafra?chir</button></div>
-          <p class="empty" *ngIf="!orders.length">Aucune commande re?ue pour le moment.</p>
+          <div class="panel-head"><h2>Commandes reçues</h2><span class="count">{{ orders.length }}</span><button class="ghost small" (click)="loadOrders()">Rafraîchir</button></div>
+          <p class="empty" *ngIf="!orders.length">Aucune commande reçue pour le moment.</p>
           <div class="orders" *ngIf="orders.length">
             <article class="order" *ngFor="let o of orders">
               <div>
                 <strong>{{ o.offer_title || 'Offre' }}</strong> <span class="muted">#{{ o.tracking_code }}</span>
-                <p class="muted">{{ o.booking_date || 'Sans date' }} ? Quantit? {{ o.quantity }} ? {{ o.customer_name || 'Client' }} <span *ngIf="o.customer_phone">({{ o.customer_phone }})</span></p>
+                <p class="muted">{{ o.booking_date || 'Sans date' }} ? Quantité {{ o.quantity }} · {{ o.customer_name || 'Client' }} <span *ngIf="o.customer_phone">({{ o.customer_phone }})</span></p>
                 <p class="muted" *ngIf="o.note">{{ o.note }}</p>
               </div>
               <div class="order-actions">
                 <select [ngModel]="o.status || 'new'" (ngModelChange)="setOrderStatus(o,$event)">
                   <option value="new">Nouveau</option>
-                  <option value="confirmed">Confirm?</option>
-                  <option value="refused">Refus?</option>
-                  <option value="completed">Termin?</option>
-                  <option value="cancelled">Annul?</option>
+                  <option value="confirmed">Confirmé</option>
+                  <option value="refused">Refusé</option>
+                  <option value="completed">Terminé</option>
+                  <option value="cancelled">Annulé</option>
                 </select>
                 <span class="status" [attr.data-status]="o.status||'new'">{{ statusLabel(o.status) }}</span>
               </div>
@@ -272,13 +272,13 @@ export class SupplierDashboardPageComponent implements OnInit {
   }
 
   statusLabel(s?: string): string {
-    return ({new:'Nouveau',confirmed:'Confirm?',refused:'Refus?',completed:'Termin?',cancelled:'Annul?'} as any)[s||'new'] || s || 'Nouveau';
+    return ({new:'Nouveau',confirmed:'Confirmé',refused:'Refusé',completed:'Terminé',cancelled:'Annulé'} as any)[s||'new'] || s || 'Nouveau';
   }
 
   setOrderStatus(o: OfferBooking, status: string): void {
     this.api.supplierUpdateBookingStatus(o.id, { status }).subscribe({
-      next: (r) => { o.status = r.status; this.success = 'Statut mis ? jour.'; },
-      error: () => this.error = 'Mise ? jour du statut impossible.'
+      next: (r) => { o.status = r.status; this.success = 'Statut mis à jour.'; },
+      error: () => this.error = 'Mise à jour du statut impossible.'
     });
   }
 
@@ -432,8 +432,8 @@ export class SupplierDashboardPageComponent implements OnInit {
   saveProfile(): void {
     if (!this.profile) return;
     this.api.supplierUpdateMe(this.profileForm).subscribe({
-      next: (p) => { this.profile = { ...this.profile!, ...p }; this.success = 'Profil enregistr?.'; },
-      error: (e) => this.error = e?.error?.detail || 'Mise ? jour du profil impossible.'
+      next: (p) => { this.profile = { ...this.profile!, ...p }; this.success = 'Profil enregistré.'; },
+      error: (e) => this.error = e?.error?.detail || 'Mise à jour du profil impossible.'
     });
   }
 

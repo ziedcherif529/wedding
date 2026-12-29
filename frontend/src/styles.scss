@@ -1,6 +1,23 @@
+:root {
+  --ink: #1c1917;
+  --muted: #57534e;
+  --soft: #78716c;
+  --forest: #1f4d3a;
+  --forest-deep: #173b2c;
+  --forest-tint: #eef4ea;
+  --gold: #8a6a3d;
+  --gold-bright: #b98d47;
+  --cream: #fbf8f4;
+  --line: #e8e1d6;
+  --font-sans: 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, Roboto, Helvetica, Arial, sans-serif;
+  --font-serif: Georgia, 'Times New Roman', serif;
+}
+
+html { scroll-behavior: smooth; }
+
 html, body {
   margin: 0;
-  font-family: 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, Roboto, Helvetica, Arial, sans-serif;
+  font-family: var(--font-sans);
   background: #f8fafc;
   color: #111827;
   font-size: 15px;
@@ -18,3 +35,7 @@ button, input, select, textarea {
 button, a {
   -webkit-tap-highlight-color: transparent;
 }
+
+::selection { background: #cfe0c8; color: var(--forest-deep); }
+
+:focus-visible { outline: 2px solid var(--gold-bright); outline-offset: 2px; }

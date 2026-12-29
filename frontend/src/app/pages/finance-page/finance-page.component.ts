@@ -18,42 +18,42 @@ import {
   template: `
     <main class="page">
       <header class="heading">
-        <div><p class="eyebrow">Vue dâ€™ensemble</p><h1>Smart Finance</h1><p class="subtitle">Suivez vos revenus et dÃ©penses depuis vos enregistrements.</p></div>
+        <div><p class="eyebrow">Vue d’ensemble</p><h1>Smart Finance</h1><p class="subtitle">Suivez vos revenus et dépenses depuis vos enregistrements.</p></div>
       </header>
-      <p class="notice" *ngIf="loading">Chargementâ€¦</p>
+      <p class="notice" *ngIf="loading">Chargement…</p>
       <p class="notice error" *ngIf="error">{{ error }}</p>
       <ng-container *ngIf="!loading">
         <section class="summary">
           <article class="card"><span>Revenus du mois</span><strong>{{ dashboard.monthly_income | number:'1.0-2' }} TND</strong></article>
-          <article class="card"><span>DÃ©penses du mois</span><strong>{{ dashboard.monthly_expenses | number:'1.0-2' }} TND</strong></article>
+          <article class="card"><span>Dépenses du mois</span><strong>{{ dashboard.monthly_expenses | number:'1.0-2' }} TND</strong></article>
           <article class="card"><span>Solde du mois</span><strong [class.negative]="dashboard.monthly_balance < 0">{{ dashboard.monthly_balance | number:'1.0-2' }} TND</strong></article>
-          <article class="card"><span>Ã‰pargne cumulÃ©e</span><strong>{{ dashboard.total_savings | number:'1.0-2' }} TND</strong></article>
+          <article class="card"><span>Épargne cumulée</span><strong>{{ dashboard.total_savings | number:'1.0-2' }} TND</strong></article>
         </section>
         <section class="grid">
           <div class="panel">
-            <div class="panel-title"><div><p class="eyebrow">DÃ©penses enregistrÃ©es</p><h2>DÃ©penses rÃ©centes</h2></div><span class="count">{{ expenses.length }}</span></div>
-            <p class="empty" *ngIf="!expenses.length">Aucune dÃ©pense enregistrÃ©e.</p>
+            <div class="panel-title"><div><p class="eyebrow">Dépenses enregistrées</p><h2>Dépenses récentes</h2></div><span class="count">{{ expenses.length }}</span></div>
+            <p class="empty" *ngIf="!expenses.length">Aucune dépense enregistrée.</p>
             <ul class="entries">
               <li *ngFor="let expense of expenses">
                 <span class="entry-copy"><strong>{{ expense.description }}</strong><small>{{ expense.category }}</small></span>
-                <strong class="amount">âˆ’ {{ expense.amount | number:'1.0-2' }} TND</strong>
-                <button class="delete" type="button" aria-label="Supprimer la dÃ©pense" (click)="deleteExpense(expense)">Ã—</button>
+                <strong class="amount">− {{ expense.amount | number:'1.0-2' }} TND</strong>
+                <button class="delete" type="button" aria-label="Supprimer la dépense" (click)="deleteExpense(expense)">×</button>
               </li>
             </ul>
             <form class="form" (ngSubmit)="addExpense()">
-              <h3>Ajouter une dÃ©pense</h3>
+              <h3>Ajouter une dépense</h3>
               <div class="fields">
                 <label>Description<input name="expenseDesc" [(ngModel)]="expenseForm.description" required placeholder="Ex. Courses"></label>
-                <label>CatÃ©gorie<input name="expenseCategory" [(ngModel)]="expenseForm.category" required placeholder="Alimentation"></label>
+                <label>Catégorie<input name="expenseCategory" [(ngModel)]="expenseForm.category" required placeholder="Alimentation"></label>
                 <label>Montant (TND)<input name="expenseAmount" [(ngModel)]="expenseForm.amount" type="number" min="0.01" step="0.01" required></label>
                 <label>Date<input name="expenseDate" [(ngModel)]="expenseForm.transaction_date" type="date" required></label>
               </div>
-              <button class="primary" type="submit" [disabled]="saving">Enregistrer la dÃ©pense</button>
+              <button class="primary" type="submit" [disabled]="saving">Enregistrer la dépense</button>
             </form>
           </div>
           <div class="panel">
-            <div class="panel-title"><div><p class="eyebrow">EntrÃ©es</p><h2>Revenus</h2></div><span class="count">{{ income.length }}</span></div>
-            <p class="empty" *ngIf="!income.length">Aucun revenu enregistrÃ©.</p>
+            <div class="panel-title"><div><p class="eyebrow">Entrées</p><h2>Revenus</h2></div><span class="count">{{ income.length }}</span></div>
+            <p class="empty" *ngIf="!income.length">Aucun revenu enregistré.</p>
             <ul class="entries">
               <li *ngFor="let item of income">
                 <span class="entry-copy"><strong>{{ item.description }}</strong><small>{{ item.source }}</small></span>
@@ -65,7 +65,7 @@ import {
               <div class="fields">
                 <label>Description<input name="incomeDesc" [(ngModel)]="incomeForm.description" required placeholder="Ex. Salaire"></label>
                 <label>Source<input name="incomeSource" [(ngModel)]="incomeForm.source" required placeholder="Employeur"></label>
-                <label>Montant reÃ§u (TND)<input name="incomeAmount" [(ngModel)]="incomeForm.received_amount" type="number" min="0" step="0.01"></label>
+                <label>Montant reçu (TND)<input name="incomeAmount" [(ngModel)]="incomeForm.received_amount" type="number" min="0" step="0.01"></label>
                 <label>Date<input name="incomeDate" [(ngModel)]="incomeForm.transaction_date" type="date" required></label>
               </div>
               <button class="primary" type="submit" [disabled]="saving">Enregistrer le revenu</button>
@@ -73,12 +73,12 @@ import {
           </div>
           <div class="panel">
             <div class="panel-title"><div><p class="eyebrow">Limites</p><h2>Budgets mensuels</h2></div></div>
-            <p class="empty" *ngIf="!budgets.length">Aucun budget dÃ©fini.</p>
-            <div class="budget-row" *ngFor="let budget of budgets"><strong>{{ budget.category }}</strong><span>{{ budget.budget_amount | number:'1.0-2' }} TND Â· {{ budget.month }}</span></div>
+            <p class="empty" *ngIf="!budgets.length">Aucun budget défini.</p>
+            <div class="budget-row" *ngFor="let budget of budgets"><strong>{{ budget.category }}</strong><span>{{ budget.budget_amount | number:'1.0-2' }} TND · {{ budget.month }}</span></div>
             <form class="form" (ngSubmit)="addBudget()">
-              <h3>DÃ©finir un budget</h3>
+              <h3>Définir un budget</h3>
               <div class="fields">
-                <label>CatÃ©gorie<input name="budgetCategory" [(ngModel)]="budgetForm.category" required placeholder="Transport"></label>
+                <label>Catégorie<input name="budgetCategory" [(ngModel)]="budgetForm.category" required placeholder="Transport"></label>
                 <label>Montant (TND)<input name="budgetAmount" [(ngModel)]="budgetForm.budget_amount" type="number" min="0" step="0.01"></label>
                 <label>Mois<input name="budgetMonth" [(ngModel)]="budgetForm.month" type="month" required></label>
               </div>
@@ -86,8 +86,8 @@ import {
             </form>
           </div>
           <div class="panel">
-            <div class="panel-title"><div><p class="eyebrow">Projets Ã  financer</p><h2>Objectifs dâ€™Ã©pargne</h2></div></div>
-            <p class="empty" *ngIf="!goals.length">Aucun objectif dâ€™Ã©pargne.</p>
+            <div class="panel-title"><div><p class="eyebrow">Projets à financer</p><h2>Objectifs d’épargne</h2></div></div>
+            <p class="empty" *ngIf="!goals.length">Aucun objectif d’épargne.</p>
             <div class="goal" *ngFor="let goal of goals">
               <div class="goal-label"><strong>{{ goal.name }}</strong><span>{{ goal.current_savings | number:'1.0-2' }} / {{ goal.target_amount | number:'1.0-2' }} TND</span></div>
               <div class="track"><span [style.width.%]="goalPercent(goal)"></span></div>
@@ -97,10 +97,10 @@ import {
               <div class="fields">
                 <label>Nom<input name="goalName" [(ngModel)]="goalForm.name" required placeholder="Voyage"></label>
                 <label>Montant cible<input name="goalTarget" [(ngModel)]="goalForm.target_amount" type="number" min="0" step="0.01"></label>
-                <label>DÃ©jÃ  Ã©pargnÃ©<input name="goalCurrent" [(ngModel)]="goalForm.current_savings" type="number" min="0" step="0.01"></label>
+                <label>Déjà épargné<input name="goalCurrent" [(ngModel)]="goalForm.current_savings" type="number" min="0" step="0.01"></label>
                 <label>Contribution mensuelle<input name="goalMonthly" [(ngModel)]="goalForm.monthly_contribution" type="number" min="0" step="0.01"></label>
               </div>
-              <button class="secondary" type="submit" [disabled]="saving">CrÃ©er lâ€™objectif</button>
+              <button class="secondary" type="submit" [disabled]="saving">Créer l’objectif</button>
             </form>
           </div>
         </section>
@@ -173,7 +173,7 @@ export class FinancePageComponent implements OnInit {
         this.loading = false;
       },
       error: () => {
-        this.error = 'Impossible de charger les donnÃ©es financiÃ¨res.';
+        this.error = 'Impossible de charger les données financières.';
         this.loading = false;
       }
     });
@@ -235,7 +235,7 @@ export class FinancePageComponent implements OnInit {
       },
       error: () => {
         this.saving = false;
-        this.error = 'Lâ€™enregistrement a Ã©chouÃ©. VÃ©rifiez la connexion puis rÃ©essayez.';
+        this.error = 'L’enregistrement a échoué. Vérifiez la connexion puis réessayez.';
       }
     });
   }

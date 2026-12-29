@@ -39,14 +39,14 @@ interface DayCell {
         <section class="details">
           <span class="pill">{{ offer.supplier_category }}</span>
           <h1>{{ offer.title }}</h1>
-          <p class="supplier">{{ offer.supplier_name }}<span *ngIf="offer.supplier_city">  {{ offer.supplier_city }}</span></p>
+          <p class="supplier">{{ offer.supplier_name }}<span *ngIf="offer.supplier_city"> &middot; {{ offer.supplier_city }}</span></p>
           <p class="price">{{ offer.price_per_person | number:'1.0-2' }} TND / personne</p>
           <p class="desc" *ngIf="offer.description">{{ offer.description }}</p>
           <p class="muted" *ngIf="offer.min_guests">Minimum {{ offer.min_guests }} invite(s)<span *ngIf="offer.max_guests"> &middot; maximum {{ offer.max_guests }}</span></p>
 
           <div class="trust">
             <p *ngIf="offer.deposit_percent!=null"><strong>Acompte:</strong> {{ offer.deposit_percent }}%</p>
-            <p *ngIf="offer.min_notice_days!=null"><strong>D?lai minimum:</strong> {{ offer.min_notice_days }} jour(s) avant</p>
+            <p *ngIf="offer.min_notice_days!=null"><strong>Delai minimum:</strong> {{ offer.min_notice_days }} jour(s) avant</p>
             <p *ngIf="offer.cancellation_policy"><strong>Annulation:</strong> {{ offer.cancellation_policy }}</p>
             <p *ngIf="offer.supplier_whatsapp || offer.supplier_phone"><strong>Contact:</strong> {{ offer.supplier_whatsapp || offer.supplier_phone }}</p>
           </div>
@@ -91,22 +91,23 @@ interface DayCell {
   `,
   styles: [`
     :host { display:block; }
-    .page { min-height:calc(100vh - 62px); background:#fbf8f4; padding:2rem 6vw 4rem; color:#1c1917; font-family:Inter,system-ui,sans-serif; }
-    .breadcrumb { font-size:.85rem; color:#78716c; margin-bottom:1.25rem; } .breadcrumb a { color:#1f4d3a; text-decoration:none; font-weight:600; } .breadcrumb span { margin:0 .4rem; }
+    .page { min-height:calc(100vh - 62px); background:var(--cream); padding:2rem 6vw 4rem; color:var(--ink); font-family:var(--font-sans); }
+    .breadcrumb { font-size:.85rem; color:var(--soft); margin-bottom:1.25rem; } .breadcrumb a { color:var(--forest); text-decoration:none; font-weight:600; } .breadcrumb a:hover { text-decoration:underline; } .breadcrumb span { margin:0 .4rem; }
     .layout { display:grid; grid-template-columns:minmax(0,1.05fr) minmax(0,1fr); gap:2rem; align-items:start; }
-    .gallery { background:#fff; border:1px solid #e7e0d6; border-radius:20px; padding:1rem; }
+    .gallery { background:#fff; border:1px solid var(--line); border-radius:22px; padding:1rem; box-shadow:0 12px 34px rgba(28,25,23,.045); }
     .main-image { height:min(440px,52vw); border-radius:14px; overflow:hidden; background:#f3f1ec; display:grid; place-items:center; }
     .main-image img { width:100%; height:100%; object-fit:cover; }
     .placeholder { color:#a8a29e; font-weight:600; }
     .thumbs { display:flex; gap:.5rem; margin-top:.75rem; flex-wrap:wrap; }
-    .thumb { width:66px; height:66px; padding:0; border:2px solid transparent; border-radius:10px; overflow:hidden; cursor:pointer; background:#f3f1ec; }
-    .thumb.active { border-color:#1f4d3a; }
+    .thumb { width:66px; height:66px; padding:0; border:2px solid transparent; border-radius:10px; overflow:hidden; cursor:pointer; background:#f3f1ec; transition:border-color .15s, transform .15s; }
+    .thumb:hover { transform:translateY(-2px); }
+    .thumb.active { border-color:var(--forest); }
     .thumb img { width:100%; height:100%; object-fit:cover; }
-    .details { background:#fff; border:1px solid #e7e0d6; border-radius:20px; padding:1.5rem; }
-    .pill { display:inline-block; background:#eef4ea; color:#1f4d3a; padding:.25rem .7rem; border-radius:999px; font-size:.75rem; font-weight:700; }
-    h1 { margin:.7rem 0 .2rem; font-family:Georgia,'Times New Roman',serif; font-size:clamp(1.7rem,3vw,2.4rem); }
-    .supplier { color:#57534e; margin:0; font-weight:600; }
-    .price { font-size:1.5rem; font-weight:800; color:#1f4d3a; margin:1rem 0 .5rem; }
+    .details { background:#fff; border:1px solid var(--line); border-radius:22px; padding:1.5rem; box-shadow:0 12px 34px rgba(28,25,23,.045); }
+    .pill { display:inline-block; background:var(--forest-tint); color:var(--forest); padding:.25rem .7rem; border-radius:999px; font-size:.75rem; font-weight:700; }
+    h1 { margin:.7rem 0 .2rem; font-family:var(--font-serif); font-size:clamp(1.7rem,3vw,2.4rem); }
+    .supplier { color:var(--muted); margin:0; font-weight:600; }
+    .price { font-size:1.65rem; font-weight:800; color:var(--forest); margin:1rem 0 .5rem; }
     .desc { white-space:pre-line; line-height:1.7; color:#44403c; }
     .muted { color:#78716c; font-size:.9rem; } .small { font-size:.8rem; margin-top:.5rem; }
     .trust { margin-top:1rem; padding:1rem; border:1px solid #ece7dd; border-radius:12px; background:#fafaf7; display:grid; gap:.35rem; }
@@ -129,8 +130,9 @@ interface DayCell {
     label { display:grid; gap:.35rem; font-weight:700; font-size:.9rem; }
     input { width:130px; padding:.7rem .8rem; border:1px solid #d6d3d1; border-radius:10px; font:inherit; }
     .total { display:grid; text-align:right; } .total span { font-size:.8rem; color:#78716c; } .total strong { font-size:1.45rem; color:#1f4d3a; }
-    .add-btn { width:100%; margin-top:1.25rem; padding:1rem; border:0; border-radius:12px; background:#1f4d3a; color:#fff; font-weight:800; font-size:1rem; cursor:pointer; }
-    .add-btn:disabled { background:#a8a29e; cursor:not-allowed; }
+    .add-btn { width:100%; margin-top:1.25rem; padding:1rem; border:0; border-radius:12px; background:linear-gradient(135deg,#2f6a52,#1f4d3a); color:#fff; font-weight:800; font-size:1rem; cursor:pointer; box-shadow:0 10px 24px rgba(31,77,58,.20); transition:transform .15s, box-shadow .15s; }
+    .add-btn:hover:not(:disabled) { transform:translateY(-2px); box-shadow:0 14px 30px rgba(31,77,58,.26); }
+    .add-btn:disabled { background:#a8a29e; cursor:not-allowed; box-shadow:none; }
     .error { color:#b91c1c; margin:.75rem 0 0; }
     @media (max-width: 860px) { .layout { grid-template-columns:1fr; } .main-image { height:320px; } }
   `]

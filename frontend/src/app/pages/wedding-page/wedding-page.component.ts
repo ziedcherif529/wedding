@@ -44,61 +44,61 @@ interface CategorySuggestion {
     <main class="page">
       <header class="page-heading">
         <div>
-          <p class="eyebrow">Tunisie Â· TND</p>
+          <p class="eyebrow">Tunisie · TND</p>
           <h1>Wedding Planner</h1>
-          <p class="subtitle" *ngIf="weddingRecord">{{ weddingRecord.name }}<span *ngIf="preferences?.city"> Â· {{ preferences?.city }}</span></p>
-          <p class="subtitle" *ngIf="!weddingRecord">Construisez un espace de prÃ©paration qui vous ressemble.</p>
+          <p class="subtitle" *ngIf="weddingRecord">{{ weddingRecord.name }}<span *ngIf="preferences?.city"> · {{ preferences?.city }}</span></p>
+          <p class="subtitle" *ngIf="!weddingRecord">Construisez un espace de préparation qui vous ressemble.</p>
         </div>
         <button *ngIf="!needsOnboarding && weddingRecord" class="button soft" type="button" (click)="printPage()">Imprimer / PDF</button>
       </header>
 
-      <p class="notice" *ngIf="loading">Chargement des donnÃ©es du mariageâ€¦</p>
+      <p class="notice" *ngIf="loading">Chargement des données du mariage…</p>
       <p class="notice error" role="alert" *ngIf="error">{{ error }}</p>
       <p class="notice success" role="status" *ngIf="success">{{ success }}</p>
 
       <section *ngIf="needsOnboarding && !loading" class="wizard panel">
         <div class="wizard-heading">
-          <div><p class="eyebrow">CrÃ©ation de votre espace</p><h2>Un mariage organisÃ© selon vos choix</h2></div>
-          <span class="step-count">Ã‰tape {{ wizardStep }} / 7</span>
+          <div><p class="eyebrow">Création de votre espace</p><h2>Un mariage organisé selon vos choix</h2></div>
+          <span class="step-count">Étape {{ wizardStep }} / 7</span>
         </div>
         <div class="step-track" aria-hidden="true"><span [style.width.%]="wizardStep / 7 * 100"></span></div>
-        <nav class="step-nav" aria-label="Ã‰tapes de configuration">
+        <nav class="step-nav" aria-label="Étapes de configuration">
           <button *ngFor="let label of wizardLabels; let i = index" type="button" [class.current]="wizardStep === i + 1" [class.past]="wizardStep > i + 1" (click)="goToStep(i + 1)">{{ i + 1 }}. {{ label }}</button>
         </nav>
 
         <section *ngIf="wizardStep === 1" class="wizard-content">
-          <h3>Informations gÃ©nÃ©rales</h3>
-          <p>Les champs non obligatoires peuvent Ãªtre laissÃ©s vides et complÃ©tÃ©s plus tard.</p>
+          <h3>Informations générales</h3>
+          <p>Les champs non obligatoires peuvent être laissés vides et complétés plus tard.</p>
           <div class="form-grid">
             <label>Nom du projet *<input name="projectName" [(ngModel)]="wizard.project_name" required maxlength="160" placeholder="Notre mariage"></label>
             <label>Date du mariage<input name="weddingDate" [(ngModel)]="wizard.wedding_date" type="date"></label>
             <label>Nom du partenaire 1<input name="partner1" [(ngModel)]="wizard.partner_one_name"></label>
             <label>Nom du partenaire 2<input name="partner2" [(ngModel)]="wizard.partner_two_name"></label>
-            <label>Date des fianÃ§ailles / Mlek<input name="engagementDate" [(ngModel)]="wizard.engagement_date" type="date"></label>
+            <label>Date des fiançailles / Mlek<input name="engagementDate" [(ngModel)]="wizard.engagement_date" type="date"></label>
             <label>Ville<input name="city" [(ngModel)]="wizard.city" placeholder="Tunis"></label>
             <label>Gouvernorat<input name="governorate" [(ngModel)]="wizard.governorate"></label>
             <label>Salle ou lieu<input name="venue" [(ngModel)]="wizard.venue"></label>
-            <label>Nombre estimÃ© dâ€™invitÃ©s<input name="guestCount" [(ngModel)]="wizard.expected_guest_count" type="number" min="0"></label>
-            <label>Langue prÃ©fÃ©rÃ©e<select name="language" [(ngModel)]="wizard.preferred_language"><option value="fr">FranÃ§ais</option><option value="ar">Ø§Ù„Ø¹Ø±Ø¨ÙŠØ©</option><option value="en">English</option></select></label>
+            <label>Nombre estimé d’invités<input name="guestCount" [(ngModel)]="wizard.expected_guest_count" type="number" min="0"></label>
+            <label>Langue préférée<select name="language" [(ngModel)]="wizard.preferred_language"><option value="fr">Français</option><option value="ar">العربية</option><option value="en">English</option></select></label>
           </div>
         </section>
 
         <section *ngIf="wizardStep === 2" class="wizard-content">
-          <h3>Style de votre mariage</h3><p>Choisissez zÃ©ro, un ou plusieurs styles. Rien nâ€™est imposÃ©.</p>
+          <h3>Style de votre mariage</h3><p>Choisissez zéro, un ou plusieurs styles. Rien n’est imposé.</p>
           <div class="choice-grid">
             <label class="choice" *ngFor="let style of weddingStyles"><input type="checkbox" [checked]="wizard.wedding_styles.includes(style)" (change)="toggleValue(wizard.wedding_styles, style, $any($event.target).checked)"><span>{{ style }}</span></label>
           </div>
-          <label class="wide-label">Votre description libre<textarea name="customStyle" [(ngModel)]="wizard.custom_style" rows="3" placeholder="DÃ©crivez les idÃ©es qui vous tiennent Ã  cÅ“ur."></textarea></label>
+          <label class="wide-label">Votre description libre<textarea name="customStyle" [(ngModel)]="wizard.custom_style" rows="3" placeholder="Décrivez les idées qui vous tiennent à cœur."></textarea></label>
         </section>
 
         <section *ngIf="wizardStep === 3" class="wizard-content">
-          <h3>RÃ©gion et traditions</h3><p>Les suggestions rÃ©gionales restent facultatives et modifiables.</p>
-          <label class="compact-label">RÃ©gion<select name="region" [(ngModel)]="wizard.region"><option value="">Aucune prÃ©fÃ©rence</option><option *ngFor="let region of regions" [value]="region">{{ region }}</option></select></label>
-          <div *ngIf="wizard.region === 'Sfax'" class="suggestion-note">Suggestions possibles Ã  Sfax : Zaza, Jelwa, Syegha, Hjemtha, douceurs et musique locale. Aucune ne sera ajoutÃ©e sans votre sÃ©lection.</div>
+          <h3>Région et traditions</h3><p>Les suggestions régionales restent facultatives et modifiables.</p>
+          <label class="compact-label">Région<select name="region" [(ngModel)]="wizard.region"><option value="">Aucune préférence</option><option *ngFor="let region of regions" [value]="region">{{ region }}</option></select></label>
+          <div *ngIf="wizard.region === 'Sfax'" class="suggestion-note">Suggestions possibles à Sfax : Zaza, Jelwa, Syegha, Hjemtha, douceurs et musique locale. Aucune ne sera ajoutée sans votre sélection.</div>
         </section>
 
         <section *ngIf="wizardStep === 4" class="wizard-content">
-          <h3>Ã‰vÃ©nements que vous souhaitez organiser</h3><p>SÃ©lectionnez uniquement les Ã©vÃ©nements de votre programme. Vous pourrez les modifier ensuite.</p>
+          <h3>Événements que vous souhaitez organiser</h3><p>Sélectionnez uniquement les événements de votre programme. Vous pourrez les modifier ensuite.</p>
           <div class="choice-grid">
             <label class="choice" *ngFor="let eventName of suggestedEvents"><input type="checkbox" [checked]="hasEvent(eventName)" (change)="toggleEvent(eventName, $any($event.target).checked)"><span>{{ eventName }}</span></label>
           </div>
@@ -107,50 +107,50 @@ interface CategorySuggestion {
             <div class="form-grid compact">
               <label>Date<input [name]="'eventDate' + i" [(ngModel)]="event.event_date" type="date"></label>
               <label>Lieu<input [name]="'eventLocation' + i" [(ngModel)]="event.location"></label>
-              <label>InvitÃ©s<input [name]="'eventGuests' + i" [(ngModel)]="event.guest_count" type="number" min="0"></label>
-              <label>Budget estimÃ© (DT)<input [name]="'eventBudget' + i" [(ngModel)]="event.estimated_budget" inputmode="decimal" placeholder="0.000"></label>
+              <label>Invités<input [name]="'eventGuests' + i" [(ngModel)]="event.guest_count" type="number" min="0"></label>
+              <label>Budget estimé (DT)<input [name]="'eventBudget' + i" [(ngModel)]="event.estimated_budget" inputmode="decimal" placeholder="0.000"></label>
             </div>
           </div>
           <div class="inline-add">
-            <input name="customEvent" [(ngModel)]="customEventName" placeholder="Ajouter un Ã©vÃ©nement personnalisÃ©">
+            <input name="customEvent" [(ngModel)]="customEventName" placeholder="Ajouter un événement personnalisé">
             <button type="button" class="button soft" (click)="addCustomEvent()">Ajouter</button>
           </div>
         </section>
 
         <section *ngIf="wizardStep === 5" class="wizard-content">
-          <h3>Budget et capacitÃ© dâ€™Ã©pargne</h3><p>Les aides et cadeaux ne sont jamais considÃ©rÃ©s comme certains par dÃ©faut.</p>
+          <h3>Budget et capacité d’épargne</h3><p>Les aides et cadeaux ne sont jamais considérés comme certains par défaut.</p>
           <div class="form-grid">
-            <label>Budget total prÃ©vu (DT)<input name="totalBudget" [(ngModel)]="wizard.total_budget" inputmode="decimal" placeholder="0.000"></label>
-            <label>Ã‰pargne disponible (DT)<input name="savings" [(ngModel)]="wizard.current_savings" inputmode="decimal" placeholder="0.000"></label>
-            <label>Ã‰pargne mensuelle partenaire 1 (DT)<input name="save1" [(ngModel)]="wizard.partner_one_monthly_savings" inputmode="decimal" placeholder="0.000"></label>
-            <label>Ã‰pargne mensuelle partenaire 2 (DT)<input name="save2" [(ngModel)]="wizard.partner_two_monthly_savings" inputmode="decimal" placeholder="0.000"></label>
-            <label>Contribution familiale estimÃ©e (DT)<input name="family" [(ngModel)]="wizard.family_contributions" inputmode="decimal" placeholder="0.000"></label>
-            <label>Autres revenus prÃ©vus (DT)<input name="otherIncome" [(ngModel)]="wizard.other_expected_income" inputmode="decimal" placeholder="0.000"></label>
+            <label>Budget total prévu (DT)<input name="totalBudget" [(ngModel)]="wizard.total_budget" inputmode="decimal" placeholder="0.000"></label>
+            <label>Épargne disponible (DT)<input name="savings" [(ngModel)]="wizard.current_savings" inputmode="decimal" placeholder="0.000"></label>
+            <label>Épargne mensuelle partenaire 1 (DT)<input name="save1" [(ngModel)]="wizard.partner_one_monthly_savings" inputmode="decimal" placeholder="0.000"></label>
+            <label>Épargne mensuelle partenaire 2 (DT)<input name="save2" [(ngModel)]="wizard.partner_two_monthly_savings" inputmode="decimal" placeholder="0.000"></label>
+            <label>Contribution familiale estimée (DT)<input name="family" [(ngModel)]="wizard.family_contributions" inputmode="decimal" placeholder="0.000"></label>
+            <label>Autres revenus prévus (DT)<input name="otherIncome" [(ngModel)]="wizard.other_expected_income" inputmode="decimal" placeholder="0.000"></label>
             <label>Traitement des cadeaux
               <select name="giftsMode" [(ngModel)]="wizard.gifts_mode">
-                <option value="excluded">Exclus du budget</option><option value="tracked">Suivis sÃ©parÃ©ment</option><option value="forecast">Inclus dans le scÃ©nario optimiste seulement</option>
+                <option value="excluded">Exclus du budget</option><option value="tracked">Suivis séparément</option><option value="forecast">Inclus dans le scénario optimiste seulement</option>
               </select>
             </label>
           </div>
         </section>
 
         <section *ngIf="wizardStep === 6" class="wizard-content">
-          <h3>PrÃ©paration du futur logement</h3><p>Ajoutez seulement les postes qui concernent votre projet.</p>
-          <label class="choice"><input name="homePrep" [(ngModel)]="wizard.include_home_preparation" type="checkbox"><span>Inclure la prÃ©paration du logement</span></label>
+          <h3>Préparation du futur logement</h3><p>Ajoutez seulement les postes qui concernent votre projet.</p>
+          <label class="choice"><input name="homePrep" [(ngModel)]="wizard.include_home_preparation" type="checkbox"><span>Inclure la préparation du logement</span></label>
           <div class="choice-grid" *ngIf="wizard.include_home_preparation">
             <label class="choice" *ngFor="let category of homeCategories"><input type="checkbox" [checked]="wizard.home_categories.includes(category)" (change)="toggleValue(wizard.home_categories, category, $any($event.target).checked)"><span>{{ category }}</span></label>
           </div>
         </section>
 
         <section *ngIf="wizardStep === 7" class="wizard-content">
-          <h3>VÃ©rifiez et personnalisez votre espace</h3>
+          <h3>Vérifiez et personnalisez votre espace</h3>
           <div class="review-grid">
-            <article><strong>Projet</strong><span>{{ wizard.project_name || 'â€”' }}</span><span>{{ wizard.partner_one_name || 'Partenaire 1' }} & {{ wizard.partner_two_name || 'Partenaire 2' }}</span><span>{{ wizard.wedding_date || 'Date Ã  dÃ©finir' }}</span></article>
-            <article><strong>Style et rÃ©gion</strong><span>{{ wizard.wedding_styles.join(', ') || 'Ã€ personnaliser' }}</span><span>{{ wizard.region || 'RÃ©gion non dÃ©finie' }}</span></article>
-            <article><strong>Ã‰vÃ©nements sÃ©lectionnÃ©s</strong><span>{{ eventNames() || 'Aucun Ã©vÃ©nement sÃ©lectionnÃ©' }}</span></article>
-            <article><strong>Budget</strong><span>{{ wizard.total_budget || '0.000' }} DT Â· cadeaux : {{ giftsLabel(wizard.gifts_mode) }}</span></article>
+            <article><strong>Projet</strong><span>{{ wizard.project_name || '—' }}</span><span>{{ wizard.partner_one_name || 'Partenaire 1' }} & {{ wizard.partner_two_name || 'Partenaire 2' }}</span><span>{{ wizard.wedding_date || 'Date à définir' }}</span></article>
+            <article><strong>Style et région</strong><span>{{ wizard.wedding_styles.join(', ') || 'À personnaliser' }}</span><span>{{ wizard.region || 'Région non définie' }}</span></article>
+            <article><strong>Événements sélectionnés</strong><span>{{ eventNames() || 'Aucun événement sélectionné' }}</span></article>
+            <article><strong>Budget</strong><span>{{ wizard.total_budget || '0.000' }} DT · cadeaux : {{ giftsLabel(wizard.gifts_mode) }}</span></article>
           </div>
-          <h4>CatÃ©gories de budget suggÃ©rÃ©es â€” sÃ©lection facultative</h4>
+          <h4>Catégories de budget suggérées — sélection facultative</h4>
           <div class="suggestion-group" *ngFor="let group of categorySuggestions">
             <strong>{{ group.group }}</strong>
             <div class="choice-grid">
@@ -158,17 +158,17 @@ interface CategorySuggestion {
             </div>
           </div>
           <div class="inline-add">
-            <input name="customCategory" [(ngModel)]="customCategoryName" placeholder="Ajouter une catÃ©gorie personnelle">
+            <input name="customCategory" [(ngModel)]="customCategoryName" placeholder="Ajouter une catégorie personnelle">
             <button class="button soft" type="button" (click)="addCustomCategory()">Ajouter</button>
           </div>
-          <div class="chip-list"><button class="chip" type="button" *ngFor="let category of wizard.custom_categories" (click)="removeCategory(category)" [attr.aria-label]="'Retirer ' + category">{{ category }} Ã—</button></div>
+          <div class="chip-list"><button class="chip" type="button" *ngFor="let category of wizard.custom_categories" (click)="removeCategory(category)" [attr.aria-label]="'Retirer ' + category">{{ category }} ×</button></div>
         </section>
 
         <footer class="wizard-actions">
           <button class="button ghost" type="button" (click)="previousStep()" [disabled]="wizardStep === 1 || saving">Retour</button>
-          <span class="step-hint">Les suggestions et catÃ©gories sont optionnelles.</span>
+          <span class="step-hint">Les suggestions et catégories sont optionnelles.</span>
           <button *ngIf="wizardStep < 7" class="button primary" type="button" (click)="nextStep()" [disabled]="saving || (wizardStep === 1 && !wizard.project_name.trim())">Continuer</button>
-          <button *ngIf="wizardStep === 7" class="button primary" type="button" (click)="saveOnboarding()" [disabled]="saving || !wizard.project_name.trim()">{{ saving ? 'CrÃ©ationâ€¦' : 'CrÃ©er mon espace mariage' }}</button>
+          <button *ngIf="wizardStep === 7" class="button primary" type="button" (click)="saveOnboarding()" [disabled]="saving || !wizard.project_name.trim()">{{ saving ? 'Création…' : 'Créer mon espace mariage' }}</button>
         </footer>
       </section>
 
@@ -177,92 +177,92 @@ interface CategorySuggestion {
           <button *ngFor="let tab of tabs" type="button" [class.active]="activeTab === tab.id" (click)="activeTab = tab.id">{{ tab.label }}</button>
         </nav>
         <div class="panel filter-bar">
-          <label>Ã‰vÃ©nement<select name="filterEvent" [(ngModel)]="dashboardFilters.event_id" (ngModelChange)="refreshSummary()"><option value="">Tous les Ã©vÃ©nements</option><option *ngFor="let event of events" [value]="event.id">{{ event.name }}</option></select></label>
+          <label>Événement<select name="filterEvent" [(ngModel)]="dashboardFilters.event_id" (ngModelChange)="refreshSummary()"><option value="">Tous les événements</option><option *ngFor="let event of events" [value]="event.id">{{ event.name }}</option></select></label>
           <label>Mois<input name="filterMonth" type="month" [(ngModel)]="dashboardFilters.month" (ngModelChange)="refreshSummary()"></label>
-          <label>CatÃ©gorie<select name="filterCategory" [(ngModel)]="dashboardFilters.category_id" (ngModelChange)="refreshSummary()"><option value="">Toutes les catÃ©gories</option><option *ngFor="let item of budgetItems" [value]="item.id">{{ item.name }}</option></select></label>
+          <label>Catégorie<select name="filterCategory" [(ngModel)]="dashboardFilters.category_id" (ngModelChange)="refreshSummary()"><option value="">Toutes les catégories</option><option *ngFor="let item of budgetItems" [value]="item.id">{{ item.name }}</option></select></label>
           <button class="link-button" type="button" (click)="clearFilters()">Effacer les filtres</button>
         </div>
 
         <section *ngIf="activeTab === 'overview'" class="tab-content">
           <div class="metrics-grid">
-            <article class="metric-card"><span>Budget planifiÃ©</span><strong>{{ summary.financial.total_planned_budget | number:'1.3-3':'fr-TN' }} DT</strong></article>
-            <article class="metric-card"><span>DÃ©penses estimÃ©es</span><strong>{{ summary.financial.total_estimated_expenses | number:'1.3-3':'fr-TN' }} DT</strong></article>
-            <article class="metric-card"><span>DÃ©penses rÃ©elles</span><strong>{{ summary.financial.total_actual_expenses | number:'1.3-3':'fr-TN' }} DT</strong></article>
-            <article class="metric-card"><span>Montant payÃ©</span><strong>{{ summary.financial.total_amount_paid | number:'1.3-3':'fr-TN' }} DT</strong></article>
+            <article class="metric-card"><span>Budget planifié</span><strong>{{ summary.financial.total_planned_budget | number:'1.3-3':'fr-TN' }} DT</strong></article>
+            <article class="metric-card"><span>Dépenses estimées</span><strong>{{ summary.financial.total_estimated_expenses | number:'1.3-3':'fr-TN' }} DT</strong></article>
+            <article class="metric-card"><span>Dépenses réelles</span><strong>{{ summary.financial.total_actual_expenses | number:'1.3-3':'fr-TN' }} DT</strong></article>
+            <article class="metric-card"><span>Montant payé</span><strong>{{ summary.financial.total_amount_paid | number:'1.3-3':'fr-TN' }} DT</strong></article>
             <article class="metric-card"><span>Paiements restants</span><strong>{{ summary.financial.total_remaining_payments | number:'1.3-3':'fr-TN' }} DT</strong></article>
-            <article class="metric-card"><span>Ã‰pargne disponible</span><strong>{{ summary.financial.available_savings | number:'1.3-3':'fr-TN' }} DT</strong></article>
-            <article class="metric-card"><span>Contributions confirmÃ©es</span><strong>{{ summary.financial.confirmed_future_contributions | number:'1.3-3':'fr-TN' }} DT</strong></article>
+            <article class="metric-card"><span>Épargne disponible</span><strong>{{ summary.financial.available_savings | number:'1.3-3':'fr-TN' }} DT</strong></article>
+            <article class="metric-card"><span>Contributions confirmées</span><strong>{{ summary.financial.confirmed_future_contributions | number:'1.3-3':'fr-TN' }} DT</strong></article>
             <article class="metric-card"><span>Budget restant</span><strong>{{ summary.financial.remaining_budget | number:'1.3-3':'fr-TN' }} DT</strong></article>
           </div>
           <div class="dashboard-grid">
             <article class="panel">
-              <div class="panel-heading"><div><p class="eyebrow">PrÃ©vu Â· estimÃ© Â· rÃ©el</p><h2>Budget par catÃ©gorie</h2></div><button class="link-button" type="button" (click)="activeTab = 'budget'">GÃ©rer</button></div>
-              <p class="empty" *ngIf="!summary.budget_distribution.length">Aucune catÃ©gorie sÃ©lectionnÃ©e. Ajoutez vos propres postes quand vous le souhaitez.</p>
+              <div class="panel-heading"><div><p class="eyebrow">Prévu · estimé · réel</p><h2>Budget par catégorie</h2></div><button class="link-button" type="button" (click)="activeTab = 'budget'">Gérer</button></div>
+              <p class="empty" *ngIf="!summary.budget_distribution.length">Aucune catégorie sélectionnée. Ajoutez vos propres postes quand vous le souhaitez.</p>
               <div class="budget-chart-row" *ngFor="let item of summary.budget_distribution">
-                <div class="chart-label"><strong>{{ item.name }}</strong><small>PlanifiÃ© {{ item.planned | number:'1.3-3':'fr-TN' }} Â· rÃ©el {{ item.actual | number:'1.3-3':'fr-TN' }} DT</small></div>
+                <div class="chart-label"><strong>{{ item.name }}</strong><small>Planifié {{ item.planned | number:'1.3-3':'fr-TN' }} · réel {{ item.actual | number:'1.3-3':'fr-TN' }} DT</small></div>
                 <div class="bar"><span [style.width.%]="barPercent(item.actual, item.planned)"></span></div>
               </div>
-              <div class="payment-progress"><span>Paiements : {{ summary.payment_progress.paid | number:'1.3-3':'fr-TN' }} DT rÃ©glÃ©s</span><span>{{ summary.payment_progress.remaining | number:'1.3-3':'fr-TN' }} DT restants</span></div>
+              <div class="payment-progress"><span>Paiements : {{ summary.payment_progress.paid | number:'1.3-3':'fr-TN' }} DT réglés</span><span>{{ summary.payment_progress.remaining | number:'1.3-3':'fr-TN' }} DT restants</span></div>
             </article>
             <article class="panel">
-              <p class="eyebrow">Progression</p><h2>PrÃ©paration du mariage</h2>
+              <p class="eyebrow">Progression</p><h2>Préparation du mariage</h2>
               <div class="progress-list">
-                <div><span>TÃ¢ches terminÃ©es</span><strong>{{ summary.progress.completed_tasks }}</strong></div>
-                <div><span>TÃ¢ches restantes</span><strong>{{ summary.progress.remaining_tasks }}</strong></div>
-                <div><span>Achats terminÃ©s</span><strong>{{ summary.progress.completed_purchases }} / {{ summary.purchase_progress.total }}</strong></div>
-                <div><span>Prestataires confirmÃ©s</span><strong>{{ summary.progress.confirmed_providers }}</strong></div>
-                <div><span>Ã‰chÃ©ances Ã  venir</span><strong>{{ summary.progress.upcoming_payments }}</strong></div>
-                <div><span>Ã‰chÃ©ances en retard</span><strong class="danger-text">{{ summary.progress.overdue_payments }}</strong></div>
+                <div><span>Tâches terminées</span><strong>{{ summary.progress.completed_tasks }}</strong></div>
+                <div><span>Tâches restantes</span><strong>{{ summary.progress.remaining_tasks }}</strong></div>
+                <div><span>Achats terminés</span><strong>{{ summary.progress.completed_purchases }} / {{ summary.purchase_progress.total }}</strong></div>
+                <div><span>Prestataires confirmés</span><strong>{{ summary.progress.confirmed_providers }}</strong></div>
+                <div><span>Échéances à venir</span><strong>{{ summary.progress.upcoming_payments }}</strong></div>
+                <div><span>Échéances en retard</span><strong class="danger-text">{{ summary.progress.overdue_payments }}</strong></div>
               </div>
             </article>
             <article class="panel important-dates">
-              <p class="eyebrow">Ã€ venir</p><h2>Dates importantes</h2>
-              <div class="date-row"><span>DÃ©compte</span><strong>{{ summary.important_dates.countdown_days === null ? 'Date Ã  dÃ©finir' : (summary.important_dates.countdown_days + ' jours') }}</strong></div>
-              <div class="date-row"><span>Prochain Ã©vÃ©nement</span><strong>{{ summary.important_dates.next_event ? summary.important_dates.next_event.name + ' Â· ' + summary.important_dates.next_event.date : 'Aucun Ã©vÃ©nement planifiÃ©' }}</strong></div>
-              <div class="date-row"><span>Prochain paiement</span><strong>{{ summary.important_dates.next_payment ? summary.important_dates.next_payment.description + ' Â· ' + summary.important_dates.next_payment.date : 'Aucun paiement programmÃ©' }}</strong></div>
-              <div class="date-row"><span>Prochaine tÃ¢che</span><strong>{{ summary.important_dates.next_task ? summary.important_dates.next_task.title + ' Â· ' + summary.important_dates.next_task.date : 'Aucune tÃ¢che Ã  Ã©chÃ©ance' }}</strong></div>
+              <p class="eyebrow">À venir</p><h2>Dates importantes</h2>
+              <div class="date-row"><span>Décompte</span><strong>{{ summary.important_dates.countdown_days === null ? 'Date à définir' : (summary.important_dates.countdown_days + ' jours') }}</strong></div>
+              <div class="date-row"><span>Prochain événement</span><strong>{{ summary.important_dates.next_event ? summary.important_dates.next_event.name + ' · ' + summary.important_dates.next_event.date : 'Aucun événement planifié' }}</strong></div>
+              <div class="date-row"><span>Prochain paiement</span><strong>{{ summary.important_dates.next_payment ? summary.important_dates.next_payment.description + ' · ' + summary.important_dates.next_payment.date : 'Aucun paiement programmé' }}</strong></div>
+              <div class="date-row"><span>Prochaine tâche</span><strong>{{ summary.important_dates.next_task ? summary.important_dates.next_task.title + ' · ' + summary.important_dates.next_task.date : 'Aucune tâche à échéance' }}</strong></div>
             </article>
           </div>
         </section>
 
         <section *ngIf="activeTab === 'budget'" class="tab-content two-columns">
           <article class="panel">
-            <div class="panel-heading"><div><p class="eyebrow">TND Â· montants dÃ©cimaux</p><h2>Budget flexible</h2></div></div>
-            <p class="empty" *ngIf="!budgetItems.length">Aucun poste budgÃ©taire. Les catÃ©gories sont facultatives.</p>
+            <div class="panel-heading"><div><p class="eyebrow">TND · montants décimaux</p><h2>Budget flexible</h2></div></div>
+            <p class="empty" *ngIf="!budgetItems.length">Aucun poste budgétaire. Les catégories sont facultatives.</p>
             <div class="budget-item" *ngFor="let item of budgetItems">
               <div class="item-main">
                 <label class="toggle"><input type="checkbox" [checked]="item.enabled" (change)="toggleBudgetItem(item, $any($event.target).checked)"><span>{{ item.name }}</span></label>
                 <small *ngIf="item.parent_category">{{ item.parent_category }}</small>
               </div>
               <div class="amount-grid">
-                <span>PrÃ©vu <b>{{ item.planned_budget | number:'1.3-3':'fr-TN' }} DT</b></span>
-                <span>EstimÃ© <b>{{ item.estimated_cost | number:'1.3-3':'fr-TN' }} DT</b></span>
-                <span>ConfirmÃ© <b>{{ item.confirmed_price | number:'1.3-3':'fr-TN' }} DT</b></span>
-                <span>RÃ©el <b>{{ item.actual_cost | number:'1.3-3':'fr-TN' }} DT</b></span>
+                <span>Prévu <b>{{ item.planned_budget | number:'1.3-3':'fr-TN' }} DT</b></span>
+                <span>Estimé <b>{{ item.estimated_cost | number:'1.3-3':'fr-TN' }} DT</b></span>
+                <span>Confirmé <b>{{ item.confirmed_price | number:'1.3-3':'fr-TN' }} DT</b></span>
+                <span>Réel <b>{{ item.actual_cost | number:'1.3-3':'fr-TN' }} DT</b></span>
                 <span>Variance <b>{{ item.budget_variance | number:'1.3-3':'fr-TN' }} DT</b></span>
               </div>
               <div class="item-actions"><button class="link-button" type="button" (click)="editBudget(item)">Modifier</button><button class="link-button danger-text" type="button" (click)="deleteBudget(item)">Supprimer</button></div>
               <form *ngIf="editingBudgetId === item.id" class="edit-grid" (ngSubmit)="saveBudgetEdit(item)">
                 <label>Nom<input [name]="'editBudgetName' + item.id" [(ngModel)]="budgetEdit.name" required></label>
-                <label>PrÃ©vu<input [name]="'editBudgetPlanned' + item.id" [(ngModel)]="budgetEdit.planned_budget" inputmode="decimal"></label>
-                <label>EstimÃ©<input [name]="'editBudgetEstimated' + item.id" [(ngModel)]="budgetEdit.estimated_cost" inputmode="decimal"></label>
-                <label>ConfirmÃ©<input [name]="'editBudgetConfirmed' + item.id" [(ngModel)]="budgetEdit.confirmed_price" inputmode="decimal"></label>
-                <label>RÃ©el<input [name]="'editBudgetActual' + item.id" [(ngModel)]="budgetEdit.actual_cost" inputmode="decimal"></label>
+                <label>Prévu<input [name]="'editBudgetPlanned' + item.id" [(ngModel)]="budgetEdit.planned_budget" inputmode="decimal"></label>
+                <label>Estimé<input [name]="'editBudgetEstimated' + item.id" [(ngModel)]="budgetEdit.estimated_cost" inputmode="decimal"></label>
+                <label>Confirmé<input [name]="'editBudgetConfirmed' + item.id" [(ngModel)]="budgetEdit.confirmed_price" inputmode="decimal"></label>
+                <label>Réel<input [name]="'editBudgetActual' + item.id" [(ngModel)]="budgetEdit.actual_cost" inputmode="decimal"></label>
                 <div><button class="button primary small-button" type="submit">Enregistrer</button><button class="link-button" type="button" (click)="editingBudgetId = null">Annuler</button></div>
               </form>
             </div>
           </article>
           <article class="panel">
-            <p class="eyebrow">PersonnalisÃ©</p><h2>Ajouter un poste</h2>
+            <p class="eyebrow">Personnalisé</p><h2>Ajouter un poste</h2>
             <form class="stack-form" (ngSubmit)="addBudgetItem()">
               <label>Nom du poste<input name="budgetName" [(ngModel)]="budgetForm.name" required placeholder="Ex. Photographe"></label>
-              <label>Famille de dÃ©penses<input name="budgetParent" [(ngModel)]="budgetForm.parent_category" placeholder="Services, cÃ©rÃ©monieâ€¦"></label>
-              <label>Ã‰vÃ©nement associÃ©<select name="budgetEvent" [(ngModel)]="budgetForm.event_id"><option value="">Aucun Ã©vÃ©nement</option><option *ngFor="let event of events" [value]="event.id">{{ event.name }}</option></select></label>
-              <label>Budget prÃ©vu (DT)<input name="budgetPlanned" [(ngModel)]="budgetForm.planned_budget" inputmode="decimal" placeholder="0.000"></label>
-              <label>CoÃ»t estimÃ© (DT)<input name="budgetEstimated" [(ngModel)]="budgetForm.estimated_cost" inputmode="decimal" placeholder="0.000"></label>
-              <label>Prix confirmÃ© (DT)<input name="budgetConfirmed" [(ngModel)]="budgetForm.confirmed_price" inputmode="decimal" placeholder="0.000"></label>
-              <label>CoÃ»t final rÃ©el (DT)<input name="budgetActual" [(ngModel)]="budgetForm.actual_cost" inputmode="decimal" placeholder="0.000"></label>
-              <label>Montant rÃ©servÃ© (DT)<input name="budgetReserved" [(ngModel)]="budgetForm.reserved_amount" inputmode="decimal" placeholder="0.000"></label>
+              <label>Famille de dépenses<input name="budgetParent" [(ngModel)]="budgetForm.parent_category" placeholder="Services, cérémonie…"></label>
+              <label>Événement associé<select name="budgetEvent" [(ngModel)]="budgetForm.event_id"><option value="">Aucun événement</option><option *ngFor="let event of events" [value]="event.id">{{ event.name }}</option></select></label>
+              <label>Budget prévu (DT)<input name="budgetPlanned" [(ngModel)]="budgetForm.planned_budget" inputmode="decimal" placeholder="0.000"></label>
+              <label>Coût estimé (DT)<input name="budgetEstimated" [(ngModel)]="budgetForm.estimated_cost" inputmode="decimal" placeholder="0.000"></label>
+              <label>Prix confirmé (DT)<input name="budgetConfirmed" [(ngModel)]="budgetForm.confirmed_price" inputmode="decimal" placeholder="0.000"></label>
+              <label>Coût final réel (DT)<input name="budgetActual" [(ngModel)]="budgetForm.actual_cost" inputmode="decimal" placeholder="0.000"></label>
+              <label>Montant réservé (DT)<input name="budgetReserved" [(ngModel)]="budgetForm.reserved_amount" inputmode="decimal" placeholder="0.000"></label>
               <label>Notes<textarea name="budgetNotes" [(ngModel)]="budgetForm.notes" rows="2"></textarea></label>
               <button class="button primary" [disabled]="saving" type="submit">Ajouter au budget</button>
             </form>
@@ -271,25 +271,25 @@ interface CategorySuggestion {
 
         <section *ngIf="activeTab === 'events'" class="tab-content two-columns">
           <article class="panel">
-            <p class="eyebrow">Votre programme</p><h2>Ã‰vÃ©nements sÃ©lectionnÃ©s</h2>
-            <p class="empty" *ngIf="!events.length">Aucun Ã©vÃ©nement pour le moment.</p>
+            <p class="eyebrow">Votre programme</p><h2>Événements sélectionnés</h2>
+            <p class="empty" *ngIf="!events.length">Aucun événement pour le moment.</p>
             <div class="event-card" *ngFor="let event of events">
-              <div><strong>{{ event.name }}</strong><span>{{ event.event_date || 'Date Ã  dÃ©finir' }}<ng-container *ngIf="event.location"> Â· {{ event.location }}</ng-container></span><small>{{ event.guest_count ?? 'â€”' }} invitÃ©s Â· estimÃ© {{ event.estimated_budget | number:'1.3-3':'fr-TN' }} DT</small></div>
+              <div><strong>{{ event.name }}</strong><span>{{ event.event_date || 'Date à définir' }}<ng-container *ngIf="event.location"> · {{ event.location }}</ng-container></span><small>{{ event.guest_count ?? '—' }} invités · estimé {{ event.estimated_budget | number:'1.3-3':'fr-TN' }} DT</small></div>
               <div class="item-actions"><button class="link-button" type="button" (click)="editEvent(event)">Modifier</button><button class="link-button danger-text" type="button" (click)="deleteEvent(event)">Supprimer</button></div>
             </div>
           </article>
           <article class="panel">
-            <p class="eyebrow">{{ editingEventId ? 'Modification' : 'PersonnalisÃ©' }}</p><h2>{{ editingEventId ? 'Modifier lâ€™Ã©vÃ©nement' : 'Ajouter un Ã©vÃ©nement' }}</h2>
+            <p class="eyebrow">{{ editingEventId ? 'Modification' : 'Personnalisé' }}</p><h2>{{ editingEventId ? 'Modifier l’événement' : 'Ajouter un événement' }}</h2>
             <form class="stack-form" (ngSubmit)="saveEvent()">
               <label>Nom<input name="eventName" [(ngModel)]="eventForm.name" required></label>
-              <label>Type<input name="eventType" [(ngModel)]="eventForm.event_type" placeholder="henna, rÃ©ceptionâ€¦"></label>
+              <label>Type<input name="eventType" [(ngModel)]="eventForm.event_type" placeholder="henna, réception…"></label>
               <label>Date<input name="eventDate" [(ngModel)]="eventForm.event_date" type="date"></label>
               <label>Lieu<input name="eventLocation" [(ngModel)]="eventForm.location"></label>
-              <label>Nombre dâ€™invitÃ©s<input name="eventGuestCount" [(ngModel)]="eventForm.guest_count" type="number" min="0"></label>
-              <label>Budget estimÃ© (DT)<input name="eventEstimated" [(ngModel)]="eventForm.estimated_budget" inputmode="decimal"></label>
-              <label>Budget rÃ©el (DT)<input name="eventActual" [(ngModel)]="eventForm.actual_budget" inputmode="decimal"></label>
+              <label>Nombre d’invités<input name="eventGuestCount" [(ngModel)]="eventForm.guest_count" type="number" min="0"></label>
+              <label>Budget estimé (DT)<input name="eventEstimated" [(ngModel)]="eventForm.estimated_budget" inputmode="decimal"></label>
+              <label>Budget réel (DT)<input name="eventActual" [(ngModel)]="eventForm.actual_budget" inputmode="decimal"></label>
               <label>Notes<textarea name="eventNotes" [(ngModel)]="eventForm.notes" rows="2"></textarea></label>
-              <button class="button primary" type="submit" [disabled]="saving">{{ editingEventId ? 'Enregistrer' : 'Ajouter lâ€™Ã©vÃ©nement' }}</button>
+              <button class="button primary" type="submit" [disabled]="saving">{{ editingEventId ? 'Enregistrer' : 'Ajouter l’événement' }}</button>
               <button *ngIf="editingEventId" class="button ghost" type="button" (click)="cancelEventEdit()">Annuler</button>
             </form>
           </article>
@@ -297,18 +297,18 @@ interface CategorySuggestion {
 
         <section *ngIf="activeTab === 'purchases'" class="tab-content">
           <div class="panel toolbar">
-            <label>Rechercher<input name="purchaseSearch" [(ngModel)]="purchaseFilters.search" (ngModelChange)="loadPurchases()" placeholder="Nom de lâ€™achat"></label>
-            <label>Ã‰tat<select name="purchaseStatus" [(ngModel)]="purchaseFilters.status" (ngModelChange)="loadPurchases()"><option value="">Tous</option><option value="not_started">Non commencÃ©</option><option value="to_purchase">Ã€ acheter</option><option value="comparing">Comparaison</option><option value="reserved">RÃ©servÃ©</option><option value="partially_paid">Partiellement payÃ©</option><option value="purchased">AchetÃ©</option><option value="delivered">LivrÃ©</option><option value="cancelled">AnnulÃ©</option></select></label>
-            <label>Trier<select name="purchaseSort" [(ngModel)]="purchaseFilters.sort_by" (ngModelChange)="loadPurchases()"><option value="name">Nom</option><option value="purchase_date">Date dâ€™achat</option><option value="estimated_unit_price">Prix estimÃ©</option><option value="status">Ã‰tat</option></select></label>
+            <label>Rechercher<input name="purchaseSearch" [(ngModel)]="purchaseFilters.search" (ngModelChange)="loadPurchases()" placeholder="Nom de l’achat"></label>
+            <label>État<select name="purchaseStatus" [(ngModel)]="purchaseFilters.status" (ngModelChange)="loadPurchases()"><option value="">Tous</option><option value="not_started">Non commencé</option><option value="to_purchase">À acheter</option><option value="comparing">Comparaison</option><option value="reserved">Réservé</option><option value="partially_paid">Partiellement payé</option><option value="purchased">Acheté</option><option value="delivered">Livré</option><option value="cancelled">Annulé</option></select></label>
+            <label>Trier<select name="purchaseSort" [(ngModel)]="purchaseFilters.sort_by" (ngModelChange)="loadPurchases()"><option value="name">Nom</option><option value="purchase_date">Date d’achat</option><option value="estimated_unit_price">Prix estimé</option><option value="status">État</option></select></label>
             <button class="button soft" type="button" (click)="exportPurchases()">Exporter CSV / Excel</button>
             <button class="button ghost" type="button" (click)="printPage()">Imprimer / PDF</button>
           </div>
           <article class="panel">
-            <div class="panel-heading"><div><p class="eyebrow">Achats par piÃ¨ce et catÃ©gorie</p><h2>Liste dâ€™achats</h2></div><button class="button soft" type="button" [disabled]="!selectedPurchaseIds.length || saving" (click)="markSelectedPurchased()">Marquer les sÃ©lections achetÃ©es ({{ selectedPurchaseIds.length }})</button></div>
-            <p class="empty" *ngIf="!purchases.length">Aucun achat ne correspond Ã  la liste ou aux filtres.</p>
+            <div class="panel-heading"><div><p class="eyebrow">Achats par pièce et catégorie</p><h2>Liste d’achats</h2></div><button class="button soft" type="button" [disabled]="!selectedPurchaseIds.length || saving" (click)="markSelectedPurchased()">Marquer les sélections achetées ({{ selectedPurchaseIds.length }})</button></div>
+            <p class="empty" *ngIf="!purchases.length">Aucun achat ne correspond à la liste ou aux filtres.</p>
             <div class="purchase-row" *ngFor="let item of purchases">
-              <input type="checkbox" [checked]="selectedPurchaseIds.includes(item.id)" (change)="togglePurchaseSelection(item.id, $any($event.target).checked)" [attr.aria-label]="'SÃ©lectionner ' + item.name">
-              <div class="purchase-name"><strong>{{ item.name }}</strong><small>{{ item.room || 'Sans piÃ¨ce' }} Â· {{ item.category }} Â· QtÃ© {{ item.quantity }}</small></div>
+              <input type="checkbox" [checked]="selectedPurchaseIds.includes(item.id)" (change)="togglePurchaseSelection(item.id, $any($event.target).checked)" [attr.aria-label]="'Sélectionner ' + item.name">
+              <div class="purchase-name"><strong>{{ item.name }}</strong><small>{{ item.room || 'Sans pièce' }} · {{ item.category }} · Qté {{ item.quantity }}</small></div>
               <span class="status-pill">{{ purchaseStatusLabel(item.status) }}</span>
               <span class="money">{{ item.estimated_unit_price | number:'1.3-3':'fr-TN' }} DT</span>
               <button class="link-button danger-text" type="button" (click)="deletePurchase(item)">Supprimer</button>
@@ -317,44 +317,44 @@ interface CategorySuggestion {
               <h3>Ajouter un achat</h3>
               <div class="form-grid compact">
                 <label>Nom *<input name="purchaseName" [(ngModel)]="purchaseForm.name" required></label>
-                <label>PiÃ¨ce / liste<input name="purchaseRoom" [(ngModel)]="purchaseForm.room" placeholder="Cuisine"></label>
-                <label>CatÃ©gorie<input name="purchaseCategory" [(ngModel)]="purchaseForm.category" placeholder="Ã‰quipement"></label>
-                <label>QuantitÃ©<input name="purchaseQuantity" [(ngModel)]="purchaseForm.quantity"></label>
-                <label>Prix estimÃ© / unitÃ© (DT)<input name="purchaseEstimate" [(ngModel)]="purchaseForm.estimated_unit_price" inputmode="decimal"></label>
+                <label>Pièce / liste<input name="purchaseRoom" [(ngModel)]="purchaseForm.room" placeholder="Cuisine"></label>
+                <label>Catégorie<input name="purchaseCategory" [(ngModel)]="purchaseForm.category" placeholder="Équipement"></label>
+                <label>Quantité<input name="purchaseQuantity" [(ngModel)]="purchaseForm.quantity"></label>
+                <label>Prix estimé / unité (DT)<input name="purchaseEstimate" [(ngModel)]="purchaseForm.estimated_unit_price" inputmode="decimal"></label>
                 <label>Prestataire<input name="purchaseSupplier" [(ngModel)]="purchaseForm.supplier"></label>
-                <label>Date dâ€™achat<input name="purchaseDate" [(ngModel)]="purchaseForm.purchase_date" type="date"></label>
+                <label>Date d’achat<input name="purchaseDate" [(ngModel)]="purchaseForm.purchase_date" type="date"></label>
               </div>
-              <button class="button primary" type="submit" [disabled]="saving">Ajouter Ã  la liste</button>
+              <button class="button primary" type="submit" [disabled]="saving">Ajouter à la liste</button>
             </form>
           </article>
         </section>
 
         <section *ngIf="activeTab === 'payments'" class="tab-content two-columns">
           <article class="panel">
-            <p class="eyebrow">Ã‰chÃ©ances</p><h2>Calendrier des paiements</h2>
+            <p class="eyebrow">Échéances</p><h2>Calendrier des paiements</h2>
             <label class="compact-label">Filtrer par mois<input name="paymentMonth" [(ngModel)]="paymentMonth" type="month" (ngModelChange)="loadPayments()"></label>
-            <p class="empty" *ngIf="!payments.length">Aucun paiement programmÃ©.</p>
+            <p class="empty" *ngIf="!payments.length">Aucun paiement programmé.</p>
             <div class="payment-row" *ngFor="let payment of payments">
-              <div><strong>{{ payment.description }}</strong><small>{{ payment.due_date || 'Sans Ã©chÃ©ance' }} Â· {{ payment.payment_method || 'Mode Ã  dÃ©finir' }}</small><span class="status-pill" [class.overdue]="payment.status === 'overdue'">{{ paymentStatusLabel(payment.status) }}</span></div>
+              <div><strong>{{ payment.description }}</strong><small>{{ payment.due_date || 'Sans échéance' }} · {{ payment.payment_method || 'Mode à définir' }}</small><span class="status-pill" [class.overdue]="payment.status === 'overdue'">{{ paymentStatusLabel(payment.status) }}</span></div>
               <div class="payment-values"><strong>{{ payment.amount_paid | number:'1.3-3':'fr-TN' }} / {{ payment.amount_due | number:'1.3-3':'fr-TN' }} DT</strong><small>Reste {{ payment.remaining_amount | number:'1.3-3':'fr-TN' }} DT</small></div>
-              <button *ngIf="payment.status !== 'paid' && payment.status !== 'cancelled'" class="link-button" type="button" (click)="markPaymentPaid(payment)">RÃ©gler</button>
+              <button *ngIf="payment.status !== 'paid' && payment.status !== 'cancelled'" class="link-button" type="button" (click)="markPaymentPaid(payment)">Régler</button>
               <button *ngIf="payment.status !== 'cancelled'" class="link-button danger-text" type="button" (click)="cancelPayment(payment)">Annuler</button>
             </div>
           </article>
           <article class="panel">
-            <p class="eyebrow">Acompte ou Ã©chÃ©ance</p><h2>Programmer un paiement</h2>
+            <p class="eyebrow">Acompte ou échéance</p><h2>Programmer un paiement</h2>
             <form class="stack-form" (ngSubmit)="addPayment()">
               <label>Description<input name="paymentDescription" [(ngModel)]="paymentForm.description" required></label>
-              <label>Ã€ rattacher Ã <select name="paymentTargetType" [(ngModel)]="paymentTargetType"><option value="budget">Poste budgÃ©taire</option><option value="provider">Prestataire</option><option value="purchase">Achat</option></select></label>
+              <label>À rattacher à<select name="paymentTargetType" [(ngModel)]="paymentTargetType"><option value="budget">Poste budgétaire</option><option value="provider">Prestataire</option><option value="purchase">Achat</option></select></label>
               <label *ngIf="paymentTargetType === 'budget'">Poste<select name="paymentBudget" [(ngModel)]="paymentForm.budget_category_id" required><option value="">Choisir un poste</option><option *ngFor="let item of budgetItems" [value]="item.id">{{ item.name }}</option></select></label>
               <label *ngIf="paymentTargetType === 'provider'">Prestataire<select name="paymentProvider" [(ngModel)]="paymentForm.provider_id" required><option value="">Choisir</option><option *ngFor="let provider of providers" [value]="provider.id">{{ provider.name }}</option></select></label>
               <label *ngIf="paymentTargetType === 'purchase'">Achat<select name="paymentPurchase" [(ngModel)]="paymentForm.shopping_item_id" required><option value="">Choisir</option><option *ngFor="let item of purchases" [value]="item.id">{{ item.name }}</option></select></label>
-              <label>Ã‰vÃ©nement associÃ©<select name="paymentEvent" [(ngModel)]="paymentForm.event_id"><option value="">Aucun</option><option *ngFor="let event of events" [value]="event.id">{{ event.name }}</option></select></label>
-              <label>Montant de lâ€™Ã©chÃ©ance (DT)<input name="paymentDue" [(ngModel)]="paymentForm.amount_due" inputmode="decimal" required></label>
-              <label>DÃ©jÃ  payÃ© (DT)<input name="paymentPaid" [(ngModel)]="paymentForm.amount_paid" inputmode="decimal"></label>
-              <label>Date dâ€™Ã©chÃ©ance<input name="paymentDate" [(ngModel)]="paymentForm.due_date" type="date"></label>
-              <label>Mode de paiement<input name="paymentMethod" [(ngModel)]="paymentForm.payment_method" placeholder="EspÃ¨ces, virementâ€¦"></label>
-              <button class="button primary" type="submit" [disabled]="saving">Enregistrer lâ€™Ã©chÃ©ance</button>
+              <label>Événement associé<select name="paymentEvent" [(ngModel)]="paymentForm.event_id"><option value="">Aucun</option><option *ngFor="let event of events" [value]="event.id">{{ event.name }}</option></select></label>
+              <label>Montant de l’échéance (DT)<input name="paymentDue" [(ngModel)]="paymentForm.amount_due" inputmode="decimal" required></label>
+              <label>Déjà payé (DT)<input name="paymentPaid" [(ngModel)]="paymentForm.amount_paid" inputmode="decimal"></label>
+              <label>Date d’échéance<input name="paymentDate" [(ngModel)]="paymentForm.due_date" type="date"></label>
+              <label>Mode de paiement<input name="paymentMethod" [(ngModel)]="paymentForm.payment_method" placeholder="Espèces, virement…"></label>
+              <button class="button primary" type="submit" [disabled]="saving">Enregistrer l’échéance</button>
             </form>
           </article>
         </section>
@@ -364,8 +364,8 @@ interface CategorySuggestion {
             <p class="eyebrow">Comparaison sans avis publics</p><h2>Prestataires et devis</h2>
             <p class="empty" *ngIf="!providers.length">Ajoutez des prestataires pour comparer les offres.</p>
             <div class="provider-card" *ngFor="let provider of providers">
-              <div><strong>{{ provider.name }}</strong><small>{{ provider.service_category }} Â· {{ provider.governorate || 'Gouvernorat non dÃ©fini' }}</small><small>{{ provider.phone || '' }} {{ provider.email || '' }}</small></div>
-              <div class="provider-money"><span>Accord {{ provider.agreed_price | number:'1.3-3':'fr-TN' }} DT</span><span>PayÃ© {{ provider.amount_paid | number:'1.3-3':'fr-TN' }} DT</span><b>Reste {{ provider.remaining_balance | number:'1.3-3':'fr-TN' }} DT</b></div>
+              <div><strong>{{ provider.name }}</strong><small>{{ provider.service_category }} · {{ provider.governorate || 'Gouvernorat non défini' }}</small><small>{{ provider.phone || '' }} {{ provider.email || '' }}</small></div>
+              <div class="provider-money"><span>Accord {{ provider.agreed_price | number:'1.3-3':'fr-TN' }} DT</span><span>Payé {{ provider.amount_paid | number:'1.3-3':'fr-TN' }} DT</span><b>Reste {{ provider.remaining_balance | number:'1.3-3':'fr-TN' }} DT</b></div>
               <span class="status-pill">{{ provider.contract_status }}</span>
               <div class="quote-list"><span *ngFor="let quote of provider.quotes">{{ quote.quoted_price | number:'1.3-3':'fr-TN' }} DT <small>{{ quote.quote_date || '' }}</small></span></div>
               <div class="inline-add">
@@ -380,13 +380,13 @@ interface CategorySuggestion {
             <form class="stack-form" (ngSubmit)="addProvider()">
               <label>Nom *<input name="providerName" [(ngModel)]="providerForm.name" required></label>
               <label>Service<select name="providerCategory" [(ngModel)]="providerForm.service_category"><option *ngFor="let kind of providerTypes" [value]="kind">{{ kind }}</option></select></label>
-              <label>TÃ©lÃ©phone<input name="providerPhone" [(ngModel)]="providerForm.phone"></label>
+              <label>Téléphone<input name="providerPhone" [(ngModel)]="providerForm.phone"></label>
               <label>E-mail<input name="providerEmail" [(ngModel)]="providerForm.email" type="email"></label>
               <label>Adresse<input name="providerAddress" [(ngModel)]="providerForm.address"></label>
               <label>Gouvernorat<input name="providerGovernorate" [(ngModel)]="providerForm.governorate"></label>
               <label>Prix convenu (DT)<input name="providerPrice" [(ngModel)]="providerForm.agreed_price" inputmode="decimal"></label>
               <label>Acompte (DT)<input name="providerDeposit" [(ngModel)]="providerForm.deposit" inputmode="decimal"></label>
-              <label>Date de rÃ©servation<input name="providerBooking" [(ngModel)]="providerForm.booking_date" type="date"></label>
+              <label>Date de réservation<input name="providerBooking" [(ngModel)]="providerForm.booking_date" type="date"></label>
               <label>Date de prestation<input name="providerServiceDate" [(ngModel)]="providerForm.service_date" type="date"></label>
               <label>Notes<textarea name="providerNotes" [(ngModel)]="providerForm.notes" rows="2"></textarea></label>
               <button class="button primary" type="submit" [disabled]="saving">Ajouter le prestataire</button>
@@ -396,86 +396,86 @@ interface CategorySuggestion {
 
         <section *ngIf="activeTab === 'tasks'" class="tab-content two-columns">
           <article class="panel">
-            <p class="eyebrow">Liste de prÃ©paration modifiable</p><h2>TÃ¢ches</h2>
-            <p class="empty" *ngIf="!tasks.length">Aucune tÃ¢che. Les jalons suggÃ©rÃ©s sont crÃ©Ã©s si une date de mariage est dÃ©finie.</p>
+            <p class="eyebrow">Liste de préparation modifiable</p><h2>Tâches</h2>
+            <p class="empty" *ngIf="!tasks.length">Aucune tâche. Les jalons suggérés sont créés si une date de mariage est définie.</p>
             <div class="task-row" *ngFor="let task of tasks">
               <input type="checkbox" [checked]="task.status === 'completed'" (change)="toggleTask(task, $any($event.target).checked)" [attr.aria-label]="'Terminer ' + task.title">
-              <div class="task-copy"><strong [class.struck]="task.status === 'completed'">{{ task.title }}</strong><small>{{ task.due_date || 'Sans Ã©chÃ©ance' }} Â· {{ task.suggested ? 'Suggestion modifiable' : 'Personnelle' }}</small></div>
-              <select [name]="'taskStatus' + task.id" [ngModel]="task.status" (ngModelChange)="setTaskStatus(task, $event)"><option value="pending">Ã€ faire</option><option value="in_progress">En cours</option><option value="completed">TerminÃ©e</option><option value="cancelled">AnnulÃ©e</option></select>
-              <button class="link-button danger-text" type="button" (click)="deleteTask(task)">Ã—</button>
+              <div class="task-copy"><strong [class.struck]="task.status === 'completed'">{{ task.title }}</strong><small>{{ task.due_date || 'Sans échéance' }} · {{ task.suggested ? 'Suggestion modifiable' : 'Personnelle' }}</small></div>
+              <select [name]="'taskStatus' + task.id" [ngModel]="task.status" (ngModelChange)="setTaskStatus(task, $event)"><option value="pending">À faire</option><option value="in_progress">En cours</option><option value="completed">Terminée</option><option value="cancelled">Annulée</option></select>
+              <button class="link-button danger-text" type="button" (click)="deleteTask(task)">×</button>
             </div>
           </article>
           <article class="panel">
-            <p class="eyebrow">PersonnalisÃ©</p><h2>Ajouter une tÃ¢che</h2>
+            <p class="eyebrow">Personnalisé</p><h2>Ajouter une tâche</h2>
             <form class="stack-form" (ngSubmit)="addTask()">
               <label>Titre<input name="taskTitle" [(ngModel)]="taskForm.title" required></label>
               <label>Description<textarea name="taskDescription" [(ngModel)]="taskForm.description" rows="2"></textarea></label>
               <label>Date limite<input name="taskDate" [(ngModel)]="taskForm.due_date" type="date"></label>
-              <label>PrioritÃ©<select name="taskPriority" [(ngModel)]="taskForm.priority"><option value="low">Basse</option><option value="medium">Moyenne</option><option value="high">Haute</option></select></label>
-              <label>Ã‰vÃ©nement<select name="taskEvent" [(ngModel)]="taskForm.event_id"><option value="">Aucun</option><option *ngFor="let event of events" [value]="event.id">{{ event.name }}</option></select></label>
-              <button class="button primary" type="submit" [disabled]="saving">Ajouter la tÃ¢che</button>
+              <label>Priorité<select name="taskPriority" [(ngModel)]="taskForm.priority"><option value="low">Basse</option><option value="medium">Moyenne</option><option value="high">Haute</option></select></label>
+              <label>Événement<select name="taskEvent" [(ngModel)]="taskForm.event_id"><option value="">Aucun</option><option *ngFor="let event of events" [value]="event.id">{{ event.name }}</option></select></label>
+              <button class="button primary" type="submit" [disabled]="saving">Ajouter la tâche</button>
             </form>
           </article>
         </section>
 
         <section *ngIf="activeTab === 'guests'" class="tab-content two-columns">
           <article class="panel">
-            <p class="eyebrow">Gestion facultative</p><h2>InvitÃ©s</h2>
-            <div class="guest-summary"><span>{{ guests?.summary?.total_people || 0 }} personnes</span><span>{{ guests?.summary?.confirmed_people || 0 }} confirmÃ©es</span><span>{{ guests?.summary?.pending_records || 0 }} en attente</span><span>{{ guests?.summary?.declined_people || 0 }} dÃ©clinÃ©es</span></div>
-            <p class="empty" *ngIf="!guests?.guests?.length">Aucun invitÃ© ajoutÃ©.</p>
+            <p class="eyebrow">Gestion facultative</p><h2>Invités</h2>
+            <div class="guest-summary"><span>{{ guests?.summary?.total_people || 0 }} personnes</span><span>{{ guests?.summary?.confirmed_people || 0 }} confirmées</span><span>{{ guests?.summary?.pending_records || 0 }} en attente</span><span>{{ guests?.summary?.declined_people || 0 }} déclinées</span></div>
+            <p class="empty" *ngIf="!guests?.guests?.length">Aucun invité ajouté.</p>
             <div class="guest-row" *ngFor="let guest of guests?.guests">
-              <div><strong>{{ guest.name }}</strong><small>{{ guest.relationship }} Â· {{ guest.partner_association || 'Association non prÃ©cisÃ©e' }} Â· +{{ guest.accompanying_guests }}</small></div>
-              <select [name]="'rsvp' + guest.id" [ngModel]="guest.attendance_status" (ngModelChange)="updateGuestAttendance(guest, $event)"><option value="pending">En attente</option><option value="confirmed">ConfirmÃ©</option><option value="declined">DÃ©clinÃ©</option></select>
+              <div><strong>{{ guest.name }}</strong><small>{{ guest.relationship }} · {{ guest.partner_association || 'Association non précisée' }} · +{{ guest.accompanying_guests }}</small></div>
+              <select [name]="'rsvp' + guest.id" [ngModel]="guest.attendance_status" (ngModelChange)="updateGuestAttendance(guest, $event)"><option value="pending">En attente</option><option value="confirmed">Confirmé</option><option value="declined">Décliné</option></select>
               <select [name]="'guestTable' + guest.id" [ngModel]="guest.table_id || ''" (ngModelChange)="assignGuestTable(guest, $event)"><option value="">Sans table</option><option *ngFor="let table of guests?.tables" [value]="table.id">{{ table.name }}</option></select>
               <button class="link-button danger-text" type="button" (click)="deleteGuest(guest.id)">Supprimer</button>
             </div>
             <h3 class="subsection-title">Tables</h3>
-            <div class="table-pills" *ngFor="let table of guests?.tables"><span>{{ table.name }} Â· {{ table.assigned_people }}<ng-container *ngIf="table.capacity"> / {{ table.capacity }}</ng-container></span></div>
-            <form class="inline-add" (ngSubmit)="addGuestTable()"><input name="tableName" [(ngModel)]="tableForm.name" placeholder="Nom dâ€™une table" required><input name="tableCapacity" [(ngModel)]="tableForm.capacity" type="number" min="1" placeholder="Places"><button class="button soft" type="submit">Ajouter la table</button></form>
+            <div class="table-pills" *ngFor="let table of guests?.tables"><span>{{ table.name }} · {{ table.assigned_people }}<ng-container *ngIf="table.capacity"> / {{ table.capacity }}</ng-container></span></div>
+            <form class="inline-add" (ngSubmit)="addGuestTable()"><input name="tableName" [(ngModel)]="tableForm.name" placeholder="Nom d’une table" required><input name="tableCapacity" [(ngModel)]="tableForm.capacity" type="number" min="1" placeholder="Places"><button class="button soft" type="submit">Ajouter la table</button></form>
           </article>
           <article class="panel">
-            <p class="eyebrow">DonnÃ©es minimales</p><h2>Ajouter un invitÃ©</h2>
+            <p class="eyebrow">Données minimales</p><h2>Ajouter un invité</h2>
             <form class="stack-form" (ngSubmit)="addGuest()">
               <label>Nom *<input name="guestName" [(ngModel)]="guestForm.name" required></label>
-              <label>Relation<select name="guestRelationship" [(ngModel)]="guestForm.relationship"><option value="family">Famille</option><option value="friend">Ami(e)</option><option value="colleague">CollÃ¨gue</option><option value="other">Autre</option></select></label>
-              <label>AssociÃ© Ã <select name="guestPartner" [(ngModel)]="guestForm.partner_association"><option value="">Non prÃ©cisÃ©</option><option value="partner_one">Partenaire 1</option><option value="partner_two">Partenaire 2</option><option value="both">Les deux</option><option value="other">Autre</option></select></label>
-              <label>TÃ©lÃ©phone (facultatif)<input name="guestPhone" [(ngModel)]="guestForm.phone"></label>
+              <label>Relation<select name="guestRelationship" [(ngModel)]="guestForm.relationship"><option value="family">Famille</option><option value="friend">Ami(e)</option><option value="colleague">Collègue</option><option value="other">Autre</option></select></label>
+              <label>Associé à<select name="guestPartner" [(ngModel)]="guestForm.partner_association"><option value="">Non précisé</option><option value="partner_one">Partenaire 1</option><option value="partner_two">Partenaire 2</option><option value="both">Les deux</option><option value="other">Autre</option></select></label>
+              <label>Téléphone (facultatif)<input name="guestPhone" [(ngModel)]="guestForm.phone"></label>
               <label>Accompagnants<input name="guestPlusOnes" [(ngModel)]="guestForm.accompanying_guests" type="number" min="0" max="20"></label>
               <label>Table<select name="guestTable" [(ngModel)]="guestForm.table_id"><option value="">Aucune</option><option *ngFor="let table of guests?.tables" [value]="table.id">{{ table.name }}</option></select></label>
-              <label>Invitation<select name="guestInvitation" [(ngModel)]="guestForm.invitation_status"><option value="pending">Ã€ envoyer</option><option value="sent">EnvoyÃ©e</option><option value="declined">DÃ©clinÃ©e</option></select></label>
+              <label>Invitation<select name="guestInvitation" [(ngModel)]="guestForm.invitation_status"><option value="pending">À envoyer</option><option value="sent">Envoyée</option><option value="declined">Déclinée</option></select></label>
               <label>Notes<textarea name="guestNotes" [(ngModel)]="guestForm.notes" rows="2"></textarea></label>
-              <button class="button primary" type="submit" [disabled]="saving">Ajouter lâ€™invitÃ©</button>
+              <button class="button primary" type="submit" [disabled]="saving">Ajouter l’invité</button>
             </form>
           </article>
         </section>
 
         <section *ngIf="activeTab === 'savings'" class="tab-content two-columns">
           <article class="panel">
-            <p class="eyebrow">Projection, pas garantie</p><h2>ScÃ©narios dâ€™Ã©pargne</h2>
-            <p class="empty" *ngIf="!forecast">Enregistrez le plan pour calculer les scÃ©narios.</p>
+            <p class="eyebrow">Projection, pas garantie</p><h2>Scénarios d’épargne</h2>
+            <p class="empty" *ngIf="!forecast">Enregistrez le plan pour calculer les scénarios.</p>
             <ng-container *ngIf="forecast">
-              <p>{{ forecast.months_remaining }} mois avant le mariage Â· coÃ»t projetÃ© {{ forecast.projected_wedding_cost | number:'1.3-3':'fr-TN' }} DT.</p>
-              <div class="scenario"><strong>Prudent</strong><span>Ressources {{ forecast.conservative.projected_resources | number:'1.3-3':'fr-TN' }} DT</span><span>Ã‰cart {{ forecast.conservative.financial_gap | number:'1.3-3':'fr-TN' }} DT</span><span>Ã‰pargne additionnelle requise / mois {{ forecast.conservative.required_additional_monthly_savings | number:'1.3-3':'fr-TN' }} DT</span><small>{{ forecast.conservative.assumptions }}</small></div>
-              <div class="scenario optimistic"><strong>Optimiste Â· non garanti</strong><span>Ressources {{ forecast.optimistic.projected_resources | number:'1.3-3':'fr-TN' }} DT</span><span>Ã‰cart {{ forecast.optimistic.financial_gap | number:'1.3-3':'fr-TN' }} DT</span><small>{{ forecast.optimistic.assumptions }}</small></div>
+              <p>{{ forecast.months_remaining }} mois avant le mariage · coût projeté {{ forecast.projected_wedding_cost | number:'1.3-3':'fr-TN' }} DT.</p>
+              <div class="scenario"><strong>Prudent</strong><span>Ressources {{ forecast.conservative.projected_resources | number:'1.3-3':'fr-TN' }} DT</span><span>Écart {{ forecast.conservative.financial_gap | number:'1.3-3':'fr-TN' }} DT</span><span>Épargne additionnelle requise / mois {{ forecast.conservative.required_additional_monthly_savings | number:'1.3-3':'fr-TN' }} DT</span><small>{{ forecast.conservative.assumptions }}</small></div>
+              <div class="scenario optimistic"><strong>Optimiste · non garanti</strong><span>Ressources {{ forecast.optimistic.projected_resources | number:'1.3-3':'fr-TN' }} DT</span><span>Écart {{ forecast.optimistic.financial_gap | number:'1.3-3':'fr-TN' }} DT</span><small>{{ forecast.optimistic.assumptions }}</small></div>
             </ng-container>
-            <h3 class="subsection-title">Contributions prÃ©vues</h3>
-            <p class="empty" *ngIf="!contributions.length">Aucune contribution prÃ©vue.</p>
-            <div class="contribution-row" *ngFor="let contribution of contributions"><span>{{ contribution.source }} Â· {{ contribution.confirmed ? 'confirmÃ©e' : 'non confirmÃ©e' }}</span><b>{{ contribution.amount | number:'1.3-3':'fr-TN' }} DT</b></div>
+            <h3 class="subsection-title">Contributions prévues</h3>
+            <p class="empty" *ngIf="!contributions.length">Aucune contribution prévue.</p>
+            <div class="contribution-row" *ngFor="let contribution of contributions"><span>{{ contribution.source }} · {{ contribution.confirmed ? 'confirmée' : 'non confirmée' }}</span><b>{{ contribution.amount | number:'1.3-3':'fr-TN' }} DT</b></div>
           </article>
           <article class="panel">
-            <p class="eyebrow">Plan financier</p><h2>Ã‰pargne mensuelle</h2>
+            <p class="eyebrow">Plan financier</p><h2>Épargne mensuelle</h2>
             <form class="stack-form" (ngSubmit)="saveSavingsPlan()">
-              <label>Ã‰pargne actuelle (DT)<input name="planCurrent" [(ngModel)]="savingsForm.current_savings" inputmode="decimal"></label>
+              <label>Épargne actuelle (DT)<input name="planCurrent" [(ngModel)]="savingsForm.current_savings" inputmode="decimal"></label>
               <label>Partenaire 1 / mois (DT)<input name="planPartner1" [(ngModel)]="savingsForm.monthly_partner_one" inputmode="decimal"></label>
               <label>Partenaire 2 / mois (DT)<input name="planPartner2" [(ngModel)]="savingsForm.monthly_partner_two" inputmode="decimal"></label>
-              <label>Contributions familiales prÃ©vues (DT)<input name="planFamily" [(ngModel)]="savingsForm.expected_family_contributions" inputmode="decimal"></label>
-              <label>Autres revenus prÃ©vus (DT)<input name="planOther" [(ngModel)]="savingsForm.expected_other_income" inputmode="decimal"></label>
-              <label class="choice"><input name="includeGifts" [(ngModel)]="savingsForm.include_gifts" type="checkbox"><span>Inclure les cadeaux uniquement au scÃ©nario optimiste</span></label>
+              <label>Contributions familiales prévues (DT)<input name="planFamily" [(ngModel)]="savingsForm.expected_family_contributions" inputmode="decimal"></label>
+              <label>Autres revenus prévus (DT)<input name="planOther" [(ngModel)]="savingsForm.expected_other_income" inputmode="decimal"></label>
+              <label class="choice"><input name="includeGifts" [(ngModel)]="savingsForm.include_gifts" type="checkbox"><span>Inclure les cadeaux uniquement au scénario optimiste</span></label>
               <button class="button primary" type="submit" [disabled]="saving">Enregistrer et recalculer</button>
             </form>
             <form class="form-separator" (ngSubmit)="addContribution()">
               <h3>Ajouter une aide ou contribution</h3>
-              <div class="form-grid compact"><label>Source<input name="contributionSource" [(ngModel)]="contributionForm.source" required></label><label>Montant (DT)<input name="contributionAmount" [(ngModel)]="contributionForm.amount" inputmode="decimal"></label><label>Date prÃ©vue<input name="contributionDate" [(ngModel)]="contributionForm.expected_date" type="date"></label><label class="choice"><input name="contributionConfirmed" [(ngModel)]="contributionForm.confirmed" type="checkbox"><span>ConfirmÃ©e</span></label></div>
+              <div class="form-grid compact"><label>Source<input name="contributionSource" [(ngModel)]="contributionForm.source" required></label><label>Montant (DT)<input name="contributionAmount" [(ngModel)]="contributionForm.amount" inputmode="decimal"></label><label>Date prévue<input name="contributionDate" [(ngModel)]="contributionForm.expected_date" type="date"></label><label class="choice"><input name="contributionConfirmed" [(ngModel)]="contributionForm.confirmed" type="checkbox"><span>Confirmée</span></label></div>
               <button class="button soft" type="submit" [disabled]="saving">Ajouter la contribution</button>
             </form>
           </article>
@@ -483,23 +483,23 @@ interface CategorySuggestion {
 
         <section *ngIf="activeTab === 'calendar'" class="tab-content">
           <article class="panel">
-            <div class="panel-heading"><div><p class="eyebrow">Ã‰vÃ©nements Â· Ã©chÃ©ances Â· tÃ¢ches Â· achats</p><h2>Calendrier</h2></div>
+            <div class="panel-heading"><div><p class="eyebrow">Événements · échéances · tâches · achats</p><h2>Calendrier</h2></div>
               <div class="view-switch"><button type="button" [class.active]="calendarView === 'agenda'" (click)="setCalendarView('agenda')">Agenda</button><button type="button" [class.active]="calendarView === 'week'" (click)="setCalendarView('week')">Semaine</button><button type="button" [class.active]="calendarView === 'month'" (click)="setCalendarView('month')">Mois</button></div>
             </div>
             <div class="inline-add calendar-range"><label>Du<input name="calendarStart" [(ngModel)]="calendarStart" type="date"></label><label>Au<input name="calendarEnd" [(ngModel)]="calendarEnd" type="date"></label><button class="button soft" type="button" (click)="loadCalendar()">Afficher</button></div>
-            <p class="empty" *ngIf="!calendarEntries.length">Rien de programmÃ© sur cette pÃ©riode.</p>
+            <p class="empty" *ngIf="!calendarEntries.length">Rien de programmé sur cette période.</p>
             <div class="calendar-row" *ngFor="let entry of calendarEntries"><span class="calendar-type" [attr.data-type]="entry.type">{{ calendarTypeLabel(entry.type) }}</span><strong>{{ entry.title }}</strong><time>{{ entry.date }}</time><span class="status-pill">{{ entry.status }}</span><button *ngIf="entry.type === 'event'" class="link-button" type="button" (click)="editCalendarEvent(entry.id)">Modifier</button></div>
           </article>
         </section>
 
         <section *ngIf="activeTab === 'sharing'" class="tab-content two-columns">
-          <article class="panel"><p class="eyebrow">Espace partagÃ©</p><h2>Partenaires</h2>
-            <p class="notice">Un collaborateur doit dâ€™abord crÃ©er un compte e-wed avec lâ€™adresse invitÃ©e.</p>
+          <article class="panel"><p class="eyebrow">Espace partagé</p><h2>Partenaires</h2>
+            <p class="notice">Un collaborateur doit d’abord créer un compte e-wed avec l’adresse invitée.</p>
             <div class="member-row" *ngFor="let member of members"><div><strong>{{ member.name }}</strong><small>{{ member.email }}</small></div><span class="status-pill">{{ member.role }}</span><button *ngIf="member.id" class="link-button danger-text" type="button" (click)="removeMember(member.id)">Retirer</button></div>
           </article>
-          <article class="panel"><p class="eyebrow">AccÃ¨s existants</p><h2>Inviter un membre</h2>
-            <form class="stack-form" (ngSubmit)="inviteMember()"><label>E-mail du compte<input name="memberEmail" [(ngModel)]="memberForm.email" type="email" required></label><label>RÃ´le<select name="memberRole" [(ngModel)]="memberForm.role"><option value="EDITOR">Ã‰diteur</option><option value="VIEWER">Lecture seule</option></select></label><button class="button primary" type="submit" [disabled]="saving">Partager lâ€™espace</button></form>
-            <h3 class="subsection-title">ActivitÃ© rÃ©cente</h3><div class="activity-row" *ngFor="let log of activity"><span>{{ log.summary }}</span><time>{{ log.created_at | date:'short' }}</time></div>
+          <article class="panel"><p class="eyebrow">Accès existants</p><h2>Inviter un membre</h2>
+            <form class="stack-form" (ngSubmit)="inviteMember()"><label>E-mail du compte<input name="memberEmail" [(ngModel)]="memberForm.email" type="email" required></label><label>Rôle<select name="memberRole" [(ngModel)]="memberForm.role"><option value="EDITOR">Éditeur</option><option value="VIEWER">Lecture seule</option></select></label><button class="button primary" type="submit" [disabled]="saving">Partager l’espace</button></form>
+            <h3 class="subsection-title">Activité récente</h3><div class="activity-row" *ngFor="let log of activity"><span>{{ log.summary }}</span><time>{{ log.created_at | date:'short' }}</time></div>
           </article>
         </section>
       </ng-container>
@@ -555,24 +555,24 @@ interface CategorySuggestion {
 })
 export class WeddingPageComponent implements OnInit {
   readonly tabs: { id: PlannerTab; label: string }[] = [
-    { id: 'overview', label: 'Vue gÃ©nÃ©rale' }, { id: 'budget', label: 'Budget' },
-    { id: 'events', label: 'Ã‰vÃ©nements' }, { id: 'purchases', label: 'Achats' },
+    { id: 'overview', label: 'Vue générale' }, { id: 'budget', label: 'Budget' },
+    { id: 'events', label: 'Événements' }, { id: 'purchases', label: 'Achats' },
     { id: 'payments', label: 'Paiements' }, { id: 'providers', label: 'Prestataires' },
-    { id: 'tasks', label: 'TÃ¢ches' }, { id: 'guests', label: 'InvitÃ©s' },
-    { id: 'savings', label: 'Ã‰pargne' }, { id: 'calendar', label: 'Calendrier' },
+    { id: 'tasks', label: 'Tâches' }, { id: 'guests', label: 'Invités' },
+    { id: 'savings', label: 'Épargne' }, { id: 'calendar', label: 'Calendrier' },
     { id: 'sharing', label: 'Partage' }
   ];
-  readonly wizardLabels = ['Projet', 'Style', 'RÃ©gion', 'Ã‰vÃ©nements', 'Budget', 'Logement', 'RÃ©sumÃ©'];
-  readonly weddingStyles = ['Traditionnel tunisien', 'Moderne', 'RÃ©gional', 'Minimaliste', 'Luxe', 'Familial', 'Religieux', 'PersonnalisÃ©'];
-  readonly regions = ['Sfax', 'Tunis', 'Sousse', 'Monastir', 'Mahdia', 'Djerba', 'GabÃ¨s', 'Kairouan', 'Autre'];
-  readonly suggestedEvents = ['FianÃ§ailles', 'Mlek', 'Henna', 'Zaza', 'Jelwa', 'Hjemtha', 'DÃ®ner familial', 'RÃ©ception de mariage', 'CÃ©rÃ©monie civile', 'CÃ©rÃ©monie religieuse', 'Lune de miel'];
-  readonly homeCategories = ['RÃ©novation', 'Cuisine', 'Salle de bain', 'Peinture', 'Meubles', 'Chambre', 'Salon', 'Salle Ã  manger', 'Ã‰lectromÃ©nager', 'Ã‰quipement de cuisine', 'Literie et linge'];
-  readonly providerTypes = ['Salle de mariage', 'Photographe', 'VidÃ©aste', 'Traiteur', 'Musicien', 'DJ', 'DÃ©corateur', 'Maquilleur', 'Coiffeur', 'Transport', 'Magasin de meubles', 'Ã‰lectromÃ©nager', 'Autre'];
+  readonly wizardLabels = ['Projet', 'Style', 'Région', 'Événements', 'Budget', 'Logement', 'Résumé'];
+  readonly weddingStyles = ['Traditionnel tunisien', 'Moderne', 'Régional', 'Minimaliste', 'Luxe', 'Familial', 'Religieux', 'Personnalisé'];
+  readonly regions = ['Sfax', 'Tunis', 'Sousse', 'Monastir', 'Mahdia', 'Djerba', 'Gabès', 'Kairouan', 'Autre'];
+  readonly suggestedEvents = ['Fiançailles', 'Mlek', 'Henna', 'Zaza', 'Jelwa', 'Hjemtha', 'Dîner familial', 'Réception de mariage', 'Cérémonie civile', 'Cérémonie religieuse', 'Lune de miel'];
+  readonly homeCategories = ['Rénovation', 'Cuisine', 'Salle de bain', 'Peinture', 'Meubles', 'Chambre', 'Salon', 'Salle à manger', 'Électroménager', 'Équipement de cuisine', 'Literie et linge'];
+  readonly providerTypes = ['Salle de mariage', 'Photographe', 'Vidéaste', 'Traiteur', 'Musicien', 'DJ', 'Décorateur', 'Maquilleur', 'Coiffeur', 'Transport', 'Magasin de meubles', 'Électroménager', 'Autre'];
   readonly categorySuggestions: CategorySuggestion[] = [
-    { group: 'CÃ©rÃ©monies et cÃ©lÃ©brations', names: ['FianÃ§ailles', 'Mlek', 'Henna', 'Zaza', 'Jelwa', 'Hjemtha', 'RÃ©ception', 'DÃ®ner familial', 'CÃ©rÃ©monie civile', 'CÃ©rÃ©monie religieuse', 'Musique traditionnelle', 'DJ', 'Orchestre'] },
-    { group: 'Services', names: ['Salle', 'Traiteur', 'Photographe', 'VidÃ©aste', 'DÃ©coration', 'Wedding planner', 'Maquillage', 'Coiffure', 'Transport', 'Sonorisation', 'Ã‰clairage', 'PÃ¢tisseries', 'Boissons', 'Serveurs', 'SÃ©curitÃ©'] },
-    { group: 'PrÃ©paratifs', names: ['Robe de mariÃ©e', 'Tenues traditionnelles', 'Accessoires', 'Chaussures', 'Soins beautÃ©', 'Bijoux', 'Syegha', 'Dbech', 'Costume', 'Montre', 'Trousseau'] },
-    { group: 'Logement et voyage', names: ['Mobilier de chambre', 'Literie', 'Salon', 'Cuisine', 'Ã‰lectromÃ©nager', 'RÃ©novation', 'Plomberie', 'Ã‰lectricitÃ©', 'Transport lune de miel', 'HÃ´tel', 'ActivitÃ©s', 'Documents de voyage'] }
+    { group: 'Cérémonies et célébrations', names: ['Fiançailles', 'Mlek', 'Henna', 'Zaza', 'Jelwa', 'Hjemtha', 'Réception', 'Dîner familial', 'Cérémonie civile', 'Cérémonie religieuse', 'Musique traditionnelle', 'DJ', 'Orchestre'] },
+    { group: 'Services', names: ['Salle', 'Traiteur', 'Photographe', 'Vidéaste', 'Décoration', 'Wedding planner', 'Maquillage', 'Coiffure', 'Transport', 'Sonorisation', 'Éclairage', 'Pâtisseries', 'Boissons', 'Serveurs', 'Sécurité'] },
+    { group: 'Préparatifs', names: ['Robe de mariée', 'Tenues traditionnelles', 'Accessoires', 'Chaussures', 'Soins beauté', 'Bijoux', 'Syegha', 'Dbech', 'Costume', 'Montre', 'Trousseau'] },
+    { group: 'Logement et voyage', names: ['Mobilier de chambre', 'Literie', 'Salon', 'Cuisine', 'Électroménager', 'Rénovation', 'Plomberie', 'Électricité', 'Transport lune de miel', 'Hôtel', 'Activités', 'Documents de voyage'] }
   ];
 
   loading = true;
@@ -713,7 +713,7 @@ export class WeddingPageComponent implements OnInit {
         this.loading = false;
       },
       error: (error: HttpErrorResponse) => {
-        this.fail(error.status === 403 ? 'Votre rÃ´le ne permet pas de consulter ces donnÃ©es.' : 'Impossible de charger les donnÃ©es du wedding planner.');
+        this.fail(error.status === 403 ? 'Votre rôle ne permet pas de consulter ces données.' : 'Impossible de charger les données du wedding planner.');
       }
     });
   }
@@ -744,13 +744,13 @@ export class WeddingPageComponent implements OnInit {
     this.api.createWeddingOnboarding(payload).subscribe({
       next: () => {
         this.needsOnboarding = false;
-        this.success = 'Votre espace personnalisÃ© est prÃªt.';
+        this.success = 'Votre espace personnalisé est prêt.';
         this.saving = false;
         this.loadWorkspace();
       },
       error: (error: HttpErrorResponse) => {
         this.saving = false;
-        this.fail(this.apiError(error, 'Impossible de crÃ©er lâ€™espace mariage.'));
+        this.fail(this.apiError(error, 'Impossible de créer l’espace mariage.'));
       }
     });
   }
@@ -816,7 +816,7 @@ export class WeddingPageComponent implements OnInit {
   }
 
   giftsLabel(mode: string): string {
-    return mode === 'forecast' ? 'scÃ©nario optimiste' : mode === 'tracked' ? 'suivis sÃ©parÃ©ment' : 'exclus';
+    return mode === 'forecast' ? 'scénario optimiste' : mode === 'tracked' ? 'suivis séparément' : 'exclus';
   }
 
   eventNames(): string {
@@ -850,7 +850,7 @@ export class WeddingPageComponent implements OnInit {
       ...this.budgetForm,
       event_id: this.budgetForm.event_id || null,
       parent_category: this.budgetForm.parent_category || null
-    }), 'Poste budgÃ©taire ajoutÃ©.', () => this.budgetForm = this.emptyBudgetForm());
+    }), 'Poste budgétaire ajouté.', () => this.budgetForm = this.emptyBudgetForm());
   }
 
   editBudget(item: WeddingBudgetLine): void {
@@ -862,15 +862,15 @@ export class WeddingPageComponent implements OnInit {
   }
 
   saveBudgetEdit(item: WeddingBudgetLine): void {
-    this.mutate(this.api.updateWeddingBudgetItem(item.id, this.budgetEdit), 'Poste budgÃ©taire mis Ã  jour.', () => this.editingBudgetId = null);
+    this.mutate(this.api.updateWeddingBudgetItem(item.id, this.budgetEdit), 'Poste budgétaire mis à jour.', () => this.editingBudgetId = null);
   }
 
   toggleBudgetItem(item: WeddingBudgetLine, enabled: boolean): void {
-    this.mutate(this.api.updateWeddingBudgetItem(item.id, { enabled }), enabled ? 'Poste activÃ©.' : 'Poste dÃ©sactivÃ©.');
+    this.mutate(this.api.updateWeddingBudgetItem(item.id, { enabled }), enabled ? 'Poste activé.' : 'Poste désactivé.');
   }
 
   deleteBudget(item: WeddingBudgetLine): void {
-    this.mutate(this.api.deleteWeddingBudgetItem(item.id), 'Poste supprimÃ©.');
+    this.mutate(this.api.deleteWeddingBudgetItem(item.id), 'Poste supprimé.');
   }
 
   editEvent(event: WeddingEvent): void {
@@ -893,7 +893,7 @@ export class WeddingPageComponent implements OnInit {
     const request = this.editingEventId
       ? this.api.updateWeddingEvent(this.editingEventId, payload)
       : this.api.addWeddingEvent(payload);
-    this.mutate(request, this.editingEventId ? 'Ã‰vÃ©nement mis Ã  jour.' : 'Ã‰vÃ©nement ajoutÃ©.', () => {
+    this.mutate(request, this.editingEventId ? 'Événement mis à jour.' : 'Événement ajouté.', () => {
       this.eventForm = this.emptyEventForm();
       this.editingEventId = null;
     });
@@ -905,7 +905,7 @@ export class WeddingPageComponent implements OnInit {
   }
 
   deleteEvent(event: WeddingEvent): void {
-    this.mutate(this.api.deleteWeddingEvent(event.id), 'Ã‰vÃ©nement supprimÃ©.');
+    this.mutate(this.api.deleteWeddingEvent(event.id), 'Événement supprimé.');
   }
 
   loadPurchases(): void {
@@ -927,7 +927,7 @@ export class WeddingPageComponent implements OnInit {
       confirmed_unit_price: '0.000',
       actual_unit_price: '0.000',
       amount_paid: '0.000'
-    }), 'Achat ajoutÃ©.', () => this.purchaseForm = this.emptyPurchaseForm());
+    }), 'Achat ajouté.', () => this.purchaseForm = this.emptyPurchaseForm());
   }
 
   togglePurchaseSelection(id: string, selected: boolean): void {
@@ -936,11 +936,11 @@ export class WeddingPageComponent implements OnInit {
 
   markSelectedPurchased(): void {
     const ids = [...this.selectedPurchaseIds];
-    this.mutate(this.api.bulkUpdatePurchases(ids, 'purchased'), 'Achats sÃ©lectionnÃ©s mis Ã  jour.', () => this.selectedPurchaseIds = []);
+    this.mutate(this.api.bulkUpdatePurchases(ids, 'purchased'), 'Achats sélectionnés mis à jour.', () => this.selectedPurchaseIds = []);
   }
 
   deletePurchase(item: WeddingShoppingItem): void {
-    this.mutate(this.api.deleteAdvancedPurchase(item.id), 'Achat supprimÃ©.');
+    this.mutate(this.api.deleteAdvancedPurchase(item.id), 'Achat supprimé.');
   }
 
   exportPurchases(): void {
@@ -953,15 +953,15 @@ export class WeddingPageComponent implements OnInit {
         link.click();
         URL.revokeObjectURL(url);
       },
-      error: (error: HttpErrorResponse) => this.fail(this.apiError(error, 'Impossible dâ€™exporter la liste dâ€™achats.'))
+      error: (error: HttpErrorResponse) => this.fail(this.apiError(error, 'Impossible d’exporter la liste d’achats.'))
     });
   }
 
   purchaseStatusLabel(status: string): string {
     return ({
-      not_started: 'Non commencÃ©', to_purchase: 'Ã€ acheter', comparing: 'Comparaison',
-      reserved: 'RÃ©servÃ©', partially_paid: 'Partiellement payÃ©', purchased: 'AchetÃ©',
-      delivered: 'LivrÃ©', cancelled: 'AnnulÃ©', completed: 'TerminÃ©', pending: 'En attente'
+      not_started: 'Non commencé', to_purchase: 'À acheter', comparing: 'Comparaison',
+      reserved: 'Réservé', partially_paid: 'Partiellement payé', purchased: 'Acheté',
+      delivered: 'Livré', cancelled: 'Annulé', completed: 'Terminé', pending: 'En attente'
     } as Record<string, string>)[status] ?? status;
   }
 
@@ -976,7 +976,7 @@ export class WeddingPageComponent implements OnInit {
       payment_date: this.paymentForm.payment_date || null,
       status: 'upcoming'
     };
-    this.mutate(this.api.addWeddingPayment(payload), 'Ã‰chÃ©ance ajoutÃ©e.', () => {
+    this.mutate(this.api.addWeddingPayment(payload), 'Échéance ajoutée.', () => {
       this.paymentForm = { event_id: '', budget_category_id: '', provider_id: '', shopping_item_id: '', description: '', amount_due: '', amount_paid: '0.000', due_date: '', payment_date: '', payment_method: '' };
     });
   }
@@ -993,17 +993,17 @@ export class WeddingPageComponent implements OnInit {
       amount_paid: payment.amount_due,
       payment_date: this.today(),
       status: 'paid'
-    }), 'Paiement enregistrÃ©.');
+    }), 'Paiement enregistré.');
   }
 
   cancelPayment(payment: WeddingPaymentRecord): void {
-    this.mutate(this.api.cancelWeddingPayment(payment.id), 'Ã‰chÃ©ance annulÃ©e.');
+    this.mutate(this.api.cancelWeddingPayment(payment.id), 'Échéance annulée.');
   }
 
   paymentStatusLabel(status: string): string {
     return ({
-      upcoming: 'Ã€ venir', due_today: 'Ã€ rÃ©gler aujourdâ€™hui', overdue: 'En retard',
-      partially_paid: 'Partiellement rÃ©glÃ©', paid: 'PayÃ©', cancelled: 'AnnulÃ©'
+      upcoming: 'À venir', due_today: 'À régler aujourd’hui', overdue: 'En retard',
+      partially_paid: 'Partiellement réglé', paid: 'Payé', cancelled: 'Annulé'
     } as Record<string, string>)[status] ?? status;
   }
 
@@ -1017,7 +1017,7 @@ export class WeddingPageComponent implements OnInit {
       booking_date: this.providerForm.booking_date || null,
       service_date: this.providerForm.service_date || null,
       contract_status: 'considering'
-    }), 'Prestataire ajoutÃ©.', () => this.providerForm = {
+    }), 'Prestataire ajouté.', () => this.providerForm = {
       name: '', service_category: 'Salle de mariage', phone: '', email: '', address: '',
       governorate: '', agreed_price: '0.000', deposit: '0.000',
       booking_date: '', service_date: '', notes: ''
@@ -1027,13 +1027,13 @@ export class WeddingPageComponent implements OnInit {
   addQuote(provider: WeddingProvider): void {
     const quoted_price = this.quoteInputs[provider.id];
     if (!quoted_price) return;
-    this.mutate(this.api.addProviderQuote(provider.id, { quoted_price }), 'Devis ajoutÃ©.', () => this.quoteInputs[provider.id] = '');
+    this.mutate(this.api.addProviderQuote(provider.id, { quoted_price }), 'Devis ajouté.', () => this.quoteInputs[provider.id] = '');
   }
 
   confirmProvider(provider: WeddingProvider): void {
     this.mutate(this.api.addProviderContract(provider.id, {
       agreed_price: provider.agreed_price, deposit: '0.000', status: 'signed'
-    }), 'Contrat enregistrÃ© et prestataire confirmÃ©.');
+    }), 'Contrat enregistré et prestataire confirmé.');
   }
 
   addTask(): void {
@@ -1044,7 +1044,7 @@ export class WeddingPageComponent implements OnInit {
       description: this.taskForm.description || null,
       status: 'pending',
       suggested: false
-    }), 'TÃ¢che ajoutÃ©e.', () => this.taskForm = { event_id: '', title: '', description: '', due_date: '', priority: 'medium' });
+    }), 'Tâche ajoutée.', () => this.taskForm = { event_id: '', title: '', description: '', due_date: '', priority: 'medium' });
   }
 
   toggleTask(task: WeddingTask, completed: boolean): void {
@@ -1052,11 +1052,11 @@ export class WeddingPageComponent implements OnInit {
   }
 
   setTaskStatus(task: WeddingTask, status: string): void {
-    this.mutate(this.api.updateWeddingTask(task.id, { status }), 'TÃ¢che mise Ã  jour.');
+    this.mutate(this.api.updateWeddingTask(task.id, { status }), 'Tâche mise à jour.');
   }
 
   deleteTask(task: WeddingTask): void {
-    this.mutate(this.api.deleteWeddingTask(task.id), 'TÃ¢che supprimÃ©e.');
+    this.mutate(this.api.deleteWeddingTask(task.id), 'Tâche supprimée.');
   }
 
   addGuest(): void {
@@ -1066,7 +1066,7 @@ export class WeddingPageComponent implements OnInit {
       partner_association: this.guestForm.partner_association || null,
       phone: this.guestForm.phone || null,
       attendance_status: 'pending'
-    }), 'InvitÃ© ajoutÃ©.', () => this.guestForm = {
+    }), 'Invité ajouté.', () => this.guestForm = {
       table_id: '', name: '', relationship: 'family', partner_association: '',
       phone: '', accompanying_guests: 0, invitation_status: 'pending', notes: ''
     });
@@ -1074,23 +1074,23 @@ export class WeddingPageComponent implements OnInit {
 
   addGuestTable(): void {
     if (!this.tableForm.name.trim()) return;
-    this.mutate(this.api.addGuestTable({ ...this.tableForm }), 'Table ajoutÃ©e.', () => this.tableForm = { name: '', capacity: null });
+    this.mutate(this.api.addGuestTable({ ...this.tableForm }), 'Table ajoutée.', () => this.tableForm = { name: '', capacity: null });
   }
 
   updateGuestAttendance(guest: NonNullable<WeddingGuestsResponse>['guests'][number], attendance_status: string): void {
-    this.mutate(this.api.updateWeddingGuest(guest.id, { attendance_status }), 'PrÃ©sence mise Ã  jour.');
+    this.mutate(this.api.updateWeddingGuest(guest.id, { attendance_status }), 'Présence mise à jour.');
   }
 
   assignGuestTable(guest: NonNullable<WeddingGuestsResponse>['guests'][number], table_id: string): void {
-    this.mutate(this.api.updateWeddingGuest(guest.id, { table_id: table_id || null }), 'Placement mis Ã  jour.');
+    this.mutate(this.api.updateWeddingGuest(guest.id, { table_id: table_id || null }), 'Placement mis à jour.');
   }
 
   deleteGuest(id: string): void {
-    this.mutate(this.api.deleteWeddingGuest(id), 'InvitÃ© supprimÃ©.');
+    this.mutate(this.api.deleteWeddingGuest(id), 'Invité supprimé.');
   }
 
   saveSavingsPlan(): void {
-    this.mutate(this.api.updateWeddingSavingsPlan(this.savingsForm), 'Plan dâ€™Ã©pargne enregistrÃ©.');
+    this.mutate(this.api.updateWeddingSavingsPlan(this.savingsForm), 'Plan d’épargne enregistré.');
   }
 
   addContribution(): void {
@@ -1098,7 +1098,7 @@ export class WeddingPageComponent implements OnInit {
       ...this.contributionForm,
       expected_date: this.contributionForm.expected_date || null,
       notes: this.contributionForm.notes || null
-    }), 'Contribution ajoutÃ©e.', () => this.contributionForm = { source: '', amount: '0.000', confirmed: false, expected_date: '', notes: '' });
+    }), 'Contribution ajoutée.', () => this.contributionForm = { source: '', amount: '0.000', confirmed: false, expected_date: '', notes: '' });
   }
 
   setCalendarView(view: 'agenda' | 'week' | 'month'): void {
@@ -1130,15 +1130,15 @@ export class WeddingPageComponent implements OnInit {
   }
 
   inviteMember(): void {
-    this.mutate(this.api.inviteWorkspaceMember(this.memberForm), 'AccÃ¨s partagÃ©.', () => this.memberForm = { email: '', role: 'EDITOR' });
+    this.mutate(this.api.inviteWorkspaceMember(this.memberForm), 'Accès partagé.', () => this.memberForm = { email: '', role: 'EDITOR' });
   }
 
   removeMember(id: string): void {
-    this.mutate(this.api.removeWorkspaceMember(id), 'Membre retirÃ©.');
+    this.mutate(this.api.removeWorkspaceMember(id), 'Membre retiré.');
   }
 
   calendarTypeLabel(type: string): string {
-    return ({ event: 'Ã‰vÃ©nement', payment: 'Paiement', task: 'TÃ¢che', purchase: 'Achat', provider: 'Prestataire' } as Record<string, string>)[type] ?? type;
+    return ({ event: 'Événement', payment: 'Paiement', task: 'Tâche', purchase: 'Achat', provider: 'Prestataire' } as Record<string, string>)[type] ?? type;
   }
 
   printPage(): void {
@@ -1159,7 +1159,7 @@ export class WeddingPageComponent implements OnInit {
       },
       error: (error: HttpErrorResponse) => {
         this.saving = false;
-        this.fail(this.apiError(error, 'Lâ€™enregistrement a Ã©chouÃ©.'));
+        this.fail(this.apiError(error, 'L’enregistrement a échoué.'));
       }
     });
   }

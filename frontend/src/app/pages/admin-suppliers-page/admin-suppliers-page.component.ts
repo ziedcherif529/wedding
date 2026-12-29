@@ -72,7 +72,7 @@ import { SmartLifeApiService, SupplierAccount } from '../../services/smartlife-a
           <p class="empty" *ngIf="!suppliers.length">Aucun prestataire créé.</p>
           <div class="table-wrap" *ngIf="suppliers.length">
             <table>
-              <thead><tr><th>Entreprise</th><th>Cat?gorie</th><th>Responsable</th><th>Email</th><th>Ville</th><th>T?l</th><th>Actif</th><th>Actions</th></tr></thead>
+              <thead><tr><th>Entreprise</th><th>Catégorie</th><th>Responsable</th><th>Email</th><th>Ville</th><th>Tél</th><th>Actif</th><th>Actions</th></tr></thead>
               <tbody>
                 <tr *ngFor="let s of suppliers">
                   <td><strong>{{ s.supplier.company_name }}</strong></td>
@@ -83,7 +83,7 @@ import { SmartLifeApiService, SupplierAccount } from '../../services/smartlife-a
                   <td>{{ s.supplier.phone || '-' }}</td>
                   <td>{{ s.supplier.is_active ? 'Oui' : 'Non' }}</td>
                   <td class="row-actions">
-                    <button class="ghost small" type="button" (click)="toggleActive(s)">{{ s.supplier.is_active ? 'D?sactiver' : 'Activer' }}</button>
+                    <button class="ghost small" type="button" (click)="toggleActive(s)">{{ s.supplier.is_active ? 'Désactiver' : 'Activer' }}</button>
                     <button class="danger small" type="button" (click)="removeSupplier(s)">Supprimer</button>
                   </td>
                 </tr>
@@ -181,15 +181,15 @@ export class AdminSuppliersPageComponent implements OnInit {
 
   toggleActive(s: SupplierAccount): void {
     this.api.adminUpdateSupplier(s.supplier.id, { is_active: !s.supplier.is_active }).subscribe({
-      next: (r) => { s.supplier.is_active = r.supplier.is_active; this.success = 'Prestataire mis ? jour.'; },
-      error: (e) => this.error = e?.error?.detail || 'Mise ? jour impossible.'
+      next: (r) => { s.supplier.is_active = r.supplier.is_active; this.success = 'Prestataire mis à jour.'; },
+      error: (e) => this.error = e?.error?.detail || 'Mise à jour impossible.'
     });
   }
 
   removeSupplier(s: SupplierAccount): void {
     if (!confirm(`Supprimer ${s.supplier.company_name} ?`)) return;
     this.api.adminDeleteSupplier(s.supplier.id).subscribe({
-      next: () => { this.suppliers = this.suppliers.filter(x => x.supplier.id !== s.supplier.id); this.success = 'Prestataire supprim?.'; },
+      next: () => { this.suppliers = this.suppliers.filter(x => x.supplier.id !== s.supplier.id); this.success = 'Prestataire supprimé.'; },
       error: (e) => this.error = e?.error?.detail || 'Suppression impossible.'
     });
   }

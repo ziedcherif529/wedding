@@ -91,16 +91,16 @@ import { OfferBooking, SmartLifeApiService } from '../../services/smartlife-api.
   `,
   styles: [`
     :host { display:block; }
-    .page { min-height:calc(100vh - 62px); background:#fbf8f4; padding:3rem 6vw 4rem; color:#1c1917; font-family:Inter,system-ui,sans-serif; }
-    .eyebrow { color:#8a6a3d; text-transform:uppercase; font-size:.72rem; font-weight:750; letter-spacing:.14em; margin:0 0 .5rem; }
-    h1 { margin:0 0 .6rem; font-family:Georgia,'Times New Roman',serif; font-size:clamp(2rem,4vw,3.2rem); letter-spacing:-.04em; }
-    .sub { color:#57534e; max-width:760px; line-height:1.75; margin:0; }
-    .panel { background:#fff; border:1px solid #e7e0d6; border-radius:22px; padding:1.5rem; margin-top:2rem; box-shadow:0 10px 30px rgba(28,25,23,.04); }
+    .page { min-height:calc(100vh - 62px); background:var(--cream); padding:3rem 6vw 4rem; color:var(--ink); font-family:var(--font-sans); }
+    .eyebrow { color:var(--gold); text-transform:uppercase; font-size:.72rem; font-weight:800; letter-spacing:.14em; margin:0 0 .5rem; }
+    h1 { margin:0 0 .6rem; font-family:var(--font-serif); font-size:clamp(2rem,4vw,3.2rem); letter-spacing:-.04em; }
+    .sub { color:var(--muted); max-width:760px; line-height:1.75; margin:0; }
+    .panel { background:#fff; border:1px solid var(--line); border-radius:22px; padding:1.5rem; margin-top:2rem; box-shadow:0 12px 34px rgba(28,25,23,.045); }
     .items { display:grid; gap:1rem; }
-    .item { display:flex; justify-content:space-between; gap:1.5rem; padding:1rem; border:1px solid #ece7dd; border-radius:16px; background:#fcfaf7; flex-wrap:wrap; }
+    .item { display:flex; justify-content:space-between; gap:1.5rem; padding:1.1rem; border:1px solid var(--line); border-radius:16px; background:#fcfaf7; flex-wrap:wrap; }
     .item-main { flex:1 1 280px; }
-    h2 { margin:.4rem 0 .15rem; font-size:1.1rem; font-family:Georgia,'Times New Roman',serif; }
-    h2 a { color:#1c1917; text-decoration:none; } h2 a:hover { color:#1f4d3a; text-decoration:underline; }
+    h2 { margin:.4rem 0 .15rem; font-size:1.1rem; font-family:var(--font-serif); }
+    h2 a { color:var(--ink); text-decoration:none; } h2 a:hover { color:var(--forest); text-decoration:underline; }
     .muted { color:#64748b; margin:0; font-size:.88rem; }
     .item-side { display:flex; align-items:end; gap:.75rem; flex-wrap:wrap; }
     label { display:grid; gap:.3rem; font-size:.78rem; font-weight:700; color:#374151; }
@@ -112,14 +112,16 @@ import { OfferBooking, SmartLifeApiService } from '../../services/smartlife-api.
     .pill { display:inline-block; background:#eef4ea; color:#1f4d3a; padding:.25rem .6rem; border-radius:999px; font-size:.72rem; font-weight:700; }
     .contact { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:1rem; margin-top:1rem; }
     .contact input { width:100%; }
-    .summary { display:flex; justify-content:space-between; align-items:center; gap:1rem; margin-top:1.5rem; padding:1.25rem; border-radius:16px; background:#f3f7f1; border:1px solid #dbe6d6; }
+    .summary { display:flex; justify-content:space-between; align-items:center; gap:1rem; margin-top:1.5rem; padding:1.35rem 1.5rem; border-radius:18px; background:linear-gradient(120deg,var(--forest-tint),#f7fbf5); border:1px solid #dbe6d6; }
     .label { margin:0; font-weight:700; }
     .note { margin:.25rem 0 0; color:#64748b; font-size:.82rem; }
-    .summary strong { color:#1f4d3a; font-size:1.6rem; }
+    .summary strong { color:var(--forest); font-size:1.7rem; }
     .actions { display:flex; gap:.75rem; margin-top:1rem; flex-wrap:wrap; }
-    .primary, .ghost { padding:.8rem 1.1rem; border-radius:12px; cursor:pointer; font-weight:700; font:inherit; }
-    .primary { border:0; background:#1f4d3a; color:#fff; }
+    .primary, .ghost { padding:.85rem 1.25rem; border-radius:12px; cursor:pointer; font-weight:700; font:inherit; transition:transform .15s, box-shadow .15s, background .15s; }
+    .primary { border:0; background:linear-gradient(135deg,#2f6a52,#1f4d3a); color:#fff; box-shadow:0 8px 22px rgba(31,77,58,.20); }
+    .primary:hover:not(:disabled) { transform:translateY(-2px); box-shadow:0 12px 28px rgba(31,77,58,.26); }
     .ghost { border:1px solid #d6d3d1; background:#fff; color:#44403c; }
+    .ghost:hover { background:#f5f3ef; }
     .link { text-decoration:none; display:inline-block; }
     .success { color:#166534; margin:1rem 0 0; }
     .notice.error { color:#b91c1c; margin:1rem 0 0; }

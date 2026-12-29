@@ -45,15 +45,17 @@ import { OfferBooking, SmartLifeApiService } from '../../services/smartlife-api.
   `,
   styles: [`
     :host { display:block; }
-    .page { min-height:calc(100vh - 62px); background:#fbf8f4; padding:3rem 6vw 4rem; color:#1c1917; font-family:Inter,system-ui,sans-serif; }
-    .eyebrow { color:#8a6a3d; text-transform:uppercase; font-size:.72rem; font-weight:750; letter-spacing:.14em; margin:0 0 .5rem; }
-    h1 { margin:0 0 .6rem; font-family:Georgia,'Times New Roman',serif; font-size:clamp(2rem,4vw,3rem); }
-    .sub { color:#57534e; margin:0; }
-    .panel { background:#fff; border:1px solid #e7e0d6; border-radius:20px; padding:1.5rem; margin-top:2rem; max-width:760px; }
+    .page { min-height:calc(100vh - 62px); background:var(--cream); padding:3rem 6vw 4rem; color:var(--ink); font-family:var(--font-sans); }
+    .eyebrow { color:var(--gold); text-transform:uppercase; font-size:.72rem; font-weight:800; letter-spacing:.14em; margin:0 0 .5rem; }
+    h1 { margin:0 0 .6rem; font-family:var(--font-serif); font-size:clamp(2rem,4vw,3rem); }
+    .sub { color:var(--muted); margin:0; }
+    .panel { background:#fff; border:1px solid var(--line); border-radius:22px; padding:1.5rem; margin-top:2rem; max-width:760px; box-shadow:0 12px 34px rgba(28,25,23,.045); }
     .form { display:grid; grid-template-columns:1fr 1fr auto; gap:1rem; align-items:end; }
     label { display:grid; gap:.35rem; font-weight:700; font-size:.9rem; }
-    input { padding:.8rem .9rem; border:1px solid #d6d3d1; border-radius:10px; font:inherit; }
-    .primary { padding:.85rem 1.1rem; border:0; border-radius:10px; background:#1f4d3a; color:#fff; font-weight:700; cursor:pointer; }
+    input { padding:.8rem .9rem; border:1px solid #d8d3ca; border-radius:10px; font:inherit; }
+    input:focus { outline:none; border-color:var(--forest); box-shadow:0 0 0 3px rgba(31,77,58,.10); }
+    .primary { padding:.85rem 1.2rem; border:0; border-radius:10px; background:linear-gradient(135deg,#2f6a52,#1f4d3a); color:#fff; font-weight:700; cursor:pointer; box-shadow:0 8px 20px rgba(31,77,58,.18); transition:transform .15s, box-shadow .15s; }
+    .primary:hover:not(:disabled) { transform:translateY(-1px); box-shadow:0 12px 26px rgba(31,77,58,.24); }
     .error { color:#b91c1c; margin-top:1rem; }
     .result { margin-top:1.5rem; display:grid; gap:.6rem; }
     .row { display:flex; justify-content:space-between; gap:1rem; padding:.7rem 0; border-bottom:1px solid #f0ece6; }

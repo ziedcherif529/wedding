@@ -39,14 +39,14 @@ import { OfferBooking, SmartLifeApiService } from '../../services/smartlife-api.
             <span class="count">{{ orders.length }}</span>
           </div>
           <div class="filter">
-            <input [(ngModel)]="query" placeholder="Rechercher client, t?l?phone, prestation, code...">
+            <input [(ngModel)]="query" placeholder="Rechercher client, téléphone, prestation, code...">
             <select [(ngModel)]="statusFilter">
               <option value="">Tous les statuts</option>
               <option value="new">Nouveau</option>
-              <option value="confirmed">Confirm?</option>
-              <option value="refused">Refus?</option>
-              <option value="completed">Termin?</option>
-              <option value="cancelled">Annul?</option>
+              <option value="confirmed">Confirmé</option>
+              <option value="refused">Refusé</option>
+              <option value="completed">Terminé</option>
+              <option value="cancelled">Annulé</option>
             </select>
             <button class="ghost small" type="button" (click)="exportCsv()">Exporter CSV</button>
           </div>
@@ -54,7 +54,7 @@ import { OfferBooking, SmartLifeApiService } from '../../services/smartlife-api.
           <p class="empty" *ngIf="orders.length && !filtered.length">Aucune commande ne correspond à cette recherche.</p>
           <div class="table-wrap" *ngIf="filtered.length">
             <table>
-              <thead><tr><th>Code</th><th>Client</th><th>T?l?phone</th><th>Prestation</th><th>Prestataire</th><th>Date</th><th>Qt?</th><th>Statut</th></tr></thead>
+              <thead><tr><th>Code</th><th>Client</th><th>Téléphone</th><th>Prestation</th><th>Prestataire</th><th>Date</th><th>Qté</th><th>Statut</th></tr></thead>
               <tbody>
                 <tr *ngFor="let o of filtered">
                   <td><strong>{{ o.tracking_code || '-' }}</strong></td>
@@ -67,10 +67,10 @@ import { OfferBooking, SmartLifeApiService } from '../../services/smartlife-api.
                   <td>
                     <select [ngModel]="o.status || 'new'" (ngModelChange)="setStatus(o, $event)">
                       <option value="new">Nouveau</option>
-                      <option value="confirmed">Confirm?</option>
-                      <option value="refused">Refus?</option>
-                      <option value="completed">Termin?</option>
-                      <option value="cancelled">Annul?</option>
+                      <option value="confirmed">Confirmé</option>
+                      <option value="refused">Refusé</option>
+                      <option value="completed">Terminé</option>
+                      <option value="cancelled">Annulé</option>
                     </select>
                   </td>
                 </tr>
@@ -144,7 +144,7 @@ export class AdminOrdersPageComponent implements OnInit {
   setStatus(o: OfferBooking, status: string): void {
     this.api.adminUpdateOrderStatus(o.id, { status }).subscribe({
       next: (updated) => { o.status = updated.status; },
-      error: () => this.error = 'Mise ? jour du statut impossible.'
+      error: () => this.error = 'Mise à jour du statut impossible.'
     });
   }
 

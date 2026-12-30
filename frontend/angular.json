@@ -83,8 +83,7 @@
               ],
               "optimization": true,
               "aot": true,
-              "sourceMap": false,
-              "buildOptimizer": true
+              "sourceMap": false
             },
             "development": {
               "optimization": false,

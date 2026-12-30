@@ -11,7 +11,11 @@ class SupplierCategory(Base):
 
     id = Column(String, primary_key=True, index=True)
     name = Column(String, nullable=False, unique=True, index=True)
+    pricing_mode = Column(String, nullable=False, default='per_person', server_default='per_person')
+    logo_content_type = Column(String, nullable=True)
+    logo_data = Column(Text, nullable=True)
     created_at = Column(DateTime(timezone=True), server_default=func.now())
+    updated_at = Column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now())
 
 
 class SupplierProfile(Base):
@@ -45,6 +49,7 @@ class SupplierOffer(Base):
     title = Column(String, nullable=False)
     description = Column(Text, nullable=True)
     price_per_person = Column(MONEY, nullable=False, default=0)
+    pricing_mode = Column(String, nullable=False, default='per_person', server_default='per_person')
     min_guests = Column(Integer, default=1, nullable=False)
     max_guests = Column(Integer, nullable=True)
     is_active = Column(Boolean, default=True, nullable=False)

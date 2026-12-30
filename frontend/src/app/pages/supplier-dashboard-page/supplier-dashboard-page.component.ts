@@ -3,7 +3,7 @@ import { Component, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { AuthService } from '../../services/auth.service';
-import { OfferBooking, OfferImage, SmartLifeApiService, SupplierOffer, SupplierPublic, resolveImageUrl } from '../../services/smartlife-api.service';
+import { OfferBooking, OfferImage, SmartLifeApiService, SupplierCategory, SupplierOffer, SupplierPublic, resolveImageUrl } from '../../services/smartlife-api.service';
 
 interface CalendarCell {
   day: number;
@@ -53,13 +53,16 @@ interface CalendarCell {
         </section>
 
         <section class="panel" *ngIf="profile">
-          <h2>Nouvelle offre / modifier une offre</h2>
-          <p class="sub">Prix par personne, invités, photos, et options facultatives (calendrier / quantité par jour).</p>
+          <h2>{{ pricingMode === 'flat' ? (editingId ? 'Modifier le forfait' : 'Ajouter un forfait') : 'Nouvelle offre / modifier une offre' }}</h2>
+          <p class="sub" *ngIf="pricingMode === 'flat'">Votre catégorie est en prix fixe par forfait : créez autant de forfaits que vous souhaitez (ex: Bronze, Gold, Premium), chacun avec son prix global. Le client choisit le forfait qui lui convient.</p>
+          <p class="sub" *ngIf="pricingMode !== 'flat'">Prix par personne, invités, photos, et options facultatives (calendrier / quantité par jour).</p>
           <div class="form">
-            <label>Titre de l'offre<input [(ngModel)]="form.title" placeholder="Ex: Menu mariage premium"></label>
-            <label>Prix par personne (TND)<input type="number" min="0" step="0.5" [(ngModel)]="form.price_per_person"></label>
-            <label>Min invités<input type="number" min="1" [(ngModel)]="form.min_guests"></label>
-            <label>Max invités (optionnel)<input type="number" min="1" [(ngModel)]="form.max_guests" placeholder="Laisser vide si illimité"></label>
+            <label>{{ pricingMode === 'flat' ? 'Nom du forfait' : "Titre de l'offre" }}<input [(ngModel)]="form.title" [placeholder]="pricingMode === 'flat' ? 'Ex: Forfait Gold, Pack Salle Privée...' : 'Ex: Menu mariage premium'"></label>
+            <label>{{ pricingMode === 'flat' ? 'Prix du forfait (TND, prix fixe)' : 'Prix par personne (TND)' }}<input type="number" min="0" step="0.5" [(ngModel)]="form.price_per_person"></label>
+            <ng-container *ngIf="pricingMode !== 'flat'">
+              <label>Min invités<input type="number" min="1" [(ngModel)]="form.min_guests"></label>
+              <label>Max invités (optionnel)<input type="number" min="1" [(ngModel)]="form.max_guests" placeholder="Laisser vide si illimité"></label>
+            </ng-container>
             <label>Disponibilité
               <select [(ngModel)]="form.availability_mode">
                 <option value="none">Aucune (standard)</option>
@@ -81,14 +84,15 @@ interface CalendarCell {
         </section>
 
         <section class="panel">
-          <div class="panel-head"><h2>Mes offres</h2><span class="count">{{ offers.length }}</span></div>
-          <p class="empty" *ngIf="!offers.length">Aucune offre pour le moment.</p>
+          <div class="panel-head"><h2>{{ pricingMode === 'flat' ? 'Mes forfaits' : 'Mes offres' }}</h2><span class="count">{{ offers.length }}</span></div>
+          <p class="empty" *ngIf="!offers.length">{{ pricingMode === 'flat' ? 'Aucun forfait pour le moment.' : 'Aucune offre pour le moment.' }}</p>
           <div class="offers">
             <article class="offer" *ngFor="let o of offers">
               <div class="offer-top">
                 <div>
                   <h3>{{ o.title }}</h3>
-                  <p class="muted">{{ o.price_per_person | number:'1.0-2' }} TND / personne • min {{ o.min_guests }}<span *ngIf="o.max_guests"> • max {{ o.max_guests }}</span></p>
+                  <p class="muted" *ngIf="isOfferFlat(o)">{{ o.price_per_person | number:'1.0-2' }} TND (forfait — prix fixe)</p>
+                  <p class="muted" *ngIf="!isOfferFlat(o)">{{ o.price_per_person | number:'1.0-2' }} TND / personne • min {{ o.min_guests }}<span *ngIf="o.max_guests"> • max {{ o.max_guests }}</span></p>
                   <p class="muted" *ngIf="o.availability_mode && o.availability_mode!=='none'">
                     {{ o.availability_mode==='stock' ? 'Stock/jour' : 'Calendrier' }}
                     <span *ngIf="o.daily_capacity"> • capacité {{ o.daily_capacity }}/jour</span>
@@ -239,6 +243,7 @@ interface CalendarCell {
 export class SupplierDashboardPageComponent implements OnInit {
   profile: SupplierPublic | null = null;
   offers: SupplierOffer[] = [];
+  categories: SupplierCategory[] = [];
   bookings: OfferBooking[] = [];
   orders: OfferBooking[] = [];
   selectedOfferId: string | null = null;
@@ -259,7 +264,19 @@ export class SupplierDashboardPageComponent implements OnInit {
 
   constructor(private api: SmartLifeApiService, private auth: AuthService, private router: Router) {}
 
-  ngOnInit(): void { this.load(); this.loadOrders(); }
+  ngOnInit(): void {
+    this.load();
+    this.loadOrders();
+    this.api.getSupplierCategories().subscribe({ next: (c) => this.categories = c || [], error: () => {} });
+  }
+
+  get pricingMode(): 'per_person' | 'flat' {
+    const found = this.categories.find((c) => c.name === this.profile?.category);
+    if (found) return found.pricing_mode === 'flat' ? 'flat' : 'per_person';
+    return this.offers.length > 0 && this.offers.every((o) => o.pricing_mode === 'flat') ? 'flat' : 'per_person';
+  }
+
+  isOfferFlat(o: SupplierOffer): boolean { return (o.pricing_mode || 'per_person') === 'flat'; }
 
   imageSrc(url: string): string { return resolveImageUrl(url); }
 
@@ -376,16 +393,17 @@ export class SupplierDashboardPageComponent implements OnInit {
 
   saveOffer(): void {
     this.error = ''; this.success = '';
-    if (!this.form.title || this.form.price_per_person == null) { this.error = 'Titre et prix par personne sont requis.'; return; }
+    if (!this.form.title || this.form.price_per_person == null) { this.error = this.pricingMode === 'flat' ? 'Titre et prix du forfait sont requis.' : 'Titre et prix par personne sont requis.'; return; }
     if (this.form.availability_mode !== 'none' && this.form.availability_mode === 'stock' && (!this.form.daily_capacity || Number(this.form.daily_capacity) < 1)) {
       this.error = 'Indiquez la quantité/capacité par jour pour le mode stock.'; return;
     }
+    const isFlat = this.pricingMode === 'flat';
     const payload: any = {
       title: this.form.title,
       description: this.form.description || null,
       price_per_person: Number(this.form.price_per_person),
-      min_guests: Number(this.form.min_guests || 1),
-      max_guests: this.form.max_guests ? Number(this.form.max_guests) : null,
+      min_guests: isFlat ? 1 : Number(this.form.min_guests || 1),
+      max_guests: isFlat ? null : (this.form.max_guests ? Number(this.form.max_guests) : null),
       is_active: !!this.form.is_active,
       availability_mode: this.form.availability_mode || 'none',
       daily_capacity: this.form.daily_capacity ? Number(this.form.daily_capacity) : null,

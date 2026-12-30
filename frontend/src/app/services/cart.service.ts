@@ -9,6 +9,7 @@ export interface OrderItem {
   category: string;
   offerTitle: string;
   pricePerPerson: number;
+  pricingMode?: 'per_person' | 'flat';
   guests: number;
   minGuests?: number;
   city?: string | null;
@@ -36,8 +37,9 @@ export class CartService {
         .map((e) => {
           const price = Number(e.pricePerPerson);
           const cap = e.dailyCapacity == null || e.dailyCapacity === '' ? null : Number(e.dailyCapacity);
-          const minGuests = Math.max(1, Math.floor(Number(e.minGuests)) || 1);
-          const guests = this.clampGuests(Number(e.guests), cap, minGuests);
+          const pricingMode = e.pricingMode === 'flat' ? 'flat' : 'per_person';
+          const minGuests = pricingMode === 'flat' ? 1 : Math.max(1, Math.floor(Number(e.minGuests)) || 1);
+          const guests = pricingMode === 'flat' ? 1 : this.clampGuests(Number(e.guests), cap, minGuests);
           return {
             key: e.offerId,
             offerId: e.offerId,
@@ -46,6 +48,7 @@ export class CartService {
             category: String(e.category || ''),
             offerTitle: String(e.offerTitle || 'Offre'),
             pricePerPerson: Number.isFinite(price) && price >= 0 ? price : 0,
+            pricingMode,
             guests,
             minGuests,
             city: e.city ?? null,
@@ -79,9 +82,10 @@ export class CartService {
     const items = this.items();
     const index = items.findIndex((entry) => entry.key === input.offerId);
     const existing = index >= 0 ? items[index] : undefined;
-    const minGuests = Math.max(1, Math.floor(Number(input.minGuests ?? existing?.minGuests ?? 1)) || 1);
-    const dailyCapacity = input.dailyCapacity !== undefined ? input.dailyCapacity : (existing?.dailyCapacity ?? null);
-    const guests = this.clampGuests(input.guests ?? existing?.guests ?? minGuests, dailyCapacity, minGuests);
+    const pricingMode = (input.pricingMode ?? existing?.pricingMode ?? 'per_person') === 'flat' ? 'flat' : 'per_person';
+    const minGuests = pricingMode === 'flat' ? 1 : Math.max(1, Math.floor(Number(input.minGuests ?? existing?.minGuests ?? 1)) || 1);
+    const dailyCapacity = pricingMode === 'flat' ? null : (input.dailyCapacity !== undefined ? input.dailyCapacity : (existing?.dailyCapacity ?? null));
+    const guests = pricingMode === 'flat' ? 1 : this.clampGuests(input.guests ?? existing?.guests ?? minGuests, dailyCapacity, minGuests);
     const bookingDate = input.bookingDate !== undefined ? input.bookingDate : (existing?.bookingDate ?? null);
     const item: OrderItem = {
       offerId: input.offerId,
@@ -90,6 +94,7 @@ export class CartService {
       category: input.category,
       offerTitle: input.offerTitle,
       pricePerPerson: input.pricePerPerson,
+      pricingMode,
       city: input.city ?? existing?.city ?? null,
       availabilityMode: input.availabilityMode ?? existing?.availabilityMode ?? 'none',
       key: input.offerId,
@@ -110,6 +115,7 @@ export class CartService {
 
   setGuests(key: string, guests: number): void {
     const item = this.items().find((entry) => entry.key === key);
+    if (item?.pricingMode === 'flat') return;
     const safeGuests = this.clampGuests(Number(guests), item?.dailyCapacity, item?.minGuests || 1);
     this.save(this.items().map((entry) => entry.key === key ? { ...entry, guests: safeGuests } : entry));
   }

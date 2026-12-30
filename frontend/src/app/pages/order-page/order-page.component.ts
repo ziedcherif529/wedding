@@ -38,10 +38,11 @@ import { OfferBooking, SmartLifeApiService } from '../../services/smartlife-api.
               <label *ngIf="item.availabilityMode && item.availabilityMode!=='none'">Date
                 <input type="date" [attr.min]="todayIso()" [(ngModel)]="item.bookingDate" (ngModelChange)="onDateChange(item)" />
               </label>
-              <label>{{ item.availabilityMode==='stock' ? 'Quantité' : 'Invités / Qté' }}
+              <label *ngIf="item.pricingMode !== 'flat'">{{ item.availabilityMode==='stock' ? 'Quantité' : 'Invités / Qté' }}
                 <input type="number" [attr.min]="item.minGuests || 1" [attr.max]="item.dailyCapacity || null" [(ngModel)]="item.guests" (change)="cart.setGuests(item.key, item.guests)" (blur)="cart.setGuests(item.key, item.guests)" />
               </label>
-              <p class="unit">{{ item.pricePerPerson | number:'1.0-2' }} TND / pers.</p>
+              <span class="pill" *ngIf="item.pricingMode === 'flat'">Forfait</span>
+              <p class="unit">{{ item.pricePerPerson | number:'1.0-2' }} TND {{ item.pricingMode === 'flat' ? '(forfait)' : '/ pers.' }}</p>
               <strong class="line-total">{{ item.pricePerPerson * item.guests | number:'1.0-2' }} TND</strong>
               <button type="button" class="remove" (click)="cart.remove(item.key)">Retirer</button>
               <p class="muted avail" *ngIf="availability[item.key]">{{ availability[item.key] }}</p>
@@ -115,13 +116,7 @@ export class OrderPageComponent implements OnInit {
   }
 
   catLabel(name?: string | null): string {
-    const labels: Record<string, string> = {
-      'Decoration': 'Décoration',
-      'Hlou & sale': 'Hlou & salé',
-      'Photo & video': 'Photo & vidéo',
-      'Troupe musicale / DJ': 'DJ & musique',
-    };
-    return (name && labels[name]) || name || '';
+    return name || '';
   }
 
   statusLabel(s?: string | null): string {

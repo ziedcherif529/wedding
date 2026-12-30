@@ -37,6 +37,7 @@ class OfferImageResponse(BaseModel):
 class SupplierOfferResponse(SupplierOfferBase):
     id: str
     supplier_id: str
+    pricing_mode: str = 'per_person'
     supplier_name: str | None = None
     supplier_category: str | None = None
     supplier_city: str | None = None
@@ -89,8 +90,43 @@ class SupplierCreateRequest(BaseModel):
     cancellation_policy: str | None = None
 
 
+PRICING_MODES = {'per_person', 'flat'}
+
+
+def _validate_pricing_mode(v: str | None) -> str | None:
+    if v is None:
+        return None
+    clean = v.strip()
+    if clean not in PRICING_MODES:
+        raise ValueError("pricing_mode must be 'per_person' or 'flat'")
+    return clean
+
+
 class SupplierCategoryCreate(BaseModel):
     name: str = Field(min_length=1, max_length=80)
+    pricing_mode: str = 'per_person'
+
+    @field_validator('pricing_mode')
+    @classmethod
+    def validate_pricing_mode(cls, v: str) -> str:
+        return _validate_pricing_mode(v) or 'per_person'
+
+
+class SupplierCategoryUpdate(BaseModel):
+    name: str | None = Field(default=None, min_length=1, max_length=80)
+    pricing_mode: str | None = None
+
+    @field_validator('pricing_mode')
+    @classmethod
+    def validate_pricing_mode(cls, v: str | None) -> str | None:
+        return _validate_pricing_mode(v)
+
+
+class SupplierCategoryOut(BaseModel):
+    id: str
+    name: str
+    pricing_mode: str = 'per_person'
+    logo_url: str | None = None
 
 
 class SupplierAdminUpdate(BaseModel):

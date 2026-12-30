@@ -39,9 +39,10 @@ interface DayCell {
           <span class="pill">{{ catLabel(offer.supplier_category) }}</span>
           <h1>{{ offer.title }}</h1>
           <p class="supplier">{{ offer.supplier_name }}<span *ngIf="offer.supplier_city"> &middot; {{ offer.supplier_city }}</span></p>
-          <p class="price">{{ offer.price_per_person | number:'1.0-2' }} <small>TND / personne</small></p>
+          <p class="price">{{ offer.price_per_person | number:'1.0-2' }} <small>{{ isFlat ? 'TND (forfait)' : 'TND / personne' }}</small></p>
           <p class="desc" *ngIf="offer.description">{{ offer.description }}</p>
-          <p class="muted" *ngIf="offer.min_guests">Minimum {{ offer.min_guests }} {{ offer.min_guests > 1 ? 'invités' : 'invité' }}<span *ngIf="offer.max_guests"> &middot; maximum {{ offer.max_guests }}</span></p>
+          <p class="muted" *ngIf="!isFlat && offer.min_guests">Minimum {{ offer.min_guests }} {{ offer.min_guests > 1 ? 'invités' : 'invité' }}<span *ngIf="offer.max_guests"> &middot; maximum {{ offer.max_guests }}</span></p>
+          <p class="muted" *ngIf="isFlat">Forfait à prix fixe — vous choisissez ce forfait parmi ceux proposés par le prestataire.</p>
 
           <div class="trust" *ngIf="offer.deposit_percent != null || offer.min_notice_days != null || offer.cancellation_policy || offer.supplier_whatsapp || offer.supplier_phone">
             <p *ngIf="offer.deposit_percent!=null"><strong>Acompte :</strong> {{ offer.deposit_percent }}%</p>
@@ -71,12 +72,12 @@ interface DayCell {
           </div>
 
           <div class="config">
-            <label>Quantité / invités
+            <label *ngIf="!isFlat">Quantité / invités
               <input type="number" [attr.min]="offer.min_guests || 1" [attr.max]="maxAllowed" [(ngModel)]="quantity" (ngModelChange)="capQuantity()" (blur)="clampQuantity()" />
             </label>
             <div class="total">
               <span>Total estimé</span>
-              <strong>{{ offer.price_per_person * quantity | number:'1.0-2' }} TND</strong>
+              <strong>{{ (isFlat ? offer.price_per_person : offer.price_per_person * quantity) | number:'1.0-2' }} TND</strong>
             </div>
           </div>
 
@@ -120,7 +121,7 @@ export class OfferDetailPageComponent implements OnInit {
         this.offer = o;
         this.activeImage = (o.images || [])[0] || null;
         this.bookable = o.availability_mode === 'calendar' || o.availability_mode === 'stock';
-        this.quantity = Math.max(o.min_guests || 1, 1);
+        this.quantity = this.isFlat ? 1 : Math.max(o.min_guests || 1, 1);
         if (this.bookable) this.loadMonth();
       },
       error: () => this.error = 'Offre introuvable.'
@@ -129,14 +130,10 @@ export class OfferDetailPageComponent implements OnInit {
 
   imageSrc(url: string): string { return resolveImageUrl(url); }
 
+  get isFlat(): boolean { return this.offer?.pricing_mode === 'flat'; }
+
   catLabel(name?: string): string {
-    const labels: Record<string, string> = {
-      'Decoration': 'Décoration',
-      'Hlou & sale': 'Hlou & salé',
-      'Photo & video': 'Photo & vidéo',
-      'Troupe musicale / DJ': 'DJ & musique',
-    };
-    return (name && labels[name]) || name || '';
+    return name || '';
   }
 
   get monthLabel(): string {
@@ -144,7 +141,7 @@ export class OfferDetailPageComponent implements OnInit {
   }
 
   get maxAllowed(): number {
-    if (!this.offer) return 1;
+    if (!this.offer || this.isFlat) return 1;
     const caps = [this.offer.max_guests ?? Infinity, this.offer.daily_capacity ?? Infinity, this.selectedRemaining ?? Infinity];
     const cap = Math.min(...caps);
     return Number.isFinite(cap) ? Math.max(this.offer.min_guests || 1, cap) : 1000;
@@ -179,7 +176,7 @@ export class OfferDetailPageComponent implements OnInit {
     const notice = Math.max(0, Number(this.offer?.min_notice_days || 0) || 0);
     const earliest = new Date(now.getFullYear(), now.getMonth(), now.getDate() + notice);
     const minDateStr = fmt(earliest);
-    const minQty = Math.max(Number(this.offer?.min_guests || 1) || 1, 1);
+    const minQty = this.isFlat ? 1 : Math.max(Number(this.offer?.min_guests || 1) || 1, 1);
     const build = (days: any[]) => {
       this.calCells = [];
       for (let day = 1; day <= end.getDate(); day++) {
@@ -216,6 +213,7 @@ export class OfferDetailPageComponent implements OnInit {
   }
 
   clampQuantity(): void {
+    if (this.isFlat) { this.quantity = 1; return; }
     const min = Math.max(Number(this.offer?.min_guests || 1) || 1, 1);
     const cap = Math.max(this.maxAllowed, min);
     const value = Math.floor(Number(this.quantity));
@@ -235,8 +233,9 @@ export class OfferDetailPageComponent implements OnInit {
       category: o.supplier_category || '',
       offerTitle: o.title,
       pricePerPerson: o.price_per_person,
-      guests: this.quantity,
-      minGuests: o.min_guests,
+      pricingMode: o.pricing_mode || 'per_person',
+      guests: this.isFlat ? 1 : this.quantity,
+      minGuests: this.isFlat ? 1 : o.min_guests,
       city: o.supplier_city || null,
       availabilityMode: o.availability_mode || 'none',
       dailyCapacity: o.daily_capacity ?? null,

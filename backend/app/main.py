@@ -149,6 +149,47 @@ try:
 except Exception:
     pass
 
+
+def _ensure_category_pricing_columns():
+    from sqlalchemy import text
+    stmts = [
+        "ALTER TABLE supplier_categories ADD COLUMN IF NOT EXISTS pricing_mode VARCHAR DEFAULT 'per_person'",
+        "ALTER TABLE supplier_categories ADD COLUMN IF NOT EXISTS logo_content_type VARCHAR",
+        "ALTER TABLE supplier_categories ADD COLUMN IF NOT EXISTS logo_data TEXT",
+        "ALTER TABLE supplier_categories ADD COLUMN IF NOT EXISTS updated_at TIMESTAMPTZ DEFAULT NOW()",
+        "ALTER TABLE supplier_offers ADD COLUMN IF NOT EXISTS pricing_mode VARCHAR DEFAULT 'per_person'",
+    ]
+    sqlite_stmts = [
+        "ALTER TABLE supplier_categories ADD COLUMN pricing_mode VARCHAR DEFAULT 'per_person'",
+        "ALTER TABLE supplier_categories ADD COLUMN logo_content_type VARCHAR",
+        "ALTER TABLE supplier_categories ADD COLUMN logo_data TEXT",
+        "ALTER TABLE supplier_categories ADD COLUMN updated_at DATETIME DEFAULT CURRENT_TIMESTAMP",
+        "ALTER TABLE supplier_offers ADD COLUMN pricing_mode VARCHAR DEFAULT 'per_person'",
+    ]
+    with engine.begin() as conn:
+        for stmt, sqlite_stmt in zip(stmts, sqlite_stmts):
+            try:
+                if engine.dialect.name == 'sqlite':
+                    conn.execute(text(sqlite_stmt))
+                else:
+                    conn.execute(text(stmt))
+            except Exception:
+                pass
+        for sql in (
+            "UPDATE supplier_categories SET pricing_mode = 'per_person' WHERE pricing_mode IS NULL",
+            "UPDATE supplier_offers SET pricing_mode = 'per_person' WHERE pricing_mode IS NULL",
+        ):
+            try:
+                conn.execute(text(sql))
+            except Exception:
+                pass
+
+
+try:
+    _ensure_category_pricing_columns()
+except Exception:
+    pass
+
 try:
     import uuid
     from sqlalchemy.orm import Session

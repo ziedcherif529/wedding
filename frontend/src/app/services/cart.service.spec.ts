@@ -39,4 +39,12 @@ describe('CartService', () => {
     const fresh = new CartService();
     expect(Number.isFinite(fresh.total())).toBeTrue();
   });
+
+  it('treats flat forfaits as fixed quantity 1 regardless of guest count', () => {
+    service.add({ offerId: 'f1', supplierId: 's1', supplierName: 'DJ', category: 'DJ', offerTitle: 'Forfait Gold', pricePerPerson: 4500, pricingMode: 'flat', guests: 200, minGuests: 50 });
+    expect(service.items()[0].guests).toBe(1);
+    expect(service.total()).toBe(4500);
+    service.setGuests('f1', 120);
+    expect(service.items()[0].guests).toBe(1);
+  });
 });

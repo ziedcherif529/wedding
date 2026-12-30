@@ -45,7 +45,7 @@ import { FinanceDashboard, FinanceExpense, SmartLifeApiService, WeddingBudget, W
               <div><p class="eyebrow">Budget</p><h2>Suggestion rapide</h2></div>
               <a routerLink="/suppliers">Ouvrir</a>
             </div>
-            <p class="empty">Entrez votre budget et le nombre d'invités dans le catalogue pour voir les offres compatibles (prix par personne).</p>
+            <p class="empty">Choisissez votre budget, le nombre d'invités et vos catégories dans le catalogue pour découvrir les combinaisons d'offres compatibles.</p>
           </div>
           <div class="panel">
             <div class="panel-heading">

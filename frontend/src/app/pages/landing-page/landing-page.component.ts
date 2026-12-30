@@ -18,7 +18,7 @@ import { CartService } from '../../services/cart.service';
       <section class="hero">
         <div class="hero-left">
           <p class="badge"><span class="badge-dot"></span> Planification de mariage en Tunisie</p>
-          <h1>Le mariage de vos rêves, <span class="accent">au bon prix.</span></h1>
+          <h1>Un mariage d'exception, <span class="accent">jamais à tout prix.</span></h1>
           <p class="lead">e-wed réunit les meilleurs prestataires, calcule ce que votre budget peut offrir par invité, et vous accompagne à chaque étape avec clarté.</p>
           <div class="hero-actions">
             <a routerLink="/suppliers" class="btn solid">Explorer les catégories <span class="arr">&rarr;</span></a>

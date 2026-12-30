@@ -703,13 +703,17 @@ def track_order(code: str, phone: str, db: Session = Depends(get_db)):
 
 @router.get('/suppliers/offers/{offer_id}/availability', response_model=list[OfferAvailabilityDay])
 def offer_availability(offer_id: str, start: date, end: date, db: Session = Depends(get_db)):
-    offer = db.query(SupplierOffer).filter(SupplierOffer.id == offer_id, SupplierOffer.is_active == True).first()  # noqa: E712
+    offer = db.query(SupplierOffer).options(joinedload(SupplierOffer.supplier)).filter(SupplierOffer.id == offer_id, SupplierOffer.is_active == True).first()  # noqa: E712
     if not offer:
         raise HTTPException(status_code=404, detail='Offer not found')
     if end < start:
         raise HTTPException(status_code=400, detail='end must be >= start')
     if (end - start).days > 62:
         raise HTTPException(status_code=400, detail='Date range too large')
+    today = date.today()
+    min_notice = int(offer.supplier.min_notice_days or 0) if offer.supplier else 0
+    earliest = today + timedelta(days=max(min_notice, 0))
+    min_qty = max(int(offer.min_guests or 1), 1)
     blocked = _blocked_dates(db, offer_id)
     request_rows = db.query(OfferBooking.booking_date, func.count(OfferBooking.id)).filter(
         OfferBooking.offer_id == offer_id,
@@ -726,7 +730,7 @@ def offer_availability(offer_id: str, start: date, end: date, db: Session = Depe
         is_blocked = cur in blocked
         cap = offer.daily_capacity
         remaining = 0 if is_blocked else (None if cap is None else max(cap - booked, 0))
-        available = not is_blocked and (offer.availability_mode == 'none' or (remaining is None or remaining > 0))
+        available = cur >= earliest and not is_blocked and (offer.availability_mode == 'none' or (remaining is None or remaining >= min_qty))
         days.append(OfferAvailabilityDay(date=cur, booked_quantity=booked, remaining_quantity=remaining, is_available=available, requested_count=request_counts.get(cur, 0)))
         cur += timedelta(days=1)
     return days
@@ -737,14 +741,19 @@ def create_offer_booking(offer_id: str, payload: OfferBookingCreate, db: Session
     offer = db.query(SupplierOffer).options(joinedload(SupplierOffer.supplier), selectinload(SupplierOffer.images), selectinload(SupplierOffer.blocked_dates)).filter(SupplierOffer.id == offer_id, SupplierOffer.is_active == True).first()  # noqa: E712
     if not offer:
         raise HTTPException(status_code=404, detail='Offer not found')
+    min_guests = max(int(offer.min_guests or 1), 1)
+    if payload.quantity < min_guests:
+        raise HTTPException(status_code=400, detail=f'Quantité minimale : {min_guests}')
+    if offer.max_guests and payload.quantity > int(offer.max_guests):
+        raise HTTPException(status_code=400, detail=f'Quantité maximale : {int(offer.max_guests)}')
     if offer.availability_mode in ('calendar', 'stock'):
         if not payload.booking_date:
-            raise HTTPException(status_code=400, detail='booking_date is required for this offer')
+            raise HTTPException(status_code=400, detail='La date de réservation est requise pour cette offre')
         if payload.booking_date < date.today():
-            raise HTTPException(status_code=400, detail='Cette date est d?j? pass?e')
+            raise HTTPException(status_code=400, detail='Cette date est déjà passée')
         min_notice = offer.supplier.min_notice_days if offer.supplier else None
         if min_notice and payload.booking_date < (date.today() + timedelta(days=int(min_notice))):
-            raise HTTPException(status_code=400, detail=f'R?servation possible au moins {min_notice} jour(s) ? l\'avance')
+            raise HTTPException(status_code=400, detail=f'Réservation possible au moins {min_notice} jour(s) à l\'avance')
         if payload.booking_date in _blocked_dates(db, offer_id):
             raise HTTPException(status_code=400, detail='Cette date est indisponible')
         booked = _booking_sum(db, offer_id, payload.booking_date)

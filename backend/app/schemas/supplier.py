@@ -125,6 +125,24 @@ class OfferBookingCreate(BaseModel):
     customer_phone: str = Field(min_length=3, max_length=60)
     note: str | None = None
 
+    @field_validator('customer_name')
+    @classmethod
+    def validate_customer_name(cls, v: str) -> str:
+        clean = (v or '').strip()
+        if not clean:
+            raise ValueError('Le nom complet est requis')
+        return clean
+
+    @field_validator('customer_phone')
+    @classmethod
+    def validate_customer_phone(cls, v: str) -> str:
+        import re
+        clean = (v or '').strip()
+        digits = re.sub(r'\D', '', clean)
+        if len(digits) < 8 or len(digits) > 15:
+            raise ValueError('Numéro de téléphone invalide (8 à 15 chiffres)')
+        return clean
+
 
 class OfferBookingResponse(BaseModel):
     id: str

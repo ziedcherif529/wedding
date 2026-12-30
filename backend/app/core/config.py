@@ -14,7 +14,8 @@ class Settings(BaseSettings):
     ACCESS_TOKEN_EXPIRE_MINUTES: int = 30
     REFRESH_TOKEN_EXPIRE_DAYS: int = 7
     FRONTEND_URL: str = 'http://localhost:4200'
-    CORS_ORIGINS: str = 'http://localhost:4200,https://e-wed.pages.dev,https://ewed-7k9.pages.dev'
+    CORS_ORIGINS: str = 'http://localhost:4200,http://localhost:4201,https://e-wed.pages.dev'
+    CORS_ORIGIN_REGEX: str = r'https://[a-z0-9-]+\.e-wed\.pages\.dev'
 
     model_config = SettingsConfigDict(env_file='.env', extra='ignore')
 

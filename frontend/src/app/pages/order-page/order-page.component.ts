@@ -25,7 +25,7 @@ import { OfferBooking, SmartLifeApiService } from '../../services/smartlife-api.
         <div class="items">
           <article class="item" *ngFor="let item of cart.items()">
             <div class="item-main">
-              <span class="pill">{{ item.category }}</span>
+              <span class="pill">{{ catLabel(item.category) }}</span>
               <h2><a [routerLink]="['/offers', item.offerId]">{{ item.offerTitle }}</a></h2>
               <p class="muted">{{ item.supplierName }}<span *ngIf="item.city"> &middot; {{ item.city }}</span></p>
               <p class="muted avail-line" *ngIf="item.availabilityMode && item.availabilityMode!=='none'">
@@ -36,10 +36,10 @@ import { OfferBooking, SmartLifeApiService } from '../../services/smartlife-api.
             </div>
             <div class="item-side">
               <label *ngIf="item.availabilityMode && item.availabilityMode!=='none'">Date
-                <input type="date" [(ngModel)]="item.bookingDate" (ngModelChange)="onDateChange(item)" />
+                <input type="date" [attr.min]="todayIso()" [(ngModel)]="item.bookingDate" (ngModelChange)="onDateChange(item)" />
               </label>
               <label>{{ item.availabilityMode==='stock' ? 'Quantité' : 'Invités / Qté' }}
-                <input type="number" min="1" [attr.max]="item.dailyCapacity || null" [(ngModel)]="item.guests" (ngModelChange)="cart.setGuests(item.key, item.guests)" />
+                <input type="number" [attr.min]="item.minGuests || 1" [attr.max]="item.dailyCapacity || null" [(ngModel)]="item.guests" (change)="cart.setGuests(item.key, item.guests)" (blur)="cart.setGuests(item.key, item.guests)" />
               </label>
               <p class="unit">{{ item.pricePerPerson | number:'1.0-2' }} TND / pers.</p>
               <strong class="line-total">{{ item.pricePerPerson * item.guests | number:'1.0-2' }} TND</strong>
@@ -70,7 +70,7 @@ import { OfferBooking, SmartLifeApiService } from '../../services/smartlife-api.
           <div class="track-item" *ngFor="let b of created">
             <strong>{{ b.offer_title || 'Commande' }}</strong>
             <span>Code : <b>{{ b.tracking_code }}</b></span>
-            <span>Statut : {{ b.status || 'nouvelle' }}</span>
+            <span>Statut : {{ statusLabel(b.status) }}</span>
             <a [routerLink]="['/suivi-commande']" [queryParams]="{code:b.tracking_code, phone: customerPhone}">Suivre &rarr;</a>
           </div>
         </div>
@@ -109,15 +109,37 @@ export class OrderPageComponent implements OnInit {
     this.cart.items().filter(i => i.bookingDate).forEach(i => this.onDateChange(i));
   }
 
-  async onDateChange(item: any): Promise<void> {
+  todayIso(): string {
+    const now = new Date();
+    return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+  }
+
+  catLabel(name?: string | null): string {
+    const labels: Record<string, string> = {
+      'Decoration': 'Décoration',
+      'Hlou & sale': 'Hlou & salé',
+      'Photo & video': 'Photo & vidéo',
+      'Troupe musicale / DJ': 'DJ & musique',
+    };
+    return (name && labels[name]) || name || '';
+  }
+
+  statusLabel(s?: string | null): string {
+    return ({ new: 'Nouvelle', confirmed: 'Confirmée', refused: 'Refusée', completed: 'Terminée', cancelled: 'Annulée' } as Record<string, string>)[s || 'new'] || s || 'Nouvelle';
+  }
+
+  async onDateChange(item: { key: string; offerId: string; bookingDate?: string | null; availabilityMode?: string }): Promise<void> {
     this.cart.setBookingDate(item.key, item.bookingDate || null);
-    if (!item.bookingDate || !item.availabilityMode || item.availabilityMode === 'none') return;
+    if (!item.bookingDate || !item.availabilityMode || item.availabilityMode === 'none') {
+      delete this.availability[item.key];
+      return;
+    }
     try {
       const days = await firstValueFrom(this.api.getOfferAvailability(item.offerId, item.bookingDate, item.bookingDate));
       const d = days?.[0];
       if (!d) return;
-      const demandes = d.requested_count && d.requested_count > 0 ? `  ${d.requested_count} autre(s) demande(s) sur cette date` : '';
-      this.availability[item.key] = !d.is_available ? 'Date indisponible, choisissez une autre date.' : ((d.remaining_quantity == null ? 'Date disponible.' : `Restant ce jour: ${d.remaining_quantity}`) + demandes);
+      const demandes = d.requested_count && d.requested_count > 0 ? ` · ${d.requested_count} autre(s) demande(s) sur cette date` : '';
+      this.availability[item.key] = !d.is_available ? 'Date indisponible (délai minimum, stock ou réservation existante), choisissez une autre date.' : ((d.remaining_quantity == null ? 'Date disponible.' : `Restant ce jour : ${d.remaining_quantity}`) + demandes);
     } catch {
       this.availability[item.key] = '';
     }
@@ -126,17 +148,19 @@ export class OrderPageComponent implements OnInit {
   async submit(): Promise<void> {
     this.error = ''; this.submitted = '';
     const items = this.cart.items();
-    if (!items.length) return;
+    if (!items.length || this.sending) return;
+    items.forEach((i) => this.cart.setGuests(i.key, i.guests));
     const name = this.customerName.trim();
     const phone = this.customerPhone.trim();
     if (!name) { this.error = 'Indiquez votre nom.'; return; }
-    if (!phone) { this.error = 'Indiquez votre numéro de téléphone.'; return; }
+    const digits = phone.replace(/\D/g, '');
+    if (digits.length < 8 || digits.length > 15) { this.error = 'Indiquez un numéro de téléphone valide (8 à 15 chiffres).'; return; }
     const bookable = items.filter(i => i.availabilityMode && i.availabilityMode !== 'none');
     const missing = bookable.find(i => !i.bookingDate);
     if (missing) { this.error = `Choisissez une date pour "${missing.offerTitle}".`; return; }
     this.sending = true;
-    this.confirmedTotal = this.cart.total();
-    let ok = 0; const errors: string[] = []; this.created = [];
+    this.confirmedTotal = 0;
+    let ok = 0; const errors: string[] = []; const doneKeys: string[] = []; this.created = [];
     for (const item of items) {
       try {
         const booking = await firstValueFrom(this.api.createOfferBooking(item.offerId, {
@@ -146,19 +170,22 @@ export class OrderPageComponent implements OnInit {
           customer_phone: phone,
           note: `Commande e-wed: ${item.offerTitle}`,
         }));
-        this.created.push({ ...booking, offer_title: item.offerTitle } as any);
+        this.created.push({ ...booking, offer_title: item.offerTitle });
+        doneKeys.push(item.key);
         ok++;
+        this.confirmedTotal += item.pricePerPerson * item.guests;
       } catch (e: any) {
         errors.push(`${item.offerTitle}: ${e?.error?.detail || 'envoi impossible'}`);
       }
     }
+    doneKeys.forEach((key) => this.cart.remove(key));
     this.sending = false;
     if (ok) {
-      this.cart.clear();
       this.submitted = `${ok} ${ok > 1 ? 'commandes envoyées' : 'commande envoyée'}. Conservez votre code de suivi.`;
-    } else {
-      this.confirmedTotal = 0;
     }
-    if (errors.length) this.error = errors.join(' | ');
+    if (errors.length) {
+      const suffix = ok ? ' Les prestations non confirmées restent dans votre commande.' : '';
+      this.error = errors.join(' | ') + suffix;
+    }
   }
 }

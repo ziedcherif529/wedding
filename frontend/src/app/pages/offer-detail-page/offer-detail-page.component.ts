@@ -2,10 +2,9 @@ import { CommonModule } from '@angular/common';
 import { Component, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import { environment } from '../../../environments/environment';
 import { PublicNavComponent } from '../../components/public-nav/public-nav.component';
 import { CartService } from '../../services/cart.service';
-import { SmartLifeApiService, SupplierOffer } from '../../services/smartlife-api.service';
+import { SmartLifeApiService, SupplierOffer, resolveImageUrl } from '../../services/smartlife-api.service';
 
 interface DayCell {
   day: number;
@@ -22,7 +21,7 @@ interface DayCell {
   template: `
     <app-public-nav></app-public-nav>
     <main class="page" *ngIf="offer; else loadingTpl">
-      <div class="breadcrumb"><a routerLink="/suppliers">Prestataires</a> <span>&rsaquo;</span> {{ offer.supplier_category || 'Offre' }} <span>&rsaquo;</span> {{ offer.title }}</div>
+      <div class="breadcrumb"><a routerLink="/suppliers">Prestataires</a> <span>&rsaquo;</span> {{ catLabel(offer.supplier_category) || 'Offre' }} <span>&rsaquo;</span> {{ offer.title }}</div>
       <div class="layout">
         <section class="gallery">
           <div class="main-image">
@@ -53,7 +52,7 @@ interface DayCell {
 
           <div class="calendar" *ngIf="bookable">
             <div class="cal-head">
-              <button type="button" class="nav" (click)="prevMonth()" aria-label="Mois précédent">&lsaquo;</button>
+              <button type="button" class="nav" (click)="prevMonth()" [disabled]="!canPrevMonth" [style.opacity]="canPrevMonth ? null : 0.4" aria-label="Mois précédent">&lsaquo;</button>
               <strong>{{ monthLabel }}</strong>
               <button type="button" class="nav" (click)="nextMonth()" aria-label="Mois suivant">&rsaquo;</button>
             </div>
@@ -73,7 +72,7 @@ interface DayCell {
 
           <div class="config">
             <label>Quantité / invités
-              <input type="number" min="1" [attr.max]="maxAllowed" [(ngModel)]="quantity" (ngModelChange)="clampQuantity()" />
+              <input type="number" [attr.min]="offer.min_guests || 1" [attr.max]="maxAllowed" [(ngModel)]="quantity" (ngModelChange)="capQuantity()" (blur)="clampQuantity()" />
             </label>
             <div class="total">
               <span>Total estimé</span>
@@ -128,7 +127,7 @@ export class OfferDetailPageComponent implements OnInit {
     });
   }
 
-  imageSrc(url: string): string { return environment.apiUrl + url.replace(/^\/api\/v1/, ''); }
+  imageSrc(url: string): string { return resolveImageUrl(url); }
 
   catLabel(name?: string): string {
     const labels: Record<string, string> = {
@@ -151,7 +150,13 @@ export class OfferDetailPageComponent implements OnInit {
     return Number.isFinite(cap) ? Math.max(this.offer.min_guests || 1, cap) : 1000;
   }
 
+  get canPrevMonth(): boolean {
+    const now = new Date();
+    return this.calYear > now.getFullYear() || (this.calYear === now.getFullYear() && this.calMonth > now.getMonth());
+  }
+
   prevMonth(): void {
+    if (!this.canPrevMonth) return;
     this.calMonth -= 1;
     if (this.calMonth < 0) { this.calMonth = 11; this.calYear -= 1; }
     this.loadMonth();
@@ -170,7 +175,11 @@ export class OfferDetailPageComponent implements OnInit {
     const fmt = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
     this.calPadding = (start.getDay() + 6) % 7;
     const blocked = new Set((this.offer?.blocked_dates || []).map(b => String(b)));
-    const today = fmt(new Date());
+    const now = new Date();
+    const notice = Math.max(0, Number(this.offer?.min_notice_days || 0) || 0);
+    const earliest = new Date(now.getFullYear(), now.getMonth(), now.getDate() + notice);
+    const minDateStr = fmt(earliest);
+    const minQty = Math.max(Number(this.offer?.min_guests || 1) || 1, 1);
     const build = (days: any[]) => {
       this.calCells = [];
       for (let day = 1; day <= end.getDate(); day++) {
@@ -178,7 +187,8 @@ export class OfferDetailPageComponent implements OnInit {
         const info = days.find(d => d.date === date);
         const requested = info ? Number(info.requested_count || 0) : 0;
         const remaining = info ? (info.remaining_quantity ?? null) : (this.offer?.daily_capacity ?? null);
-        const available = date >= today && !blocked.has(date) && (info ? !!info.is_available : (remaining == null || remaining > 0));
+        const enoughStock = remaining == null || remaining >= minQty;
+        const available = date >= minDateStr && !blocked.has(date) && enoughStock && (info ? !!info.is_available : (remaining == null || remaining > 0));
         this.calCells.push({ day, date, available, remaining, requested });
       }
       if (this.selectedDate) {
@@ -200,10 +210,16 @@ export class OfferDetailPageComponent implements OnInit {
     this.clampQuantity();
   }
 
-  clampQuantity(): void {
+  capQuantity(): void {
     const cap = this.maxAllowed;
-    if (this.quantity > cap) this.quantity = cap;
-    if (this.quantity < 1) this.quantity = 1;
+    if (Number(this.quantity) > cap) this.quantity = cap;
+  }
+
+  clampQuantity(): void {
+    const min = Math.max(Number(this.offer?.min_guests || 1) || 1, 1);
+    const cap = Math.max(this.maxAllowed, min);
+    const value = Math.floor(Number(this.quantity));
+    this.quantity = Number.isFinite(value) ? Math.min(Math.max(value, min), cap) : min;
   }
 
   addToCart(): void {
@@ -211,6 +227,7 @@ export class OfferDetailPageComponent implements OnInit {
     if (!o) return;
     if (this.bookable && !this.selectedDate) { this.error = 'Choisissez une date disponible.'; return; }
     this.clampQuantity();
+    this.error = '';
     this.cart.add({
       offerId: o.id,
       supplierId: o.supplier_id,
@@ -219,6 +236,7 @@ export class OfferDetailPageComponent implements OnInit {
       offerTitle: o.title,
       pricePerPerson: o.price_per_person,
       guests: this.quantity,
+      minGuests: o.min_guests,
       city: o.supplier_city || null,
       availabilityMode: o.availability_mode || 'none',
       dailyCapacity: o.daily_capacity ?? null,

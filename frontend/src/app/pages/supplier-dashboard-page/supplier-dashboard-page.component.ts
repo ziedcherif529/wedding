@@ -2,9 +2,8 @@
 import { Component, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
-import { environment } from '../../../environments/environment';
 import { AuthService } from '../../services/auth.service';
-import { OfferBooking, OfferImage, SmartLifeApiService, SupplierOffer, SupplierPublic } from '../../services/smartlife-api.service';
+import { OfferBooking, OfferImage, SmartLifeApiService, SupplierOffer, SupplierPublic, resolveImageUrl } from '../../services/smartlife-api.service';
 
 interface CalendarCell {
   day: number;
@@ -159,7 +158,7 @@ interface CalendarCell {
             <article class="order" *ngFor="let o of orders">
               <div>
                 <strong>{{ o.offer_title || 'Offre' }}</strong> <span class="muted">#{{ o.tracking_code }}</span>
-                <p class="muted">{{ o.booking_date || 'Sans date' }} ? Quantité {{ o.quantity }} · {{ o.customer_name || 'Client' }} <span *ngIf="o.customer_phone">({{ o.customer_phone }})</span></p>
+                <p class="muted">{{ o.booking_date || 'Sans date' }} · Quantité {{ o.quantity }} · {{ o.customer_name || 'Client' }} <span *ngIf="o.customer_phone">({{ o.customer_phone }})</span></p>
                 <p class="muted" *ngIf="o.note">{{ o.note }}</p>
               </div>
               <div class="order-actions">
@@ -262,7 +261,7 @@ export class SupplierDashboardPageComponent implements OnInit {
 
   ngOnInit(): void { this.load(); this.loadOrders(); }
 
-  imageSrc(url: string): string { return environment.apiUrl + url.replace(/^\/api\/v1/, ''); }
+  imageSrc(url: string): string { return resolveImageUrl(url); }
 
   loadOrders(): void {
     this.api.supplierAllBookings().subscribe({

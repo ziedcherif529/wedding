@@ -4,7 +4,7 @@ import { adminGuard, authGuard, supplierGuard } from './auth.guard';
 export const routes: Routes = [
   { path: '', loadComponent: () => import('./pages/landing-page/landing-page.component').then(m => m.LandingPageComponent) },
   { path: 'login', loadComponent: () => import('./pages/login-page/login-page.component').then(m => m.LoginPageComponent) },
-  { path: 'register', redirectTo: '' },
+  { path: 'register', redirectTo: 'login' },
   { path: 'suppliers', loadComponent: () => import('./pages/suppliers-page/suppliers-page.component').then(m => m.SuppliersPageComponent) },
   { path: 'offers/:id', loadComponent: () => import('./pages/offer-detail-page/offer-detail-page.component').then(m => m.OfferDetailPageComponent) },
   { path: 'commande', loadComponent: () => import('./pages/order-page/order-page.component').then(m => m.OrderPageComponent) },

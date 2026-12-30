@@ -1,11 +1,12 @@
 import { CommonModule } from '@angular/common';
 import { Component, OnDestroy, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { ActivatedRoute, RouterLink } from '@angular/router';
-import { environment } from '../../../environments/environment';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { Subject, catchError, forkJoin, of, shareReplay } from 'rxjs';
+import { takeUntil } from 'rxjs/operators';
 import { PublicNavComponent } from '../../components/public-nav/public-nav.component';
 import { CartService } from '../../services/cart.service';
-import { RecommendationResponse, SmartLifeApiService, SupplierOffer, SupplierPublic, SupplierRecommendation } from '../../services/smartlife-api.service';
+import { RecommendationResponse, SmartLifeApiService, SupplierOffer, SupplierPublic, SupplierRecommendation, resolveImageUrl } from '../../services/smartlife-api.service';
 
 @Component({
   selector: 'app-suppliers-page',
@@ -87,7 +88,7 @@ import { RecommendationResponse, SmartLifeApiService, SupplierOffer, SupplierPub
           <div class="reco-group" *ngFor="let cat of recoCategories()">
             <h3>{{ catLabel(cat) }}</h3>
             <div class="offers">
-              <article class="offer" *ngFor="let m of reco!.by_category[cat]">
+              <article class="offer" *ngFor="let m of (reco?.by_category?.[cat] || [])">
                 <div class="offer-top"><span class="pill">{{ catLabel(m.category) }}</span><strong>{{ m.estimated_total | number:'1.0-2' }} TND</strong></div>
                 <h4>{{ m.offer_title }}</h4>
                 <p class="muted">{{ m.company_name }} <span *ngIf="m.city">&middot; {{ m.city }}</span></p>
@@ -105,7 +106,7 @@ import { RecommendationResponse, SmartLifeApiService, SupplierOffer, SupplierPub
         <div class="panel-head row">
           <div><p class="eyebrow">Catalogue</p><h2>{{ selectedCategory ? catLabel(selectedCategory) : 'Toutes les offres' }}</h2></div>
           <div class="filters">
-            <select [(ngModel)]="selectedCategory" (change)="loadSuppliers()" aria-label="Filtrer par catégorie">
+            <select [ngModel]="selectedCategory" (ngModelChange)="selectCategory($event)" aria-label="Filtrer par catégorie">
               <option value="">Toutes les catégories</option>
               <option *ngFor="let c of categories" [value]="c.name">{{ catLabel(c.name) }}</option>
             </select>
@@ -173,50 +174,56 @@ export class SuppliersPageComponent implements OnInit, OnDestroy {
   recoError = '';
   cartMessage = '';
   private toastTimer: ReturnType<typeof setTimeout> | null = null;
+  private readonly destroy$ = new Subject<void>();
+  private loadSeq = 0;
+  private lastRecoKey = '';
 
-  constructor(private api: SmartLifeApiService, private route: ActivatedRoute, public cart: CartService) {}
+  constructor(private api: SmartLifeApiService, private route: ActivatedRoute, private router: Router, public cart: CartService) {}
 
   ngOnInit(): void {
-    this.route.queryParamMap.subscribe((params) => {
+    this.route.queryParamMap.pipe(takeUntil(this.destroy$)).subscribe((params) => {
       this.selectedCategory = params.get('category') || '';
       const budget = Number(params.get('budget'));
       const guests = Number(params.get('guests'));
       this.budget = Number.isFinite(budget) && budget > 0 ? budget : null;
       this.guests = Number.isFinite(guests) && guests > 0 ? guests : 100;
-      if (this.budget) this.recommend();
+      const recoKey = `${this.budget ?? ''}:${this.guests}`;
+      if (this.budget && recoKey !== this.lastRecoKey) {
+        this.lastRecoKey = recoKey;
+        this.recommend();
+      }
       this.loadSuppliers();
     });
   }
 
   ngOnDestroy(): void {
+    this.destroy$.next();
+    this.destroy$.complete();
     if (this.toastTimer) clearTimeout(this.toastTimer);
   }
 
   loadSuppliers(): void {
     this.loading = true;
     this.error = '';
-    const req$ = this.selectedCategory
-      ? this.api.getSuppliers(this.selectedCategory)
-      : this.api.getSuppliers();
+    const seq = ++this.loadSeq;
+    const list$ = (this.selectedCategory ? this.api.getSuppliers(this.selectedCategory) : this.api.getSuppliers()).pipe(shareReplay(1));
+    const all$ = !this.selectedCategory
+      ? list$
+      : (this.allSuppliers.length ? of(this.allSuppliers) : this.api.getSuppliers().pipe(catchError(() => of(this.allSuppliers))));
 
-    req$.subscribe({
-      next: (s) => {
-        this.suppliers = s;
-        if (!this.selectedCategory) {
-          this.allSuppliers = s;
-          this.mergeCategories();
-          this.loading = false;
-        } else if (this.allSuppliers.length) {
-          this.mergeCategories();
-          this.loading = false;
-        } else {
-          this.api.getSuppliers().subscribe({
-            next: (all) => { this.allSuppliers = all; this.mergeCategories(); this.loading = false; },
-            error: () => { this.mergeCategories(); this.loading = false; }
-          });
-        }
+    forkJoin({ list: list$, all: all$ }).pipe(takeUntil(this.destroy$)).subscribe({
+      next: ({ list, all }) => {
+        if (seq !== this.loadSeq) return;
+        this.suppliers = list || [];
+        if (all && all.length) this.allSuppliers = all;
+        this.mergeCategories();
+        this.loading = false;
       },
-      error: () => { this.error = 'Impossible de charger les prestataires.'; this.loading = false; }
+      error: () => {
+        if (seq !== this.loadSeq) return;
+        this.error = 'Impossible de charger les prestataires.';
+        this.loading = false;
+      }
     });
   }
 
@@ -239,8 +246,11 @@ export class SuppliersPageComponent implements OnInit, OnDestroy {
   }
 
   selectCategory(name: string): void {
-    this.selectedCategory = name;
-    this.loadSuppliers();
+    this.router.navigate([], {
+      relativeTo: this.route,
+      queryParams: { category: name || null },
+      queryParamsHandling: 'merge',
+    });
   }
 
   recommend(): void {
@@ -258,7 +268,7 @@ export class SuppliersPageComponent implements OnInit, OnDestroy {
 
   recoCategories(): string[] { return this.reco ? Object.keys(this.reco.by_category) : []; }
 
-  imageSrc(url: string): string { return environment.apiUrl + url.replace(/^\/api\/v1/, ''); }
+  imageSrc(url: string): string { return resolveImageUrl(url); }
 
   addRecommendation(item: SupplierRecommendation): void {
     this.addRecoItem(item);
@@ -279,7 +289,8 @@ export class SuppliersPageComponent implements OnInit, OnDestroy {
       category: item.category,
       offerTitle: item.offer_title,
       pricePerPerson: item.price_per_person,
-      guests: this.guests || 1,
+      guests: Math.max(item.min_guests || 1, this.guests || 1),
+      minGuests: item.min_guests,
       city: item.city,
       availabilityMode: (found?.o.availability_mode as 'none' | 'calendar' | 'stock' | undefined) || 'none',
       dailyCapacity: found?.o.daily_capacity ?? null,
@@ -294,7 +305,8 @@ export class SuppliersPageComponent implements OnInit, OnDestroy {
       category: supplier.category,
       offerTitle: offer.title,
       pricePerPerson: offer.price_per_person,
-      guests: this.guests || 1,
+      guests: Math.max(offer.min_guests || 1, this.guests || 1),
+      minGuests: offer.min_guests,
       city: supplier.city,
       availabilityMode: offer.availability_mode || 'none',
       dailyCapacity: offer.daily_capacity ?? null,

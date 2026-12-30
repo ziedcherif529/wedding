@@ -10,6 +10,7 @@ export interface OrderItem {
   offerTitle: string;
   pricePerPerson: number;
   guests: number;
+  minGuests?: number;
   city?: string | null;
   availabilityMode?: 'none' | 'calendar' | 'stock';
   dailyCapacity?: number | null;
@@ -29,32 +30,76 @@ export class CartService {
       const raw = localStorage.getItem(this.storageKey);
       if (!raw) return [];
       const parsed = JSON.parse(raw);
-      return Array.isArray(parsed) ? parsed as OrderItem[] : [];
+      if (!Array.isArray(parsed)) return [];
+      return parsed
+        .filter((e) => e && typeof e.offerId === 'string' && e.offerId)
+        .map((e) => {
+          const price = Number(e.pricePerPerson);
+          const cap = e.dailyCapacity == null || e.dailyCapacity === '' ? null : Number(e.dailyCapacity);
+          const minGuests = Math.max(1, Math.floor(Number(e.minGuests)) || 1);
+          const guests = this.clampGuests(Number(e.guests), cap, minGuests);
+          return {
+            key: e.offerId,
+            offerId: e.offerId,
+            supplierId: String(e.supplierId || ''),
+            supplierName: String(e.supplierName || ''),
+            category: String(e.category || ''),
+            offerTitle: String(e.offerTitle || 'Offre'),
+            pricePerPerson: Number.isFinite(price) && price >= 0 ? price : 0,
+            guests,
+            minGuests,
+            city: e.city ?? null,
+            availabilityMode: (['none', 'calendar', 'stock'].includes(e.availabilityMode) ? e.availabilityMode : 'none') as 'none' | 'calendar' | 'stock',
+            dailyCapacity: cap !== null && Number.isFinite(cap) && cap > 0 ? cap : null,
+            bookingDate: typeof e.bookingDate === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(e.bookingDate) ? e.bookingDate : null,
+          } as OrderItem;
+        });
     } catch {
       return [];
     }
   }
 
   private save(items: OrderItem[]): void {
-    localStorage.setItem(this.storageKey, JSON.stringify(items));
+    try {
+      localStorage.setItem(this.storageKey, JSON.stringify(items));
+    } catch {}
     this.subject.next(items);
   }
 
   items(): OrderItem[] { return this.subject.value; }
   count(): number { return this.items().length; }
 
-  private clampGuests(guests: number, dailyCapacity?: number | null): number {
-    const base = Number.isFinite(guests) && guests > 0 ? Math.floor(guests) : 1;
-    return dailyCapacity && dailyCapacity > 0 ? Math.min(base, dailyCapacity) : base;
+  private clampGuests(guests: number, dailyCapacity?: number | null, minGuests = 1): number {
+    const min = Number.isFinite(minGuests) && minGuests > 0 ? Math.floor(minGuests) : 1;
+    const base = Number.isFinite(guests) && guests >= min ? Math.floor(guests) : min;
+    return dailyCapacity && dailyCapacity >= min ? Math.min(base, dailyCapacity) : base;
   }
 
   add(input: OrderItemInput): void {
-    const guests = this.clampGuests(input.guests || 1, input.dailyCapacity);
-    const item: OrderItem = { ...input, key: input.offerId, guests, bookingDate: input.bookingDate ?? null };
     const items = this.items();
-    const index = items.findIndex((entry) => entry.key === item.key);
+    const index = items.findIndex((entry) => entry.key === input.offerId);
+    const existing = index >= 0 ? items[index] : undefined;
+    const minGuests = Math.max(1, Math.floor(Number(input.minGuests ?? existing?.minGuests ?? 1)) || 1);
+    const dailyCapacity = input.dailyCapacity !== undefined ? input.dailyCapacity : (existing?.dailyCapacity ?? null);
+    const guests = this.clampGuests(input.guests ?? existing?.guests ?? minGuests, dailyCapacity, minGuests);
+    const bookingDate = input.bookingDate !== undefined ? input.bookingDate : (existing?.bookingDate ?? null);
+    const item: OrderItem = {
+      offerId: input.offerId,
+      supplierId: input.supplierId,
+      supplierName: input.supplierName,
+      category: input.category,
+      offerTitle: input.offerTitle,
+      pricePerPerson: input.pricePerPerson,
+      city: input.city ?? existing?.city ?? null,
+      availabilityMode: input.availabilityMode ?? existing?.availabilityMode ?? 'none',
+      key: input.offerId,
+      minGuests,
+      dailyCapacity,
+      guests,
+      bookingDate,
+    };
     if (index >= 0) {
-      items[index] = { ...item, guests: Math.max(items[index].guests, guests), bookingDate: items[index].bookingDate || item.bookingDate || null };
+      items[index] = item;
     } else {
       items.push(item);
     }
@@ -65,7 +110,7 @@ export class CartService {
 
   setGuests(key: string, guests: number): void {
     const item = this.items().find((entry) => entry.key === key);
-    const safeGuests = this.clampGuests(Number(guests), item?.dailyCapacity);
+    const safeGuests = this.clampGuests(Number(guests), item?.dailyCapacity, item?.minGuests || 1);
     this.save(this.items().map((entry) => entry.key === key ? { ...entry, guests: safeGuests } : entry));
   }
 

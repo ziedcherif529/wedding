@@ -1,8 +1,17 @@
-﻿import { HttpClient, HttpHeaders } from '@angular/common/http';
+﻿import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { Observable, of } from 'rxjs';
 import { environment } from '../../environments/environment';
-import { AuthService } from './auth.service';
+
+export function resolveImageUrl(url: string): string {
+  if (!url) return '';
+  const value = url.trim();
+  if (/^https?:\/\//i.test(value)) return value.replace(/^http:\/\//i, 'https://');
+  if (value.startsWith('//')) return `https:${value}`;
+  const base = environment.apiUrl.replace(/\/+$/, '');
+  const clean = value.replace(/^\/+/, '').replace(/^api\/v1\/?/, '');
+  return `${base}/${clean}`;
+}
 
 export interface FinanceDashboard { monthly_income: number; monthly_expenses: number; monthly_balance: number; total_savings: number; total_debt: number; savings_rate: number; budget_utilization: number; }
 export interface WeddingDashboard { total_budget: number; estimated_expenses: number; total_paid: number; remaining: number; budget_utilization: number; completed_purchases: number; pending_purchases: number; countdown_days: number; recent_activities: { label: string; value: string }[]; }
@@ -36,60 +45,59 @@ export interface OfferBooking { id: string; offer_id: string; supplier_id: strin
 @Injectable({ providedIn: 'root' })
 export class SmartLifeApiService {
   private readonly apiUrl = environment.apiUrl;
-  constructor(private http: HttpClient, private auth: AuthService) {}
-  private options(): { headers: HttpHeaders } { return { headers: new HttpHeaders({ Authorization: `Bearer ${this.auth.getToken() ?? ''}` }) }; }
+  constructor(private http: HttpClient) {}
 
-  getFinanceDashboard(): Observable<FinanceDashboard> { return this.http.get<FinanceDashboard>(`${this.apiUrl}/finance/dashboard`, this.options()); }
-  getWeddingDashboard(): Observable<WeddingDashboard> { return this.http.get<WeddingDashboard>(`${this.apiUrl}/wedding/dashboard`, this.options()); }
-  getExpenses(): Observable<FinanceExpense[]> { return this.http.get<FinanceExpense[]>(`${this.apiUrl}/finance/expenses`, this.options()); }
-  addExpense(payload: object): Observable<{ id: string }> { return this.http.post<{ id: string }>(`${this.apiUrl}/finance/expenses`, payload, this.options()); }
-  deleteExpense(id: string): Observable<{ message: string }> { return this.http.delete<{ message: string }>(`${this.apiUrl}/finance/expenses/${id}`, this.options()); }
-  getIncome(): Observable<FinanceIncome[]> { return this.http.get<FinanceIncome[]>(`${this.apiUrl}/finance/income`, this.options()); }
-  addIncome(payload: object): Observable<{ id: string }> { return this.http.post<{ id: string }>(`${this.apiUrl}/finance/income`, payload, this.options()); }
-  getFinanceBudgets(): Observable<FinanceBudget[]> { return this.http.get<FinanceBudget[]>(`${this.apiUrl}/finance/budgets`, this.options()); }
-  addFinanceBudget(payload: object): Observable<{ id: string }> { return this.http.post<{ id: string }>(`${this.apiUrl}/finance/budgets`, payload, this.options()); }
-  getSavingsGoals(): Observable<SavingsGoal[]> { return this.http.get<SavingsGoal[]>(`${this.apiUrl}/finance/savings-goals`, this.options()); }
-  addSavingsGoal(payload: object): Observable<{ id: string }> { return this.http.post<{ id: string }>(`${this.apiUrl}/finance/savings-goals`, payload, this.options()); }
-  createWedding(payload: object): Observable<{ id: string; name: string }> { return this.http.post<{ id: string; name: string }>(`${this.apiUrl}/wedding`, payload, this.options()); }
-  getWeddings(): Observable<Wedding[]> { return this.http.get<Wedding[]>(`${this.apiUrl}/wedding`, this.options()); }
-  getWeddingBudgets(): Observable<WeddingBudget[]> { return this.http.get<WeddingBudget[]>(`${this.apiUrl}/wedding/budgets`, this.options()); }
-  addWeddingBudget(payload: object): Observable<{ id: string }> { return this.http.post<{ id: string }>(`${this.apiUrl}/wedding/budgets`, payload, this.options()); }
-  getWeddingShoppingItems(): Observable<WeddingShoppingItem[]> { return this.http.get<WeddingShoppingItem[]>(`${this.apiUrl}/wedding/shopping-items`, this.options()); }
-  addWeddingShoppingItem(payload: object): Observable<{ id: string }> { return this.http.post<{ id: string }>(`${this.apiUrl}/wedding/shopping-items`, payload, this.options()); }
-  updateWeddingShoppingItem(itemId: string, payload: object): Observable<{ message: string }> { return this.http.put<{ message: string }>(`${this.apiUrl}/wedding/shopping-items/${itemId}`, payload, this.options()); }
-  deleteWeddingShoppingItem(itemId: string): Observable<{ message: string }> { return this.http.delete<{ message: string }>(`${this.apiUrl}/wedding/shopping-items/${itemId}`, this.options()); }
+  getFinanceDashboard(): Observable<FinanceDashboard> { return this.http.get<FinanceDashboard>(`${this.apiUrl}/finance/dashboard`); }
+  getWeddingDashboard(): Observable<WeddingDashboard> { return this.http.get<WeddingDashboard>(`${this.apiUrl}/wedding/dashboard`); }
+  getExpenses(): Observable<FinanceExpense[]> { return this.http.get<FinanceExpense[]>(`${this.apiUrl}/finance/expenses`); }
+  addExpense(payload: object): Observable<{ id: string }> { return this.http.post<{ id: string }>(`${this.apiUrl}/finance/expenses`, payload); }
+  deleteExpense(id: string): Observable<{ message: string }> { return this.http.delete<{ message: string }>(`${this.apiUrl}/finance/expenses/${id}`); }
+  getIncome(): Observable<FinanceIncome[]> { return this.http.get<FinanceIncome[]>(`${this.apiUrl}/finance/income`); }
+  addIncome(payload: object): Observable<{ id: string }> { return this.http.post<{ id: string }>(`${this.apiUrl}/finance/income`, payload); }
+  getFinanceBudgets(): Observable<FinanceBudget[]> { return this.http.get<FinanceBudget[]>(`${this.apiUrl}/finance/budgets`); }
+  addFinanceBudget(payload: object): Observable<{ id: string }> { return this.http.post<{ id: string }>(`${this.apiUrl}/finance/budgets`, payload); }
+  getSavingsGoals(): Observable<SavingsGoal[]> { return this.http.get<SavingsGoal[]>(`${this.apiUrl}/finance/savings-goals`); }
+  addSavingsGoal(payload: object): Observable<{ id: string }> { return this.http.post<{ id: string }>(`${this.apiUrl}/finance/savings-goals`, payload); }
+  createWedding(payload: object): Observable<{ id: string; name: string }> { return this.http.post<{ id: string; name: string }>(`${this.apiUrl}/wedding`, payload); }
+  getWeddings(): Observable<Wedding[]> { return this.http.get<Wedding[]>(`${this.apiUrl}/wedding`); }
+  getWeddingBudgets(): Observable<WeddingBudget[]> { return this.http.get<WeddingBudget[]>(`${this.apiUrl}/wedding/budgets`); }
+  addWeddingBudget(payload: object): Observable<{ id: string }> { return this.http.post<{ id: string }>(`${this.apiUrl}/wedding/budgets`, payload); }
+  getWeddingShoppingItems(): Observable<WeddingShoppingItem[]> { return this.http.get<WeddingShoppingItem[]>(`${this.apiUrl}/wedding/shopping-items`); }
+  addWeddingShoppingItem(payload: object): Observable<{ id: string }> { return this.http.post<{ id: string }>(`${this.apiUrl}/wedding/shopping-items`, payload); }
+  updateWeddingShoppingItem(itemId: string, payload: object): Observable<{ message: string }> { return this.http.put<{ message: string }>(`${this.apiUrl}/wedding/shopping-items/${itemId}`, payload); }
+  deleteWeddingShoppingItem(itemId: string): Observable<{ message: string }> { return this.http.delete<{ message: string }>(`${this.apiUrl}/wedding/shopping-items/${itemId}`); }
 
   // Marketplace
   getSupplierCategories(): Observable<string[]> { return this.http.get<string[]>(`${this.apiUrl}/suppliers/categories`); }
-  adminCreateCategory(name: string): Observable<{ id: string; name: string }> { return this.http.post<{ id: string; name: string }>(`${this.apiUrl}/admin/suppliers/categories`, { name }, this.options()); }
+  adminCreateCategory(name: string): Observable<{ id: string; name: string }> { return this.http.post<{ id: string; name: string }>(`${this.apiUrl}/admin/suppliers/categories`, { name }); }
   getSuppliers(category?: string): Observable<SupplierPublic[]> { const q = category ? `?category=${encodeURIComponent(category)}` : ''; return this.http.get<SupplierPublic[]>(`${this.apiUrl}/suppliers${q}`); }
   recommendSuppliers(payload: { budget: number; guests: number }): Observable<RecommendationResponse> { return this.http.post<RecommendationResponse>(`${this.apiUrl}/suppliers/recommendations`, payload); }
-  adminCreateSupplier(payload: object): Observable<SupplierAccount> { return this.http.post<SupplierAccount>(`${this.apiUrl}/admin/suppliers`, payload, this.options()); }
-  adminListSuppliers(): Observable<SupplierAccount[]> { return this.http.get<SupplierAccount[]>(`${this.apiUrl}/admin/suppliers`, this.options()); }
-  adminOrders(): Observable<OfferBooking[]> { return this.http.get<OfferBooking[]>(`${this.apiUrl}/admin/orders`, this.options()); }
-  adminUpdateSupplier(id: string, payload: object): Observable<SupplierAccount> { return this.http.put<SupplierAccount>(`${this.apiUrl}/admin/suppliers/${id}`, payload, this.options()); }
-  adminDeleteSupplier(id: string): Observable<{ message: string }> { return this.http.delete<{ message: string }>(`${this.apiUrl}/admin/suppliers/${id}`, this.options()); }
-  adminUpdateOrderStatus(id: string, payload: object): Observable<OfferBooking> { return this.http.patch<OfferBooking>(`${this.apiUrl}/admin/orders/${id}/status`, payload, this.options()); }
-  adminExportOrders(): Observable<Blob> { return this.http.get(`${this.apiUrl}/admin/orders/export`, { ...this.options(), responseType: 'blob' as 'blob' }); }
+  adminCreateSupplier(payload: object): Observable<SupplierAccount> { return this.http.post<SupplierAccount>(`${this.apiUrl}/admin/suppliers`, payload); }
+  adminListSuppliers(): Observable<SupplierAccount[]> { return this.http.get<SupplierAccount[]>(`${this.apiUrl}/admin/suppliers`); }
+  adminOrders(): Observable<OfferBooking[]> { return this.http.get<OfferBooking[]>(`${this.apiUrl}/admin/orders`); }
+  adminUpdateSupplier(id: string, payload: object): Observable<SupplierAccount> { return this.http.put<SupplierAccount>(`${this.apiUrl}/admin/suppliers/${id}`, payload); }
+  adminDeleteSupplier(id: string): Observable<{ message: string }> { return this.http.delete<{ message: string }>(`${this.apiUrl}/admin/suppliers/${id}`); }
+  adminUpdateOrderStatus(id: string, payload: object): Observable<OfferBooking> { return this.http.patch<OfferBooking>(`${this.apiUrl}/admin/orders/${id}/status`, payload); }
+  adminExportOrders(): Observable<Blob> { return this.http.get(`${this.apiUrl}/admin/orders/export`, { responseType: 'blob' as 'blob' }); }
   trackOrder(code: string, phone: string): Observable<OfferBooking> { return this.http.get<OfferBooking>(`${this.apiUrl}/orders/track?code=${encodeURIComponent(code)}&phone=${encodeURIComponent(phone)}`); }
-  supplierMe(): Observable<SupplierPublic> { return this.http.get<SupplierPublic>(`${this.apiUrl}/supplier/me`, this.options()); }
-  supplierUpdateMe(payload: object): Observable<any> { return this.http.put(`${this.apiUrl}/supplier/me`, payload, this.options()); }
-  supplierOffers(): Observable<SupplierOffer[]> { return this.http.get<SupplierOffer[]>(`${this.apiUrl}/supplier/offers`, this.options()); }
-  supplierCreateOffer(payload: object): Observable<SupplierOffer> { return this.http.post<SupplierOffer>(`${this.apiUrl}/supplier/offers`, payload, this.options()); }
-  supplierUpdateOffer(id: string, payload: object): Observable<SupplierOffer> { return this.http.put<SupplierOffer>(`${this.apiUrl}/supplier/offers/${id}`, payload, this.options()); }
-  supplierDeleteOffer(id: string): Observable<{ message: string }> { return this.http.delete<{ message: string }>(`${this.apiUrl}/supplier/offers/${id}`, this.options()); }
+  supplierMe(): Observable<SupplierPublic> { return this.http.get<SupplierPublic>(`${this.apiUrl}/supplier/me`); }
+  supplierUpdateMe(payload: object): Observable<any> { return this.http.put(`${this.apiUrl}/supplier/me`, payload); }
+  supplierOffers(): Observable<SupplierOffer[]> { return this.http.get<SupplierOffer[]>(`${this.apiUrl}/supplier/offers`); }
+  supplierCreateOffer(payload: object): Observable<SupplierOffer> { return this.http.post<SupplierOffer>(`${this.apiUrl}/supplier/offers`, payload); }
+  supplierUpdateOffer(id: string, payload: object): Observable<SupplierOffer> { return this.http.put<SupplierOffer>(`${this.apiUrl}/supplier/offers/${id}`, payload); }
+  supplierDeleteOffer(id: string): Observable<{ message: string }> { return this.http.delete<{ message: string }>(`${this.apiUrl}/supplier/offers/${id}`); }
   getOffer(offerId: string): Observable<SupplierOffer> { return this.http.get<SupplierOffer>(`${this.apiUrl}/suppliers/offers/${offerId}`); }
   getOfferAvailability(offerId: string, start: string, end: string): Observable<OfferAvailabilityDay[]> { return this.http.get<OfferAvailabilityDay[]>(`${this.apiUrl}/suppliers/offers/${offerId}/availability?start=${start}&end=${end}`); }
-  uploadOfferImages(offerId: string, files: File[]): Observable<OfferImage[]> { const fd = new FormData(); files.forEach(f => fd.append('files', f)); return this.http.post<OfferImage[]>(`${this.apiUrl}/supplier/offers/${offerId}/images`, fd, this.options()); }
-  deleteOfferImage(offerId: string, imageId: string): Observable<{ message: string }> { return this.http.delete<{ message: string }>(`${this.apiUrl}/supplier/offers/${offerId}/images/${imageId}`, this.options()); }
-  addBlockedDates(offerId: string, dates: string[]): Observable<string[]> { return this.http.post<string[]>(`${this.apiUrl}/supplier/offers/${offerId}/blocked-dates`, { dates }, this.options()); }
-  removeBlockedDates(offerId: string, dates: string[]): Observable<string[]> { return this.http.request<string[]>('DELETE', `${this.apiUrl}/supplier/offers/${offerId}/blocked-dates`, { body: { dates }, ...this.options() }); }
+  uploadOfferImages(offerId: string, files: File[]): Observable<OfferImage[]> { const fd = new FormData(); files.forEach(f => fd.append('files', f)); return this.http.post<OfferImage[]>(`${this.apiUrl}/supplier/offers/${offerId}/images`, fd); }
+  deleteOfferImage(offerId: string, imageId: string): Observable<{ message: string }> { return this.http.delete<{ message: string }>(`${this.apiUrl}/supplier/offers/${offerId}/images/${imageId}`); }
+  addBlockedDates(offerId: string, dates: string[]): Observable<string[]> { return this.http.post<string[]>(`${this.apiUrl}/supplier/offers/${offerId}/blocked-dates`, { dates }); }
+  removeBlockedDates(offerId: string, dates: string[]): Observable<string[]> { return this.http.request<string[]>('DELETE', `${this.apiUrl}/supplier/offers/${offerId}/blocked-dates`, { body: { dates } }); }
   createOfferBooking(offerId: string, payload: object): Observable<OfferBooking> { return this.http.post<OfferBooking>(`${this.apiUrl}/suppliers/offers/${offerId}/bookings`, payload); }
-  supplierOfferBookings(offerId: string): Observable<OfferBooking[]> { return this.http.get<OfferBooking[]>(`${this.apiUrl}/supplier/offers/${offerId}/bookings`, this.options()); }
-  supplierAllBookings(): Observable<OfferBooking[]> { return this.http.get<OfferBooking[]>(`${this.apiUrl}/supplier/bookings`, this.options()); }
-  supplierUpdateBookingStatus(id: string, payload: object): Observable<OfferBooking> { return this.http.patch<OfferBooking>(`${this.apiUrl}/supplier/bookings/${id}/status`, payload, this.options()); }
-  supplierStats(): Observable<any> { return this.http.get<any>(`${this.apiUrl}/supplier/stats`, this.options()); }
-  supplierDeleteBooking(id: string): Observable<{ message: string }> { return this.http.delete<{ message: string }>(`${this.apiUrl}/supplier/bookings/${id}`, this.options()); }
+  supplierOfferBookings(offerId: string): Observable<OfferBooking[]> { return this.http.get<OfferBooking[]>(`${this.apiUrl}/supplier/offers/${offerId}/bookings`); }
+  supplierAllBookings(): Observable<OfferBooking[]> { return this.http.get<OfferBooking[]>(`${this.apiUrl}/supplier/bookings`); }
+  supplierUpdateBookingStatus(id: string, payload: object): Observable<OfferBooking> { return this.http.patch<OfferBooking>(`${this.apiUrl}/supplier/bookings/${id}/status`, payload); }
+  supplierStats(): Observable<any> { return this.http.get<any>(`${this.apiUrl}/supplier/stats`); }
+  supplierDeleteBooking(id: string): Observable<{ message: string }> { return this.http.delete<{ message: string }>(`${this.apiUrl}/supplier/bookings/${id}`); }
 
   // Legacy planner stubs (keep existing wedding page compiling)
   private empty<T>(v: T): Observable<T> { return of(v); }

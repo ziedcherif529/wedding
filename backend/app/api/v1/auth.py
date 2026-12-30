@@ -5,7 +5,10 @@ from fastapi import APIRouter, Depends, HTTPException, Response, status
 from sqlalchemy.orm import Session
 
 from app.core.database import get_db
+from app.core.config import get_settings
 from app.core.security import create_access_token, create_refresh_token, get_current_user, verify_password
+
+settings = get_settings()
 from app.models.refresh_token import RefreshToken
 from app.models.user import User
 from app.schemas.auth import LoginRequest, RegisterRequest, TokenResponse, UserResponse
@@ -24,12 +27,13 @@ def login(payload: LoginRequest, response: Response, db: Session = Depends(get_d
     if not user or not verify_password(payload.password, user.password_hash):
         raise HTTPException(status_code=401, detail='Incorrect email or password')
     if user.role not in ('ADMIN', 'SUPPLIER'):
-        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail='Espace reserve aux administrateurs et prestataires')
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail='Espace réservé aux administrateurs et prestataires')
     access_token = create_access_token(user.email)
     refresh_token = create_refresh_token(user.email)
     db.add(RefreshToken(id=str(uuid.uuid4()), user_id=user.id, token_hash=refresh_token, expires_at=datetime.now(timezone.utc) + timedelta(days=7)))
     db.commit()
-    response.set_cookie(key='refresh_token', value=refresh_token, httponly=True, samesite='lax', secure=False)
+    is_prod = settings.APP_ENV == 'production'
+    response.set_cookie(key='refresh_token', value=refresh_token, httponly=True, samesite='none' if is_prod else 'lax', secure=is_prod)
     return TokenResponse(access_token=access_token, refresh_token=refresh_token, user=UserResponse.model_validate(user))
 
 
